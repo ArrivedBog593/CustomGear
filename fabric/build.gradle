@@ -34,6 +34,8 @@ dependencies {
     modLocalRuntime "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
 }
 
+def serverRunDirectory = file("../run/${minecraft_version}/fabric/server")
+
 loom {
     // Applied automatically if the file exists; also list it in
     // fabric.mod.json ("accessWidener": "customgear.accesswidener"). It is
@@ -61,40 +63,41 @@ loom {
             server()
             displayName = 'Fabric Server'
             generateRunConfig = true
-            runDirectory = file("../run/${minecraft_version}/fabric/server")
+            runDirectory = serverRunDirectory
             programArguments.add('--nogui')
         }
     }
 }
 
+// What NeoForge's dev server does on its own, through a patch that Fabric,
+// which leaves Minecraft as it is, does not have: the EULA taken as agreed,
+// and online-mode off so the dev clients, which have no Mojang account
+// behind them, can join. Only in these runs; a real server still asks.
+// server.properties only when there is none yet, so a value changed by hand
+// stays; Minecraft fills in the rest on the first start.
+def serverEula = new File(serverRunDirectory, 'eula.txt')
+def serverProperties = new File(serverRunDirectory, 'server.properties')
+def prepareServerRun = tasks.register('prepareServerRun') {
+    description = 'Agrees to the EULA and turns online-mode off for the dev server, as NeoForge does.'
+    doLast {
+        serverEula.parentFile.mkdirs()
+        if (!serverEula.exists() || !serverEula.text.contains('eula=true')) {
+            serverEula.text = 'eula=true\n'
+        }
+        if (!serverProperties.exists()) {
+            serverProperties.text = 'online-mode=false\n'
+        }
+    }
+}
+tasks.matching { it.name == 'runServer' }.configureEach { dependsOn prepareServerRun }
+
 // No refmap: Fabric runs on intermediary names outside the dev environment,
 // and Loom 1.13+ rewrites the mixin targets (common/'s too, compiled here)
 // straight into the remapped classes instead.
 
-// The mcgradleconventions loader attribute (see common/build.gradle). Loom's
-// remap configurations (modImplementation, modCompileOnly...) get it too:
-// they resolve dependencies of their own.
-def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
-['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
-    configurations.named(variant) {
-        attributes {
-            attribute(loaderAttribute, 'fabric')
-        }
-    }
-}
-sourceSets.configureEach {
-    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant ->
-        configurations.named(variant) {
-            attributes {
-                attribute(loaderAttribute, 'fabric')
-            }
-        }
-    }
-}
-loom.remapConfigurations.configureEach {
-    configurations.named(it.name) {
-        attributes {
-            attribute(loaderAttribute, 'fabric')
-        }
-    }
-}
+// The mcgradleconventions loader attribute (see multiloader-common.gradle)
+// on Loom's own configurations too: jar-in-jar (include), and the remap
+// configurations (modImplementation, modCompileOnly...), which resolve
+// dependencies of their own.
+['includeInternal', 'modCompileClasspath'].each { markLoader(it) }
+loom.remapConfigurations.configureEach { markLoader(it.name) }

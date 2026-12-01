@@ -1,32 +1,36 @@
 name: Release
 
 # Push a tag named v<mod_version>+mc<minecraft_version> (v1.0.0+mc1.21.1) from
-# the branch of that Minecraft version: this builds it, creates a GitHub
-# Release with the jars and changelogs/changelog-<mod_version>.md as its text
-# and, if the MAVEN_URL variable is set, publishes every module to that Maven
-# repository.
+# the branch of that Minecraft version: this builds it once, publishes every
+# module to Maven (to the repository in the MAVEN_URL variable, if it is set,
+# and to the GitHub Pages one in MAVEN_PAGES_REPO, if that is), and creates a
+# GitHub Release with the jars and changelogs/changelog-<mod_version>.md as
+# its text.
 on:
   push:
     tags:
       - "v*"
 
-# Read-only by default. Only the job that creates the release can write, so
-# the build -- Gradle, its plugins and every dependency it downloads -- never
-# runs with a token that can change the repository. Actions are pinned by
-# commit SHA (see build.yml).
+# Read-only by default. Only the job that creates the release can write to
+# this repository, so the build -- Gradle, its plugins and every dependency it
+# downloads -- never runs with a token that can change it. Actions are pinned
+# by commit SHA (see build.yml).
 permissions:
   contents: read
 
 jobs:
+  # Builds the jars once, then publishes them to Maven from the same
+  # workspace: Gradle finds every task up to date and only uploads.
   build:
     runs-on: ubuntu-latest
     outputs:
       mod_name: ${{ steps.verify.outputs.mod_name }}
       mod_version: ${{ steps.verify.outputs.mod_version }}
       mc_version: ${{ steps.verify.outputs.mc_version }}
-      java_version: ${{ steps.verify.outputs.java_version }}
-      daemon_java_version: ${{ steps.verify.outputs.daemon_java_version }}
       prerelease: ${{ steps.verify.outputs.prerelease }}
+      # Set once the jars are uploaded: the release job runs then, even if
+      # publishing to Maven fails afterwards.
+      jars_uploaded: ${{ steps.jars_uploaded.outputs.done }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -57,6 +61,7 @@ jobs:
           MOD_VERSION=$(prop mod_version)
           MC_VERSION=$(prop minecraft_version)
           JAVA_VERSION=$(prop java_version)
+          GROUP_PATH=$(prop mod_group_id | tr . /)
           # The Java Gradle itself runs on (see build.yml).
           DAEMON_JAVA_VERSION=$(grep -E "^toolchainVersion=" gradle/gradle-daemon-jvm.properties | cut -d= -f2 | tr -d "[:space:]")
           MOD_NAME=$(grep -E "^mod_name=" gradle.properties | head -n1 | cut -d= -f2- | sed 's/[[:space:]]*$//')
@@ -89,8 +94,14 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           {
             echo "MOD_ID=$MOD_ID"
+            echo "MOD_NAME=$MOD_NAME"
             echo "MOD_VERSION=$TAG_MOD"
             echo "MC_VERSION=$TAG_MC"
+            echo "GROUP_PATH=$GROUP_PATH"
+            # Points every Gradle run at the JDK the mod is compiled for (see
+            # build.yml). RUNNER_ARCH (X64, ARM64) is the suffix setup-java
+            # gives it.
+            echo "GRADLE_JDK=-Porg.gradle.java.installations.fromEnv=JAVA_HOME_${JAVA_VERSION}_${RUNNER_ARCH}"
           } >> "$GITHUB_ENV"
 
       # One changelog file per version: the whole file is the release text.
@@ -119,10 +130,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build
-        env:
-          JAVA: ${{ steps.verify.outputs.java_version }}
-        # See build.yml: points Gradle at the JDK the mod is compiled for.
-        run: ./gradlew build "-Porg.gradle.java.installations.fromEnv=JAVA_HOME_${JAVA}_X64"
+        run: ./gradlew build "$GRADLE_JDK"
 
       # One jar per loader module this branch has, named exactly: a glob such
       # as */build/libs/*.jar would also pick up common/'s jar and the
@@ -142,6 +150,7 @@ jobs:
           cp "$NOTES_PATH" dist/release-notes.md
           ls -l dist
 
+      # overwrite: a re-run of this job uploads it again.
       - name: Upload jars and notes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -149,9 +158,112 @@ jobs:
           path: dist/
           retention-days: 1
           if-no-files-found: error
+          overwrite: true
+
+      - name: Mark the jars as uploaded
+        id: jars_uploaded
+        run: echo "done=true" >> "$GITHUB_OUTPUT"
+
+      # Every module (common, fabric, neoforge) with its sources and javadoc
+      # jars, to the repository in the MAVEN_URL variable. MAVEN_USERNAME and
+      # MAVEN_PASSWORD are secrets, only for a repository that needs them.
+      # Gradle reads ORG_GRADLE_PROJECT_<name> as the property <name> (see
+      # publishing in build-logic/.../multiloader-common.gradle).
+      - name: Publish to Maven
+        if: ${{ vars.MAVEN_URL != '' }}
+        env:
+          ORG_GRADLE_PROJECT_modMavenUrl: ${{ vars.MAVEN_URL }}
+          ORG_GRADLE_PROJECT_modMavenUsername: ${{ secrets.MAVEN_USERNAME }}
+          ORG_GRADLE_PROJECT_modMavenPassword: ${{ secrets.MAVEN_PASSWORD }}
+        run: ./gradlew publish "$GRADLE_JDK"
+
+      # The same modules into a Maven repository kept as plain files in
+      # another GitHub repository served by GitHub Pages
+      # (https://<owner>.github.io/<repo>/), for mods that compile against
+      # this one. One such repository can hold any number of mods: each has
+      # its own folders, by group and artifact id. Needs the MAVEN_PAGES_REPO
+      # variable (owner/name of that repository) and the MAVEN_PAGES_TOKEN
+      # secret: a fine-grained token with Contents read and write on that
+      # repository alone, which every mod publishing there can share.
+      # GITHUB_TOKEN cannot push to a repository other than this one.
+      #
+      # The token is not kept in the checkout, and only the git commands get
+      # it: Gradle, its plugins and its dependencies never see it.
+      - name: Checkout the Maven repository
+        if: ${{ vars.MAVEN_PAGES_REPO != '' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ vars.MAVEN_PAGES_REPO }}
+          token: ${{ secrets.MAVEN_PAGES_TOKEN }}
+          path: maven-pages
+          persist-credentials: false
+
+      # A version already there is left as it was, so a re-run skips it:
+      # Maven caches what it downloads, and a changed jar under an old
+      # version would reach some builds and not others.
+      #
+      # Several releases can push at once (another mod, or this one tagged on
+      # several branches together), and each push after the first is refused.
+      # Then this one takes what they published and publishes again on top of
+      # it: maven-publish merges this version into the maven-metadata.xml the
+      # others left, so none is lost. No concurrency group instead: one keeps
+      # a single release waiting, and cancels any other.
+      - name: Publish to the Maven repository on GitHub Pages
+        if: ${{ vars.MAVEN_PAGES_REPO != '' }}
+        working-directory: maven-pages
+        env:
+          MAVEN_PAGES_REPO: ${{ vars.MAVEN_PAGES_REPO }}
+          MAVEN_PAGES_TOKEN: ${{ secrets.MAVEN_PAGES_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${MAVEN_PAGES_TOKEN:?Add the MAVEN_PAGES_TOKEN secret to the repository}"
+          version="$MOD_VERSION+mc$MC_VERSION"
+          branch=$(git rev-parse --abbrev-ref HEAD)
+          # The token as git's own checkout sends it. Masked in the log too:
+          # GitHub masks the secret, not its base64.
+          basic=$(printf 'x-access-token:%s' "$MAVEN_PAGES_TOKEN" | base64 -w0)
+          echo "::add-mask::$basic"
+          auth="AUTHORIZATION: basic $basic"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          for attempt in 1 2 3 4 5; do
+            # Any of this mod's modules (common, fabric, neoforge) at this
+            # version.
+            for dir in "$GROUP_PATH/$MOD_ID"-*/"$version"; do
+              if [ -d "$dir" ]; then
+                echo "::warning::$version is already in $MAVEN_PAGES_REPO ($dir): left as it was."
+                exit 0
+              fi
+            done
+
+            # Into the checked-out repository as plain files: the jars, the
+            # poms and the maven-metadata.xml that lists versions. Without the
+            # token in Gradle's environment.
+            (cd .. && env -u MAVEN_PAGES_TOKEN ./gradlew publish "-PmodMavenUrl=file://$GITHUB_WORKSPACE/maven-pages" "$GRADLE_JDK")
+            # Pages would otherwise run the files through Jekyll, which skips
+            # some of them.
+            touch .nojekyll
+            git add -A
+            git commit -q -m "$MOD_NAME $MOD_VERSION for Minecraft $MC_VERSION"
+
+            if git -c http.extraheader="$auth" push origin "HEAD:$branch"; then
+              exit 0
+            fi
+            echo "Push refused (attempt $attempt of 5): publishing again on top of what was published meanwhile"
+            sleep $((attempt * 5))
+            git -c http.extraheader="$auth" fetch -q origin "$branch"
+            git reset -q --hard FETCH_HEAD
+          done
+          echo "::error::Could not push to $MAVEN_PAGES_REPO after 5 attempts."
+          exit 1
 
   release:
     needs: build
+    # Once the jars are uploaded, even if publishing to Maven failed after:
+    # the run still fails, and a re-run of the build job skips what is
+    # already on GitHub Pages.
+    if: ${{ !cancelled() && needs.build.outputs.jars_uploaded == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write # needed to create the release
@@ -169,39 +281,3 @@ jobs:
           body_path: dist/release-notes.md
           prerelease: ${{ needs.build.outputs.prerelease }}
           files: dist/*.jar
-
-  # Every module (common, fabric, neoforge) with its sources and javadoc jars,
-  # to the repository in the MAVEN_URL variable. MAVEN_USERNAME and
-  # MAVEN_PASSWORD are secrets, only for a repository that needs them. Runs
-  # after the build job's checks, so a wrong tag never reaches Maven.
-  maven:
-    needs: build
-    if: ${{ vars.MAVEN_URL != '' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          java-version: |
-            ${{ needs.build.outputs.java_version }}
-            ${{ needs.build.outputs.daemon_java_version }}
-          distribution: "temurin"
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-
-      - name: Make gradlew executable
-        run: chmod +x gradlew
-
-      # Gradle reads ORG_GRADLE_PROJECT_<name> as the property <name> (see
-      # publishing in build-logic/.../multiloader-common.gradle).
-      - name: Publish
-        env:
-          ORG_GRADLE_PROJECT_modMavenUrl: ${{ vars.MAVEN_URL }}
-          ORG_GRADLE_PROJECT_modMavenUsername: ${{ secrets.MAVEN_USERNAME }}
-          ORG_GRADLE_PROJECT_modMavenPassword: ${{ secrets.MAVEN_PASSWORD }}
-          JAVA: ${{ needs.build.outputs.java_version }}
-        run: ./gradlew publish "-Porg.gradle.java.installations.fromEnv=JAVA_HOME_${JAVA}_X64"

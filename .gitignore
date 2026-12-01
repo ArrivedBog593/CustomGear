@@ -1,10 +1,16 @@
+# Each folder pattern below matches a folder of that name anywhere, and so a
+# package or resource folder too (a "run" or "build" package): the
+# !**/src/**/ lines keep those in git, as in the NeoForge MDK.
+
 # Gradle
 .gradle/
 build/
+!**/src/**/build/
 
 # IntelliJ IDEA
 .idea/
 out/
+!**/src/**/out/
 *.iml
 *.ipr
 *.iws
@@ -14,6 +20,7 @@ out/
 .project
 .settings/
 bin/
+!**/src/**/bin/
 .vscode/
 
 # macOS
@@ -22,7 +29,13 @@ bin/
 # Game directories of the dev runs (run/<minecraft>/<loader>/<side>),
 # shared by every branch
 run/
+!**/src/**/run/
 runs/
+!**/src/**/runs/
+
+# The data generators' cache: rebuilt by every run, and kept out of the jars
+# too (multiloader-common.gradle).
+**/src/generated/**/.cache/
 
 # JVM crash logs
 hs_err_pid*

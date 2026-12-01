@@ -23,6 +23,69 @@ java {
     withJavadocJar()
 }
 
+// The mcgradleconventions loader attribute: tells which loader each variant
+// and classpath is for, so Gradle never picks another loader's variant of a
+// dependency, and a mod depending on this one gets the right jar. Its value
+// is the module's name: common, fabric or neoforge. The loader modules mark
+// their plugins' own configurations too, with markLoader (Loom's remap and
+// jar-in-jar ones, NeoForge's jarJar).
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+def loaderName = project.name
+def markLoader = { String configurationName ->
+    configurations.named(configurationName) {
+        attributes {
+            attribute(loaderAttribute, loaderName)
+        }
+    }
+}
+ext.markLoader = markLoader
+['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements'].each(markLoader)
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each(markLoader)
+}
+
+// Fills ${...} in the module's templates (src/main/templates: the Mixin
+// configs, and each loader's metadata file) into a generated resources
+// folder. A task of its own rather than a filter on processResources:
+// IntelliJ cannot model resource filtering, and warns about it, but sees a
+// generated folder as plain resources.
+//
+// Offered: every mod_* key in gradle.properties, plus the versions below
+// that this branch defines. Nothing else, so a typo in a template fails the
+// build instead of silently expanding to nothing.
+def versionKeys = ['minecraft_version', 'minecraft_version_range', 'java_version',
+                   'neo_version', 'neo_version_range', 'loader_version_range',
+                   'fabric_loader_requirement', 'fabric_api_version',
+                   'geckolib_version', 'curios_version', 'trinkets_version', 'jei_version']
+def metadataProps = new TreeMap<String, String>(providers.gradlePropertiesPrefixedBy('mod_').get())
+versionKeys.each { key ->
+    def value = providers.gradleProperty(key).orNull
+    if (value != null) {
+        metadataProps[key] = value
+    }
+}
+
+// Every value goes inside a double-quoted string, in JSON and in TOML alike,
+// and both formats escape the same way: so a quote, a backslash or a line
+// break (\n in gradle.properties) in a description cannot break the file and
+// leave a jar that will not load.
+def metadataEscaped = metadataProps.collectEntries { key, value ->
+    [(key): value.replace('\\', '\\\\')
+            .replace('"', '\\"')
+            .replace('\r', '')
+            .replace('\n', '\\n')
+            .replace('\t', '\\t')]
+}
+
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    inputs.properties(metadataEscaped)
+    expand metadataEscaped
+    from 'src/main/templates'
+    into layout.buildDirectory.dir('generated/sources/modMetadata')
+}
+
+sourceSets.main.resources.srcDir(generateModMetadata)
+
 // What Loom (fabric/) generates locally: the Minecraft jar
 // (net.minecraft:minecraft-merged-<hash>) and, on the obfuscated versions,
 // the layered mappings (loom:mappings) and the remapped mods (remapped.*).

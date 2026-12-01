@@ -43,6 +43,11 @@ dependencies {
     compileOnly("software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}") { transitive = false }
 }
 
+// What the data generators write (./gradlew :neoforge:runData, see
+// neoforge/build.gradle). Here rather than in neoforge/, so both loaders'
+// jars get the recipes, tags, loot tables, models and lang files.
+sourceSets.main.resources.srcDir('src/generated/resources')
+
 // What the loader modules pull in (see multiloader-loader.gradle).
 configurations {
     commonJava {
@@ -57,26 +62,17 @@ configurations {
 
 artifacts {
     commonJava sourceSets.main.java.sourceDirectories.singleFile
-    commonResources sourceSets.main.resources.sourceDirectories.singleFile
+    // src/generated/resources need not exist yet: a missing folder copies
+    // nothing.
+    commonResources file('src/main/resources')
+    commonResources file('src/generated/resources')
+    // The Mixin config made from src/main/templates (multiloader-common.gradle):
+    // builtBy, so the loaders' processResources runs the task first.
+    commonResources(tasks.named('generateModMetadata').map { it.destinationDir }) {
+        builtBy('generateModMetadata')
+    }
 }
 
-// The mcgradleconventions loader attribute: tells which loader each variant
-// and classpath is for, so Gradle never picks another loader's variant of a
-// dependency, and a mod depending on this one gets the right jar.
-def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
-['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements'].each { variant ->
-    configurations.named(variant) {
-        attributes {
-            attribute(loaderAttribute, 'common')
-        }
-    }
-}
-sourceSets.configureEach {
-    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant ->
-        configurations.named(variant) {
-            attributes {
-                attribute(loaderAttribute, 'common')
-            }
-        }
-    }
-}
+// Regenerates the Mixin config on every IDE sync, as neoforge/ does its
+// neoforge.mods.toml.
+neoForge.ideSyncTask tasks.named('generateModMetadata')

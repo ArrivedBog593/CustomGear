@@ -1,11 +1,9 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "arrivedbog593.customgear.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "mixins": [
-    "ItemStackMixin"
-  ],
+  "package": "arrivedbog593.customgear.neoforge.mixin",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "mixins": [],
   "client": [],
   "server": [],
   "injectors": {

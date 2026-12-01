@@ -16,6 +16,10 @@ logoFile="assets/${mod_id}/icon.png"
 logoBlur=false
 authors="${mod_authors}"
 description="${mod_description}"
+# A JSON listing the newest version for each Minecraft version: the mod list
+# then tells players when an update is out. Its format:
+# https://docs.neoforged.net/docs/misc/updatechecker/
+#updateJSONURL="https://example.com/updates.json"
 
 [[mixins]]
 config="${mod_id}.mixins.json"
@@ -66,3 +70,18 @@ type="optional"
 versionRange="[${jei_version},)"
 ordering="AFTER"
 side="BOTH"
+
+# A mod this one cannot run with: NeoForge refuses to start with both and
+# shows the reason. "discouraged" only warns instead.
+#[[dependencies.${mod_id}]]
+#modId="some_mod"
+#type="incompatible"
+#reason="Both replace the same screen: keep only one of the two."
+#versionRange="[0,)"
+#ordering="NONE"
+#side="BOTH"
+
+# Features of the game environment the mod needs, checked only on the side
+# that has them: an OpenGL version never stops a dedicated server.
+#[features.${mod_id}]
+#openGLVersion="[3.2,)"

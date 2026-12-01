@@ -28,3 +28,10 @@ tasks.register('installTestPack') {
     description = 'Replaces every client run\'s customgear/ folder with testpack/customgear.'
     dependsOn 'installTestPackNeoforge', 'installTestPackFabric'
 }
+
+// ./gradlew wrapper --gradle-version <version> keeps the -bin distribution,
+// as in the MDK: -all only adds Gradle's own sources and docs, a much larger
+// download for every clone and every CI run. Dependabot keeps it as it is.
+tasks.named('wrapper', Wrapper) {
+    distributionType = Wrapper.DistributionType.BIN
+}
