@@ -84,6 +84,7 @@
 | `color`                       | String  | `"0xFFFFFFFF"` | Tint color in ARGB hex format, e.g. `"0xFF3F76E4"`                                                          |
 | `tick_rate`                   | Int     | 5              | Ticks between each spread step. Lower = faster. Water=5, Lava=30                                            |
 | `spread_distance`             | Int     | 8              | Max horizontal spread in blocks. Water=8, Lava=4                                                            |
+| `infinite_source`             | Boolean | false          | Two sources turn the flowing block between them into a source, like water. Follows the `waterSourceConversion` game rule |
 | `burns_entities`              | Boolean | false          | Sets entities on fire like lava — affects players, mobs and dropped items (fire-immune mobs are unaffected) |
 | `burn_duration`               | Int     | 5              | Seconds the entity burns. Only if `burns_entities` is true                                                  |
 | `contact_effect_interval`     | Float   | 1.0            | Seconds between each effect application while in the fluid                                                  |

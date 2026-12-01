@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -27,8 +28,9 @@ import java.util.function.Supplier;
  * The source and flowing pair generated from one FluidData.
  * <p>
  * Built on vanilla's FlowingFluid, so it runs on every loader. It behaves as
- * NeoForge's BaseFlowingFluid: the same tick rate, spread and drop-off, no
- * infinite sources. NeoForge additionally needs each
+ * NeoForge's BaseFlowingFluid: the same tick rate, spread and drop-off, and
+ * infinite sources only when the definition asks for them. NeoForge
+ * additionally needs each
  * fluid to report a FluidType, which its loader module adds by subclassing
  * {@link Source} and {@link Flowing} (see IFluidHelper).
  */
@@ -54,9 +56,16 @@ public abstract class CustomFluid extends FlowingFluid {
         return properties.source.get();
     }
 
+    /**
+     * The one place both loaders ask: NeoForge's FluidState hook ends in
+     * FlowingFluid.canConvertToSource(state, level, pos), which calls this.
+     * The game rule is water's, so a server that turns water infinity off gets
+     * the same from these fluids.
+     */
     @Override
     protected boolean canConvertToSource(@NotNull Level level) {
-        return false;
+        return properties.infiniteSource
+                && level.getGameRules().getBoolean(GameRules.RULE_WATER_SOURCE_CONVERSION);
     }
 
     @Override
@@ -175,6 +184,8 @@ public abstract class CustomFluid extends FlowingFluid {
          * clamped to 1-7.
          */
         public final int levelDecreasePerBlock;
+        /** Two sources make a third, as with water. */
+        public final boolean infiniteSource;
 
         /** Whatever the loader attaches to the fluid (NeoForge: its FluidType). */
         public Supplier<?> platformData = () -> null;
@@ -191,6 +202,7 @@ public abstract class CustomFluid extends FlowingFluid {
             this.bucket = bucket;
             this.tickRate = Math.max(1, data.tickRate);
             this.levelDecreasePerBlock = Math.clamp(8 - data.spreadDistance, 1, 7);
+            this.infiniteSource = data.infiniteSource;
         }
     }
 

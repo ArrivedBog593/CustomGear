@@ -16,6 +16,7 @@
   "color": "0xFF7FFF3F",
   "tick_rate": 10,
   "spread_distance": 5,
+  "infinite_source": true,
   "burns_entities": false,
   "contact_effect_interval": 1.0,
   "contact_effects": [

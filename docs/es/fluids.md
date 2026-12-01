@@ -84,6 +84,7 @@
 | `color`                       | String  | `"0xFFFFFFFF"` | Color de tinte en ARGB hex, ej. `"0xFF3F76E4"`                                                                                       |
 | `tick_rate`                   | Int     | 5              | Ticks entre cada paso de expansión. Menor = más rápido. Agua=5, Lava=30                                                              |
 | `spread_distance`             | Int     | 8              | Expansión horizontal máxima en bloques. Agua=8, Lava=4                                                                               |
+| `infinite_source`             | Boolean | false          | Dos fuentes convierten en fuente el bloque que fluye entre ellas, como el agua. Respeta la regla de juego `waterSourceConversion`       |
 | `burns_entities`              | Boolean | false          | Prende fuego a las entidades como la lava — afecta a jugadores, mobs e ítems tirados (los mobs inmunes al fuego no se ven afectados) |
 | `burn_duration`               | Int     | 5              | Segundos que dura el fuego. Solo si `burns_entities` es true                                                                         |
 | `contact_effect_interval`     | Float   | 1.0            | Segundos entre cada aplicación de efectos mientras se está en el fluido                                                              |

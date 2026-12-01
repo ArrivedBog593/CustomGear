@@ -12,7 +12,8 @@ was there.
 | `blocks/test_ore.json` | `block`, light, `harvest_level` (iron pickaxe or better to drop), sound, map colour, tags, smelted into `test_gem` |
 | `blocks/test_machine.json` | directional block, per-face textures, a recipe that asks for tags (`#c:ingots/iron`, `#c:gems/test`) |
 | `blocks/test_sand.json` | falling block, stonecutting |
-| `fluids/test_fluid.json` | `fluid`, tint, light, spread, tick rate, contact effects, bucket names, fluid tag |
+| `fluids/test_fluid.json` | `fluid`, tint, light, spread, tick rate, `infinite_source`, contact effects, bucket names, fluid tag |
+| `fluids/test_lava.json` | lava-like `fluid`: `burns_entities` with `burn_duration`, slow tick, short spread, full light, lava's own textures (untinted), fire-resistant bucket, no infinite source |
 | `gear/test_tools.json` | `tool_set`, held effect, hoe `till_radius` |
 | `gear/test_weapons.json` | `weapon_set`: sword (smithing), bow, crossbow, shield |
 | `gear/test_dagger.json` | an individual `sword`, `damage_multiplier` |
@@ -34,7 +35,8 @@ was there.
 - The log has no `[CustomGear]` errors or warnings. The Create passthrough recipe carries a `mod_loaded` condition, so the loader drops it without logging anything.
 - `/customgear recipes` on a hopper shows the replaced recipe; golden apples have no crafting recipe; saddles and name tags can be crafted.
 - `test_ore` drops only to an iron pickaxe or better; `test_sand` falls; `test_machine` faces the player.
-- The fluid places, flows 5 blocks, glows, tints green, poisons and slows. On Fabric, swimming in it does not work yet.
+- The fluid places, flows 5 blocks, glows, tints green, poisons and slows; two sources make a third. On Fabric, swimming in it does not work yet.
+- The magma flows 3-4 blocks slowly, lights level 15, looks like lava, sets you on fire for 8 seconds with weakness and mining fatigue, and never makes a new source. Its bucket survives lava.
 - The armor gives night vision, jump boost and, with all four pieces, Resistance; cactus damage is reduced.
 - The 3D armor shows horns and shoulder pads made of diamond blocks.
 - Containers open, sort and search; two chests join; a shulker keeps its items when broken.

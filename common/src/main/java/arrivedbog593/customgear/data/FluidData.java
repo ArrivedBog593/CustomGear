@@ -79,6 +79,15 @@ public class FluidData {
     public int spreadDistance = 8;
 
     /**
+     * If true, a flowing block between two sources becomes a source, as water
+     * does, so the fluid can be farmed from two buckets. Still subject to the
+     * waterSourceConversion game rule.
+     * Default: false (like lava)
+     */
+    @SerializedName("infinite_source")
+    public boolean infiniteSource = false;
+
+    /**
      * If true, the fluid sets entities on fire when they touch it, like lava.
      * Default: false
      */

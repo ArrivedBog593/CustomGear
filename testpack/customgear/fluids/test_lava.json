@@ -1,0 +1,31 @@
+{
+  "id": "test_lava",
+  "type": "fluid",
+  "names": {
+    "en_us": "Test Magma",
+    "es_es": "Magma de Prueba",
+    "es_mx": "Magma de Prueba"
+  },
+  "bucket_names": {
+    "en_us": "{fluid_name} Bucket",
+    "es_es": "Cubo de {fluid_name}",
+    "es_mx": "Cubeta de {fluid_name}"
+  },
+  "light_level": 15,
+  "tick_rate": 30,
+  "spread_distance": 4,
+  "fire_resistant": true,
+  "burns_entities": true,
+  "burn_duration": 8,
+  "contact_effect_interval": 1.0,
+  "contact_effects": [
+    { "effect": "minecraft:weakness", "amplifier": 1, "duration": 5 },
+    { "effect": "minecraft:mining_fatigue", "amplifier": 0, "duration": 5 }
+  ],
+  "texture": {
+    "refs": {
+      "still": "minecraft:block/lava_still",
+      "flowing": "minecraft:block/lava_flow"
+    }
+  }
+}
