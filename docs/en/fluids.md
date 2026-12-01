@@ -15,6 +15,8 @@
     "es_mx": "Cubeta de {fluid_name}"
   },
   "light_level": 3,
+  "allow_tint": true,
+  "color": "0xFF7FFF3F",
   "tick_rate": 10,
   "spread_distance": 6,
   "burns_entities": false,
@@ -22,15 +24,11 @@
   "contact_effects": [
     { "effect": "minecraft:poison",   "amplifier": 0, "duration": 3 },
     { "effect": "minecraft:slowness", "amplifier": 1, "duration": 3 }
-  ],
-  "texture": {
-    "refs": {
-      "still": "minecraft:block/water_still",
-      "flowing": "minecraft:block/water_flow"
-    }
-  }
+  ]
 }
 ```
+
+With no `texture`, the fluid draws water's sprites, and `color` dyes them green.
 
 ## Lava-like Fluid — Full Example
 
@@ -73,6 +71,12 @@
 > is also what gives it water's blue tint. Declaring one and not the other is
 > rejected: the fluid would draw its own still texture and water's flowing one.
 >
+> **Tint.** `color` only applies with `"allow_tint": true`, so a color left over
+> from a copied example cannot stain your own textures; the log warns when it is
+> ignored. The tint multiplies the texture, it does not paint over it: it can
+> only darken, and a channel it lacks disappears (yellow on violet comes out dark
+> red). To dye a fluid freely, draw its textures in grayscale, as water's are.
+>
 > The bucket has its own key, `bucket`, a normal item texture
 > (`minecraft:item/lava_bucket` or a PNG of yours). Without it the fluid gets the
 > lava bucket when it is drawn with `minecraft:block/lava_still`, and the water
@@ -86,7 +90,8 @@
 | Field                         | Type    | Default        | Description                                                                                                 |
 |-------------------------------|---------|----------------|-------------------------------------------------------------------------------------------------------------|
 | `light_level`                 | Int     | 0              | Light emitted by the fluid block (0–15)                                                                     |
-| `color`                       | String  | `"0xFFFFFFFF"` | Tint color in ARGB hex format, e.g. `"0xFF3F76E4"`                                                          |
+| `allow_tint`                  | Boolean | false          | Applies `color`. Without it `color` is ignored                                                              |
+| `color`                       | String  | —              | Tint: `"0xAARRGGBB"`, or `"0xRRGGBB"` / `"#RRGGBB"` for an opaque one, e.g. `"0xFF3F76E4"`. Needs `allow_tint` |
 | `tick_rate`                   | Int     | 5              | Ticks between each spread step. Lower = faster. Water=5, Lava=30                                            |
 | `spread_distance`             | Int     | 8              | Max horizontal spread in blocks. Water=8, Lava=4                                                            |
 | `infinite_source`             | Boolean | false          | Two sources turn the flowing block between them into a source, like water. Follows the `waterSourceConversion` game rule |

@@ -60,6 +60,8 @@ public class FluidRegistry {
             ResourceLocation.withDefaultNamespace("block/water_still");
     private static final ResourceLocation WATER_FLOW =
             ResourceLocation.withDefaultNamespace("block/water_flow");
+    /** Vanilla's default water color, before biomes. */
+    private static final int WATER_BLUE = 0xFF3F76E4;
 
     private static final Logger LOGGER = LoggerFactory.getLogger("CustomGear");
 
@@ -112,22 +114,25 @@ public class FluidRegistry {
         return resolveFluidTexture(data, "flowing", WATER_FLOW);
     }
 
-    /** ARGB tint the fluid's sprites are drawn with. */
+    /**
+     * ARGB tint the fluid's sprites are drawn with. NeoForge asks for it on
+     * every render, so it never logs: UniversalParser reports a bad color once.
+     */
     public static int tintColor(FluidData data) {
-        if (data.color != null && !data.color.equals("0xFFFFFFFF")) {
-            try {
-                return (int) Long.parseLong(
-                        data.color.replace("0x", "").replace("0X", ""), 16);
-            } catch (Exception ignored) {}
+        if (data.allowTint) {
+            Integer color = FluidData.parseArgb(data.color);
+            if (color != null) return color;
         }
-        // No textures declared means the fluid is drawing water's sprites, so
-        // it gets water's blue. A fluid that brought its own textures already
-        // has whatever color they have.
-        boolean hasOwnTextures = data.texture != null
-                && data.texture.refs != null
-                && (data.texture.refs.get("still") != null
-                || data.texture.refs.get("flowing") != null);
-        return hasOwnTextures ? 0xFFFFFFFF : 0xFF3F76E4;
+        // Water's sprites are gray and only look like water tinted blue. Any
+        // other sprite already has its own colors.
+        return drawsWaterSprite(data) ? WATER_BLUE : 0xFFFFFFFF;
+    }
+
+    /** Whether the still sprite is water's: declared as such, or by default. */
+    private static boolean drawsWaterSprite(FluidData data) {
+        String still = data.texture != null && data.texture.refs != null
+                ? data.texture.refs.get("still") : null;
+        return still == null || WATER_STILL.equals(ResourceLocation.tryParse(still));
     }
 
     /**

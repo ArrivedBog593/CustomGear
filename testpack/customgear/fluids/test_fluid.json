@@ -13,6 +13,7 @@
   },
   "tags": ["c:acids"],
   "light_level": 8,
+  "allow_tint": true,
   "color": "0xFF7FFF3F",
   "tick_rate": 10,
   "spread_distance": 5,

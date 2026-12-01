@@ -12,7 +12,7 @@ was there.
 | `blocks/test_ore.json` | `block`, light, `harvest_level` (iron pickaxe or better to drop), sound, map colour, tags, smelted into `test_gem` |
 | `blocks/test_machine.json` | directional block, per-face textures, a recipe that asks for tags (`#c:ingots/iron`, `#c:gems/test`) |
 | `blocks/test_sand.json` | falling block, stonecutting |
-| `fluids/test_fluid.json` | `fluid`, tint, light, spread, tick rate, `infinite_source`, contact effects, bucket names, fluid tag |
+| `fluids/test_fluid.json` | `fluid`, tint (`allow_tint` + `color`), light, spread, tick rate, `infinite_source`, contact effects, bucket names, fluid tag |
 | `fluids/test_lava.json` | lava-like `fluid`: `burns_entities` with `burn_duration`, slow tick, short spread, full light, lava's own textures (untinted), fire-resistant bucket, no infinite source |
 | `gear/test_tools.json` | `tool_set`, held effect, hoe `till_radius` |
 | `gear/test_weapons.json` | `weapon_set`: sword (smithing), bow, crossbow, shield |

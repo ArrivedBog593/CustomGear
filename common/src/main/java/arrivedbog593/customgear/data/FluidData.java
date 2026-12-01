@@ -44,8 +44,19 @@ public class FluidData {
     @SerializedName("tags")
     public List<String> tags;
 
-    /** Tint color in ARGB hex format, e.g. "0xFF3F76E4" for water blue. Default: 0xFFFFFFFF */
-    public String color = "0xFFFFFFFF";
+    /**
+     * Tint the fluid's sprites are multiplied by: "0xAARRGGBB", or "0xRRGGBB"
+     * / "#RRGGBB" for an opaque one. Only applied when allow_tint is true.
+     * Default: none (water's blue on a water reskin, untinted otherwise).
+     */
+    public String color;
+
+    /**
+     * Applies {@link #color}. Off by default so a color left over from a copied
+     * example cannot stain a fluid that brings its own colored textures.
+     */
+    @SerializedName("allow_tint")
+    public boolean allowTint = false;
 
     /**
      * Fluid textures: "still", "flowing" and "bucket".
@@ -117,6 +128,22 @@ public class FluidData {
      */
     @SerializedName("burn_duration")
     public int burnDuration = 5;
+
+    /**
+     * Reads a color as ARGB. Six digits are taken as opaque: read literally
+     * their alpha would be 0, and NeoForge draws the fluid with that alpha.
+     *
+     * @return the color, or null if it is not 6 or 8 hex digits
+     */
+    public static Integer parseArgb(String value) {
+        if (value == null) return null;
+        String hex = value.trim();
+        if (hex.startsWith("#")) hex = hex.substring(1);
+        else if (hex.startsWith("0x") || hex.startsWith("0X")) hex = hex.substring(2);
+        if (!hex.matches("[0-9a-fA-F]{6}|[0-9a-fA-F]{8}")) return null;
+        int argb = (int) Long.parseLong(hex, 16);
+        return hex.length() == 6 ? 0xFF000000 | argb : argb;
+    }
 
     public static class ContactEffectData {
         /** Effect ID, e.g. "minecraft:poison" */

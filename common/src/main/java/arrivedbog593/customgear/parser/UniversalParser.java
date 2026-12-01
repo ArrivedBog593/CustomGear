@@ -334,6 +334,19 @@ public class UniversalParser {
                 return false;
             }
         }
+
+        // A bad or unused color only loses the tint, so the fluid still loads.
+        if (data.color != null) {
+            if (FluidData.parseArgb(data.color) == null) {
+                LOGGER.warn("[CustomGear] Fluid '{}' has an invalid color '{}' — use "
+                                + "0xAARRGGBB or 0xRRGGBB. The color is ignored: {}",
+                        data.id, data.color, path.getFileName());
+            } else if (!data.allowTint) {
+                LOGGER.warn("[CustomGear] Fluid '{}' declares a color but not "
+                                + "\"allow_tint\": true, so the color is ignored: {}",
+                        data.id, path.getFileName());
+            }
+        }
         return true;
     }
 
