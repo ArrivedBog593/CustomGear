@@ -73,6 +73,11 @@
 > is also what gives it water's blue tint. Declaring one and not the other is
 > rejected: the fluid would draw its own still texture and water's flowing one.
 >
+> The bucket has its own key, `bucket`, a normal item texture
+> (`minecraft:item/lava_bucket` or a PNG of yours). Without it the fluid gets the
+> lava bucket when it is drawn with `minecraft:block/lava_still`, and the water
+> bucket otherwise.
+>
 > Animated fluids need their `.mcmeta` beside the PNG — see
 > [Textures & Models](textures-and-models.md).
 

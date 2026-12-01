@@ -97,7 +97,7 @@ public final class BlockModelGenerator {
 
         String bucketTexture;
         if (value == null) {
-            bucketTexture = "minecraft:item/water_bucket";
+            bucketTexture = defaultBucket(data);
         } else {
             switch (TextureRef.kindOf(value)) {
                 case REFERENCE -> bucketTexture = value;
@@ -109,12 +109,12 @@ public final class BlockModelGenerator {
                     } else {
                         LOGGER.error("[CustomGear] Fluid '{}': bucket texture file not found: {}",
                                 data.id, value);
-                        bucketTexture = "minecraft:item/water_bucket";
+                        bucketTexture = defaultBucket(data);
                     }
                 }
                 default -> {
                     TextureRef.reportInvalid("Fluid '" + data.id + "'", "bucket", value);
-                    bucketTexture = "minecraft:item/water_bucket";
+                    bucketTexture = defaultBucket(data);
                 }
             }
         }
@@ -128,6 +128,20 @@ public final class BlockModelGenerator {
             }
             """.formatted(bucketTexture);
         pack.addRaw(itemModelLoc(data.id + "_bucket"), json.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static final ResourceLocation LAVA_STILL =
+            ResourceLocation.withDefaultNamespace("block/lava_still");
+
+    /**
+     * The bucket of the vanilla fluid this one looks like: a fluid drawn with
+     * lava's sprite gets the lava bucket, anything else the water bucket. A
+     * magma-looking fluid poured from a water bucket read as a mistake.
+     */
+    private static String defaultBucket(FluidData data) {
+        return LAVA_STILL.equals(FluidRegistry.resolveStillTexture(data))
+                ? "minecraft:item/lava_bucket"
+                : "minecraft:item/water_bucket";
     }
 
     /**

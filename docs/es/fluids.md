@@ -73,6 +73,11 @@
 > que es también lo que le da el tinte azul. Declarar uno y no el otro se
 > rechaza: el fluido dibujaría su propia textura estática y la de flujo del agua.
 >
+> La cubeta tiene su propia clave, `bucket`, una textura de ítem normal
+> (`minecraft:item/lava_bucket` o un PNG tuyo). Sin ella, el fluido usa la cubeta
+> de lava cuando se dibuja con `minecraft:block/lava_still`, y la de agua en los
+> demás casos.
+>
 > Los fluidos animados necesitan su `.mcmeta` junto al PNG — consulta
 > [Texturas y Modelos](textures-and-models.md).
 
