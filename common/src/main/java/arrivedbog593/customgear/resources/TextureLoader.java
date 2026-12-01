@@ -59,6 +59,7 @@ public final class TextureLoader {
         for (BlockData data : blockList) {
             BlockModelGenerator.loadBlock(pack, data);
         }
+        BlockModelGenerator.generateContainerParticleAtlas(pack, blockList);
 
         for (ContainerContentData data : backpacks) {
             String value = data.texture != null && data.texture.refs != null
@@ -89,14 +90,11 @@ public final class TextureLoader {
             }
         }
 
-        // Fluid buckets
-        for (FluidData data : fluidList) {
-            BlockModelGenerator.generateBucketModel(pack, data);
-        }
-
+        // Fluids: their textures, the bucket, and the block's blockstate
         for (FluidData data : fluidList) {
             BlockModelGenerator.loadFluidTextures(pack, data);
             BlockModelGenerator.generateBucketModel(pack, data);
+            BlockModelGenerator.generateFluidBlockModel(pack, data);
         }
 
         // Pack logo

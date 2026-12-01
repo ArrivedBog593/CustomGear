@@ -53,7 +53,9 @@ public final class AccessorySlotLoader {
      * and nothing else about the reload hints at that. Warning at the moment the
      * set changes puts the note in front of whoever just edited the pack.
      */
-    private static Set<String> lastDeclared = Set.of();
+    // Null until the first load: the set the game starts with is not a change,
+    // and both mods read it at startup anyway.
+    private static Set<String> lastDeclared = null;
 
     private AccessorySlotLoader() {}
 
@@ -87,14 +89,12 @@ public final class AccessorySlotLoader {
             }
         }
 
-        if (!declared.equals(lastDeclared)) {
-            if (!lastDeclared.isEmpty() || !declared.isEmpty()) {
-                LOGGER.warn("[CustomGear] Accessory slot assignment changed. Curios and Trinkets "
-                        + "read this outside the reload this command triggers, so run /reload as "
-                        + "well for the slots to appear or disappear.");
-            }
-            lastDeclared = declared;
+        if (lastDeclared != null && !declared.equals(lastDeclared)) {
+            LOGGER.warn("[CustomGear] Accessory slot assignment changed. Curios and Trinkets "
+                    + "read this outside the reload this command triggers, so run /reload as "
+                    + "well for the slots to appear or disappear.");
         }
+        lastDeclared = declared;
 
         // Under OUR namespace for Curios, which scans every namespace for these;
         // under trinkets' for Trinkets, where its loader looks.

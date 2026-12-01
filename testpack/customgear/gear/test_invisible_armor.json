@@ -1,0 +1,42 @@
+{
+  "id": "test_invisible_armor",
+  "type": "armor_set",
+  "piece_names": {
+    "en_us": {
+      "helmet": "Invisible Test Helmet",
+      "chestplate": "Invisible Test Chestplate",
+      "leggings": "Invisible Test Leggings",
+      "boots": "Invisible Test Boots"
+    },
+    "es_es": {
+      "helmet": "Casco Invisible de Prueba",
+      "chestplate": "Peto Invisible de Prueba",
+      "leggings": "Grebas Invisibles de Prueba",
+      "boots": "Botas Invisibles de Prueba"
+    },
+    "es_mx": {
+      "helmet": "Casco Invisible de Prueba",
+      "chestplate": "Pechera Invisible de Prueba",
+      "leggings": "Pantalones Invisibles de Prueba",
+      "boots": "Botas Invisibles de Prueba"
+    }
+  },
+  "pieces": {
+    "helmet": { "durability": 165, "defense": 2 },
+    "chestplate": { "durability": 240, "defense": 6 },
+    "leggings": { "durability": 225, "defense": 5 },
+    "boots": { "durability": 195, "defense": 2 }
+  },
+  "texture": {
+    "refs": {
+      "helmet": "minecraft:item/chainmail_helmet",
+      "chestplate": "minecraft:item/chainmail_chestplate",
+      "leggings": "minecraft:item/chainmail_leggings",
+      "boots": "minecraft:item/chainmail_boots"
+    },
+    "armor_layers": {
+      "layer_1": "transparent",
+      "layer_2": "transparent"
+    }
+  }
+}

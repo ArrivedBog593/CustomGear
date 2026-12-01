@@ -120,6 +120,32 @@ public final class ContainerTextures {
         return packLocation(data.id, key.type());
     }
 
+    /**
+     * The 'single' texture as a texture id (no 'textures/', no '.png'), or null
+     * when the definition declares none or an unusable one. The break particle
+     * is cut out of it: see BlockModelGenerator.generateContainerParticleAtlas.
+     */
+    public static String particleSource(ContainerContentData data) {
+        if (data.texture == null || data.texture.refs == null) return null;
+        String value = data.texture.refs.get("single");
+        if (value == null) return null;
+
+        String path;
+        if (value.contains(":")) {
+            ResourceLocation parsed = ResourceLocation.tryParse(TextureRef.expandTexturePath(value));
+            if (parsed == null) return null;
+            path = parsed.toString();
+        } else {
+            path = packLocation(data.id, ChestType.SINGLE).toString();
+        }
+        // namespace:textures/<sprite>.png → namespace:<sprite>
+        int colon = path.indexOf(':');
+        String ns = path.substring(0, colon);
+        String rest = path.substring(colon + 1);
+        if (!rest.startsWith("textures/") || !rest.endsWith(".png")) return null;
+        return ns + ":" + rest.substring("textures/".length(), rest.length() - ".png".length());
+    }
+
     private static ResourceLocation packLocation(String id, ChestType type) {
         String key = keyFor(type);
         String suffix = key.equals("single") ? "" : "_" + key;

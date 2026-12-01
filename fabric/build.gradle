@@ -32,6 +32,9 @@ dependencies {
 
     // JEI: shows the generated recipes. Never compiled against.
     modLocalRuntime "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
+
+    // Jade: names the block or fluid under the crosshair. Never compiled against.
+    modLocalRuntime "maven.modrinth:jade:${jade_version}+fabric"
 }
 
 def serverRunDirectory = file("../run/${minecraft_version}/fabric/server")

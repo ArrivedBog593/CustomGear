@@ -18,6 +18,7 @@ was there.
 | `gear/test_dagger.json` | an individual `sword`, `damage_multiplier` |
 | `gear/test_armor.json` | `armor_set`, armor layers, piece effects, set bonus, all three resistance layers, a per-piece override, `trimmable` |
 | `gear/test_gecko_armor.json` | GeckoLib 3D armor (`geo/test_gecko_armor.geo.json`, a vanilla texture) with flat layers as the fallback |
+| `gear/test_invisible_armor.json` | `armor_layers: "transparent"`: worn, the armor draws nothing; not trimmable (the default) |
 | `containers/test_barrel.json` | barrel, open-lid texture |
 | `containers/test_chest.json` | chest, double chests, single/left/right textures |
 | `containers/test_shulker.json` | shulker, `columns`, keeps its contents |
@@ -30,7 +31,7 @@ was there.
 ## What to check
 
 - Every item is in the Custom Gear creative tab with its name (English and Spanish) and texture.
-- The log has no `[CustomGear]` errors. The one expected warning: the Create passthrough recipe is skipped.
+- The log has no `[CustomGear]` errors or warnings. The Create passthrough recipe carries a `mod_loaded` condition, so the loader drops it without logging anything.
 - `/customgear recipes` on a hopper shows the replaced recipe; golden apples have no crafting recipe; saddles and name tags can be crafted.
 - `test_ore` drops only to an iron pickaxe or better; `test_sand` falls; `test_machine` faces the player.
 - The fluid places, flows 5 blocks, glows, tints green, poisons and slows. On Fabric, swimming in it does not work yet.

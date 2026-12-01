@@ -4,6 +4,7 @@ import arrivedbog593.customgear.data.BlockData;
 import arrivedbog593.customgear.data.ContainerContentData;
 import arrivedbog593.customgear.data.ContainerData;
 import arrivedbog593.customgear.data.FluidData;
+import arrivedbog593.customgear.registry.FluidRegistry;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
@@ -127,6 +128,33 @@ public final class BlockModelGenerator {
             }
             """.formatted(bucketTexture);
         pack.addRaw(itemModelLoc(data.id + "_bucket"), json.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * The fluid block's blockstate and model. The block draws nothing itself
+     * (the fluid renderer does), but without a blockstate the model loader
+     * warns once per LEVEL value and its break particles use the missing
+     * texture. One variant for every state, as minecraft:water does; the model
+     * only names the particle: the still sprite the fluid draws with.
+     */
+    public static void generateFluidBlockModel(PackSink pack, FluidData data) {
+        String model = """
+            {
+              "textures": {
+                "particle": "%s"
+              }
+            }
+            """.formatted(FluidRegistry.resolveStillTexture(data));
+        pack.addRaw(blockModelLoc(data.id), model.getBytes(StandardCharsets.UTF_8));
+
+        String blockstate = """
+            {
+              "variants": {
+                "": { "model": "%s:block/%s" }
+              }
+            }
+            """.formatted(NAMESPACE, data.id);
+        pack.addRaw(blockStateLoc(data.id), blockstate.getBytes(StandardCharsets.UTF_8));
     }
 
     /**
@@ -361,14 +389,11 @@ public final class BlockModelGenerator {
         pack.addRaw(blockStateLoc(id), json.getBytes(StandardCharsets.UTF_8));
 
         // Particles when the chest breaks come from this model, so it points at
-        // a real texture even though its geometry is never drawn.
-        String model = """
-            {
-              "parent": "minecraft:block/block",
-              "textures": { "particle": "minecraft:block/oak_planks" }
-            }
-            """;
-        pack.addRaw(blockModelLoc(id), model.getBytes(StandardCharsets.UTF_8));
+        // a real texture even though its geometry is never drawn: a piece of
+        // the chest's own, or vanilla's oak planks when it declares none.
+        pack.addRaw(blockModelLoc(id), particleModel(
+                ContainerTextures.particleSource(data) != null
+                        ? particleSprite(id) : "minecraft:block/oak_planks"));
 
         // builtin/entity hands rendering over to the BEWLR. Parenting to the
         // block model instead would draw the invisible placeholder above.
@@ -387,6 +412,64 @@ public final class BlockModelGenerator {
             }
             """;
         pack.addRaw(itemModelLoc(id), itemModel.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** A model with no geometry, only the particle a chest or shulker breaks into. */
+    private static byte[] particleModel(String sprite) {
+        return """
+            {
+              "parent": "minecraft:block/block",
+              "textures": { "particle": "%s" }
+            }
+            """.formatted(sprite).getBytes(StandardCharsets.UTF_8);
+    }
+
+    /** The break-particle sprite cut out of a chest's or shulker's texture. */
+    private static String particleSprite(String containerId) {
+        return NAMESPACE + ":particle/" + containerId;
+    }
+
+    /**
+     * Cuts each chest's and shulker's break particle out of its own texture
+     * and adds it to the blocks atlas, where particles are looked up.
+     * <p>
+     * NOT THE WHOLE TEXTURE. It is a 64x64 unwrap with transparent gaps, the
+     * lock and the shulker's head in it, and a particle shows a random corner
+     * of its sprite, so some particles came out as bits of head or as holes.
+     * Vanilla's shulker boxes use a plain 16x16 block texture instead; this
+     * makes one: a 16x16 square from the top of the lid, opaque in both
+     * unwraps (a shulker's lid top is x16-32 y0-16; a chest's is x14-28 y0-14,
+     * and the square reaching to x30 y16 takes in the lid's sides, still
+     * opaque, and stays a power of two so the atlas keeps its mipmaps).
+     * Coordinates are on the 64x64 grid, so an HD texture is cut the same way.
+     * <p>
+     * Atlas definitions from every pack are merged, so this only adds sprites.
+     * One file for all containers: a second write to the same path would
+     * replace the first.
+     */
+    public static void generateContainerParticleAtlas(PackSink pack, java.util.List<BlockData> blocks) {
+        java.util.List<String> sources = new java.util.ArrayList<>();
+        for (BlockData block : blocks) {
+            if (!(block instanceof ContainerContentData c) || c.container == null) continue;
+            String kind = c.container.kind();
+            int x;
+            if (ContainerData.KIND_SHULKER.equals(kind)) x = 16;
+            else if (ContainerData.KIND_CHEST.equals(kind)) x = 14;
+            else continue;
+            String source = ContainerTextures.particleSource(c);
+            if (source == null) continue;
+            sources.add("""
+                    { "type": "unstitch", "resource": "%s", "divisor_x": 64, "divisor_y": 64,
+                      "regions": [ { "sprite": "%s", "x": %d, "y": 0, "width": 16, "height": 16 } ] }"""
+                    .formatted(source, particleSprite(c.id), x));
+        }
+        if (sources.isEmpty()) return;
+        // Sorted: the pack's content hash must not depend on load order.
+        java.util.Collections.sort(sources);
+
+        String json = "{\n  \"sources\": [\n" + String.join(",\n", sources) + "\n  ]\n}\n";
+        pack.addRaw(ResourceLocation.withDefaultNamespace("atlases/blocks.json"),
+                json.getBytes(StandardCharsets.UTF_8));
     }
 
     private static void loadBarrel(PackSink pack, ContainerContentData data) {
@@ -519,13 +602,11 @@ public final class BlockModelGenerator {
         sb.append("\n  }\n}\n");
         pack.addRaw(blockStateLoc(id), sb.toString().getBytes(StandardCharsets.UTF_8));
 
-        String model = """
-            {
-              "parent": "minecraft:block/block",
-              "textures": { "particle": "minecraft:block/shulker_box" }
-            }
-            """;
-        pack.addRaw(blockModelLoc(id), model.getBytes(StandardCharsets.UTF_8));
+        // A piece of the shulker's own texture, so a lime shulker breaks into
+        // lime bits rather than the purple of vanilla's undyed box.
+        pack.addRaw(blockModelLoc(id), particleModel(
+                ContainerTextures.particleSource(data) != null
+                        ? particleSprite(id) : "minecraft:block/shulker_box"));
         // builtin/entity hands rendering over to the BEWLR. Parenting to the
         // block model instead would draw the invisible placeholder above.
         String itemModel = """
