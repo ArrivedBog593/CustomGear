@@ -42,6 +42,7 @@ shulker necesitan un renderer, que es lo que les da su animación.
 | `container.keeps_contents`           | Booleano | según el tipo   | Si al romperlo el contenido se guarda en el objeto que suelta                      |
 | `container.openable_when_obstructed` | Booleano | según el tipo   | Si se abre con un bloque sólido estorbando                                         |
 | `container.accessory_slots`          | Lista    | vacía           | (Solo mochilas) Espacios de accesorio donde se puede llevar (Curios o Trinkets)    |
+| `required_tool`                      | Texto    | según el tipo   | Herramienta que lo rompe más rápido, como en un [bloque](blocks.md): `axe` para barriles y cofres, `pickaxe` para shulkers, como en vanilla. `none` para ninguna. Sin `harvest_level` se suelta igual a mano |
 
 ### Número de slots
 

@@ -582,6 +582,13 @@ public class UniversalParser {
             }
         }
 
+        // The tool only speeds up mining (drops are gated by harvest_level), so
+        // vanilla's is a safe default: an axe for chests and barrels, a pickaxe
+        // for shulker boxes. "none" opts out.
+        if (data.requiredTool == null && data.container.isBlock()) {
+            data.requiredTool = ContainerData.KIND_SHULKER.equals(kind) ? "pickaxe" : "axe";
+        }
+
         // Block fields mean nothing on a backpack. Same warning path as everywhere
         // else: a field a type ignores is a warning, never a rejection.
         // (Reachable once backpacks exist; kept here so the list lives with the data.)

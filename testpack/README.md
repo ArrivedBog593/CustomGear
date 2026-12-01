@@ -22,7 +22,7 @@ was there.
 | `gear/test_invisible_armor.json` | `armor_layers: "transparent"`: worn, the armor draws nothing; not trimmable (the default) |
 | `containers/test_barrel.json` | barrel, open-lid texture |
 | `containers/test_chest.json` | chest, double chests, single/left/right textures |
-| `containers/test_shulker.json` | shulker, `columns`, keeps its contents |
+| `containers/test_shulker.json` | shulker, `columns`, keeps its contents, default `required_tool` (pickaxe) |
 | `containers/test_backpack.json` | backpack, `accessory_slots` in both forms (`back` → Trinkets `chest/back`; `chest/necklace` → Curios `necklace`; `charm` is Curios-only) |
 | `patches/test_tag_patches.json` | `tag_patch` on damage types, which `test_armor` resists |
 | `patches/test_item_tag_patch.json` | `tag_patch` on items: amethyst joins `#c:gems/test` |

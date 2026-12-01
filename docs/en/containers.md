@@ -42,6 +42,7 @@ and a shulker need a renderer, which is what buys them their animation.
 | `container.keeps_contents`           | Boolean | by type      | Whether breaking it stores the contents in the dropped item               |
 | `container.openable_when_obstructed` | Boolean | by type      | Whether it opens with a solid block in the way                            |
 | `container.accessory_slots`          | List    | empty        | (Backpacks only) Accessory slots it can be worn in (Curios or Trinkets)   |
+| `required_tool`                      | String  | by type      | Tool that breaks it faster, as on a [block](blocks.md): `axe` for barrels and chests, `pickaxe` for shulkers, like vanilla. `none` for no tool. Without a `harvest_level` it still drops by hand |
 
 ### Slot count
 
