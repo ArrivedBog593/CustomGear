@@ -15,7 +15,7 @@
 | [Bloques](blocks.md)                          | Texturas por cara, direccionales, gravedad, requisitos de minado       |
 | [Fluidos](fluids.md)                          | Color, propagación, efectos al contacto, quemado                       |
 | [Contenedores](containers.md)                 | Barriles, cofres, shulkers y mochilas                                  |
-| [Texturas y modelos](textures-and-models.md)  | Los tres modos, capas de armadura, modelos 3D con GeckoLib             |
+| [Texturas y modelos](textures-and-models.md)  | Valores de textura, capas de armadura, modelos 3D con GeckoLib        |
 | [Recetas](recipes.md)                         | Todos los tipos de receta, tags como ingredientes, passthrough         |
 | [Ejemplos de recetas](recipe-examples.md)     | Patches con máquinas de Create, Mekanism y Botania                     |
 | [Tags](tags.md)                               | Pertenecer a tags, tags automáticos del equipamiento, parches          |
