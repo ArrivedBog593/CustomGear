@@ -9,7 +9,7 @@
   "key.customgear.transfer_out": "Transferir al inventario",
 
   "customgear.network.hash_mismatch": "Tus archivos de Custom Gear no coinciden con los del servidor.\nServidor: %s — Tuyos: %s\nPídele al dueño del servidor su carpeta customgear (o el zip) y reemplaza la tuya en .minecraft/customgear/",
-  "customgear.network.hash_mismatch_warn": "⚠ Tus archivos de CustomGear difieren de los del servidor. Nombres, tooltips y daño mostrado pueden no coincidir con los valores reales (el combate siempre usa los del servidor). Pídele al dueño el zip actualizado.",
+  "customgear.network.hash_mismatch_warn": "⚠ Tus archivos de Custom Gear difieren de los del servidor. Nombres, tooltips y daño mostrado pueden no coincidir con los valores reales (el combate siempre usa los del servidor). Pídele al dueño el zip actualizado.",
 
   "customgear.command.reload.success": "✓ Items recargados. Presiona F3+T si cambiaste texturas",
   "customgear.command.reload.error": "✗ Error al recargar",
