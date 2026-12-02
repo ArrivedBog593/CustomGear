@@ -21,6 +21,9 @@
     ],
     "client": [
       "arrivedbog593.customgear.fabric.client.CustomGearFabricClient"
+    ],
+    "modmenu": [
+      "arrivedbog593.customgear.fabric.client.ModMenuIntegration"
     ]
   },
   "mixins": [
@@ -37,6 +40,7 @@
   "suggests": {
     "geckolib": ">=${geckolib_version}",
     "trinkets": ">=${trinkets_version}",
-    "jei": ">=${jei_version}"
+    "jei": ">=${jei_version}",
+    "modmenu": "*"
   }
 }

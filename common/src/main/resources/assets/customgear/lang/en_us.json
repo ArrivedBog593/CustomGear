@@ -184,5 +184,15 @@
   "tag.entity_type.minecraft.inverted_healing_and_harm": "Healed by Harming",
   "tag.entity_type.minecraft.powder_snow_walkable_mobs": "Walk on powder snow",
   "tag.entity_type.minecraft.not_scary_for_pufferfish": "Ignored by pufferfish",
-  "tag.entity_type.c.bosses": "Bosses"
+  "tag.entity_type.c.bosses": "Bosses",
+  "config.customgear.title": "Custom Gear",
+  "config.customgear.section.tooltips": "Tooltips",
+  "config.customgear.section.containers": "Containers",
+  "config.customgear.level_numerals": "Effect Numerals",
+  "config.customgear.level_numerals.tooltip": "How effect levels are written in Custom Gear's tooltips. Mixed uses Roman numerals up to X and plain numbers from 11; the other two use one style at every level. Vanilla's enchantment and potion levels are not changed.",
+  "config.customgear.level_numerals.mixed": "Mixed",
+  "config.customgear.level_numerals.roman": "Always Roman",
+  "config.customgear.level_numerals.arabic": "Always Numbers",
+  "config.customgear.keep_search_phrase": "Keep Search",
+  "config.customgear.keep_search_phrase.tooltip": "Keep the search phrase when a container is closed and reopened. It is shared by every container, so a search typed in one chest still filters the next one. Off: every container opens unfiltered."
 }

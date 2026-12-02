@@ -22,8 +22,10 @@ y con números normales a partir del 11, donde vanilla ya no tiene numeral. Cada
 jugador puede cambiarlo con `level_numerals` en `[tooltips]` de
 `config/customgear-client.toml`: `MIXED` (por defecto), `ROMAN` (romanos en
 todos los niveles: XI, XII…) o `ARABIC` (números normales en todos los niveles).
-El archivo se lee al arrancar el juego. No afecta a los niveles de
-encantamientos y pociones de vanilla.
+También está en la pantalla de configuración del mod (el botón Config de la
+lista de mods de NeoForge, o Mod Menu en Fabric), donde el cambio se ve al
+momento; editado a mano, el archivo se lee al arrancar el juego. No afecta a los
+niveles de encantamientos y pociones de vanilla.
 
 ## Referencia de ID
 

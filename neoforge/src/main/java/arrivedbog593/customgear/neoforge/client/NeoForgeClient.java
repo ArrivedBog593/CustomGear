@@ -1,9 +1,11 @@
 package arrivedbog593.customgear.neoforge.client;
 
+import arrivedbog593.customgear.Constants;
 import arrivedbog593.customgear.client.ClientSetup;
 import arrivedbog593.customgear.client.ContainerTooltip;
 import arrivedbog593.customgear.client.ContainerTooltipRenderer;
 import arrivedbog593.customgear.client.CustomContainerScreen;
+import arrivedbog593.customgear.client.CustomGearConfigScreen;
 import arrivedbog593.customgear.client.CustomGearKeys;
 import arrivedbog593.customgear.client.ItemRenderers;
 import arrivedbog593.customgear.client.render.ChestRenderer;
@@ -19,7 +21,9 @@ import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -42,6 +46,12 @@ public final class NeoForgeClient {
     private NeoForgeClient() {}
 
     public static void init(IEventBus modBus) {
+        // The Config button in the Mods list. Client side only, which is why it
+        // is here and not in the mod constructor: the screen is a client class.
+        ModList.get().getModContainerById(Constants.MOD_ID).ifPresent(container ->
+                container.registerExtensionPoint(IConfigScreenFactory.class,
+                        (mod, parent) -> new CustomGearConfigScreen(parent)));
+
         modBus.addListener(FMLClientSetupEvent.class, event ->
                 event.enqueueWork(ClientSetup::registerItemProperties));
 

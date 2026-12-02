@@ -253,7 +253,8 @@ Todos los contenedores abren la misma pantalla, con esto en la barra de título:
   la comparten todos, así que una búsqueda escrita en un cofre sigue filtrando el
   siguiente que abras. Para que cada contenedor se abra sin filtro, pon
   `keep_search_phrase = false` en `[containers]` de
-  `config/customgear-client.toml`.
+  `config/customgear-client.toml`, o desactiva "Conservar búsqueda" en la
+  pantalla de configuración del mod.
 - **Ordenar.** El botón de criterio alterna entre nombre, mod, cantidad y
   etiqueta. Clic izquierdo en el botón de ordenar ordena; clic derecho invierte
   el orden. El botón central del ratón también ordena, en cualquier sitio fuera

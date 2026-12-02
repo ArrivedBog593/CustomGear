@@ -33,6 +33,11 @@ dependencies {
     // JEI: shows the generated recipes. Never compiled against.
     modLocalRuntime "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
 
+    // Mod Menu: opens the config screen, as NeoForge's Config button does
+    // (ModMenuIntegration). Optional for players.
+    modCompileOnly "com.terraformersmc:modmenu:${modmenu_version}"
+    modLocalRuntime "com.terraformersmc:modmenu:${modmenu_version}"
+
     // Jade: names the block or fluid under the crosshair. Never compiled against.
     modLocalRuntime "maven.modrinth:jade:${jade_version}+fabric"
 }

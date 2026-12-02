@@ -247,7 +247,8 @@ Every container opens the same screen, with these on its title bar:
   the container and is shared by all of them, so a search typed in one chest
   still filters the next one. To open each container unfiltered, set
   `keep_search_phrase = false` under `[containers]` in
-  `config/customgear-client.toml`.
+  `config/customgear-client.toml`, or turn off "Keep Search" in the mod's
+  config screen.
 - **Sort.** The criterion button cycles through name, mod, count and tag.
   Left-click the sort button to sort; right-click it to flip the order. The
   middle mouse button sorts too, anywhere outside your own inventory.

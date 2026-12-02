@@ -104,6 +104,11 @@ public final class CustomGearConfig {
         CLIENT.load(dir);
     }
 
+    /** Writes the client file with its current values, after the config screen changed them. */
+    public static void saveClient() {
+        CLIENT.save();
+    }
+
     private static boolean parseBoolean(String text) {
         if (text.equalsIgnoreCase("true")) return true;
         if (text.equalsIgnoreCase("false")) return false;
@@ -135,6 +140,11 @@ public final class CustomGearConfig {
         public T get() {
             return value;
         }
+
+        /** Changes it in memory; CustomGearConfig.saveClient() writes it down. */
+        public void set(T newValue) {
+            this.value = newValue;
+        }
     }
 
     /**
@@ -146,6 +156,8 @@ public final class CustomGearConfig {
 
         private final String fileName;
         private final List<Value<?>> values = new ArrayList<>();
+        /** Where load() found the file, so save() writes to the same place. */
+        private Path file;
 
         ConfigFile(String fileName) {
             this.fileName = fileName;
@@ -160,12 +172,16 @@ public final class CustomGearConfig {
         }
 
         void load(Path dir) {
-            Path file = dir.resolve(fileName);
+            this.file = dir.resolve(fileName);
             Map<String, String> raw = Files.exists(file) ? read(file) : Map.of();
             for (Value<?> value : values) {
                 apply(value, raw.get(value.section + "." + value.key));
             }
             write(file);
+        }
+
+        void save() {
+            if (file != null) write(file);
         }
 
         private static <T> void apply(Value<T> value, String text) {

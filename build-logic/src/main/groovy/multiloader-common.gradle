@@ -172,7 +172,8 @@ repositories {
             includeGroup('net.mezzdev.config')
         }
     }
-    // Trinkets (Fabric): the slots a backpack can be worn in.
+    // Trinkets (Fabric): the slots a backpack can be worn in. Mod Menu
+    // (Fabric): where the config screen opens from.
     exclusiveContent {
         forRepository {
             maven {
@@ -180,7 +181,10 @@ repositories {
                 url = 'https://maven.terraformersmc.com/releases/'
             }
         }
-        filter { includeGroup('dev.emi') }
+        filter {
+            includeGroup('dev.emi')
+            includeGroup('com.terraformersmc')
+        }
     }
     // Cardinal Components, which Trinkets is built on.
     exclusiveContent {

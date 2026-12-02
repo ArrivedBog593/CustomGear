@@ -184,5 +184,15 @@
   "tag.entity_type.minecraft.inverted_healing_and_harm": "Curados con Daño",
   "tag.entity_type.minecraft.powder_snow_walkable_mobs": "Caminan sobre nieve polvo",
   "tag.entity_type.minecraft.not_scary_for_pufferfish": "No asustan al pez globo",
-  "tag.entity_type.c.bosses": "Jefes"
+  "tag.entity_type.c.bosses": "Jefes",
+  "config.customgear.title": "Custom Gear",
+  "config.customgear.section.tooltips": "Tooltips",
+  "config.customgear.section.containers": "Contenedores",
+  "config.customgear.level_numerals": "Números de efectos",
+  "config.customgear.level_numerals.tooltip": "Cómo se escriben los niveles de los efectos en los tooltips de Custom Gear. Mixto usa números romanos hasta el X y números normales a partir del 11; las otras dos usan un solo estilo en todos los niveles. No cambia los niveles de encantamientos y pociones de vanilla.",
+  "config.customgear.level_numerals.mixed": "Mixto",
+  "config.customgear.level_numerals.roman": "Siempre romanos",
+  "config.customgear.level_numerals.arabic": "Siempre números",
+  "config.customgear.keep_search_phrase": "Conservar búsqueda",
+  "config.customgear.keep_search_phrase.tooltip": "Conserva la frase de búsqueda al cerrar y volver a abrir un contenedor. La comparten todos los contenedores, así que una búsqueda escrita en un cofre sigue filtrando el siguiente. Desactivado: cada contenedor se abre sin filtro."
 }

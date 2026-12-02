@@ -21,7 +21,9 @@ In the mod's tooltips, levels are written as Roman numerals up to X and as plain
 numbers from 11, where vanilla has no numeral left. Each player can change that
 with `level_numerals` under `[tooltips]` in `config/customgear-client.toml`:
 `MIXED` (the default), `ROMAN` (Roman numerals at every level: XI, XII…) or
-`ARABIC` (plain numbers at every level). The file is read when the game starts.
+`ARABIC` (plain numbers at every level). It is also in the mod's config screen
+(the Config button in NeoForge's Mods list, or Mod Menu on Fabric), where the
+change shows at once; edited by hand, the file is read when the game starts.
 Vanilla's own enchantment and potion levels are not affected.
 
 ## Item ID Reference
