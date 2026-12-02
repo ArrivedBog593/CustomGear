@@ -265,8 +265,8 @@ Las recetas añadidas reciben el ID `customgear:patch/<namespace>/<ítem>_recipe
 }
 ```
 
-- `remove` recibe IDs de receta.
-- `remove_output` recibe IDs de ítem y quita toda receta cuya salida
+- `remove` recibe ID de receta.
+- `remove_output` recibe ID de ítem y quita toda receta cuya salida
   **principal** sea ese ítem.
 - `recipe_types` limita `remove_output` a esos tipos — aquí se va la receta de
   crafteo de la manzana dorada y cualquier otra se queda. Sin él, todos los
@@ -310,7 +310,7 @@ Solo se reemplaza una receta que existe. Si el ID no está cargado — su mod no
 está instalado — no se añade nada en su lugar. Si la receta nueva no es
 válida, se queda la original y el log dice por qué.
 
-### Encontrar los IDs
+### Encontrar los ID
 
 `/customgear recipes <ítem>` (o con el ítem en la mano) lista todas las recetas
 que lo fabrican, agrupadas por tipo, con las salidas secundarias aparte en

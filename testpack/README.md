@@ -25,7 +25,7 @@ was there.
 | `containers/test_barrel.json` | barrel, open-lid texture |
 | `containers/test_chest.json` | chest, double chests, single/left/right textures |
 | `containers/test_shulker.json` | shulker, `columns`, keeps its contents, default `required_tool` (pickaxe) |
-| `containers/test_backpack.json` | backpack, `accessory_slots` in both forms (`back` → Trinkets `chest/back`; `chest/necklace` → Curios `necklace`; `charm` is Curios-only) |
+| `containers/test_backpack.json` | backpack, `item` + `item_open` (the tied bundle, open while its screen is), `accessory_slots` in both forms (`back` → Trinkets `chest/back`; `chest/necklace` → Curios `necklace`; `charm` is Curios-only) |
 | `patches/test_tag_patches.json` | `tag_patch` on damage types, which `test_armor` resists |
 | `patches/test_item_tag_patch.json` | `tag_patch` on items: amethyst joins `#c:gems/test` |
 | `patches/test_recipe_patch.json` | `recipe_patch`: add (plus a Create passthrough that must be skipped without Create), remove, remove_output, replace |

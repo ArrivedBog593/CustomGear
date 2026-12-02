@@ -39,8 +39,13 @@ public final class ModelConstants {
     public static final String DEFAULT_BOW        = "minecraft:item/bow";
     public static final String DEFAULT_CROSSBOW   = "minecraft:item/crossbow";
     public static final String DEFAULT_SHIELD     = "minecraft:item/shield";
-    /** Default texture for a backpack: vanilla's bundle, the closest thing it ships. */
-    public static final String DEFAULT_BACKPACK = "minecraft:item/bundle";
+    /**
+     * Default textures for a backpack: vanilla's bundle, closed and tied, and
+     * open while its screen is. The names mislead: in 1.21.1 "bundle" is the
+     * open sack and "bundle_filled" the closed one.
+     */
+    public static final String DEFAULT_BACKPACK      = "minecraft:item/bundle_filled";
+    public static final String DEFAULT_BACKPACK_OPEN = "minecraft:item/bundle";
 
     // ── Default pulling/charged model constants ───────────────────────────────
     public static final String DEFAULT_BOW_PULLING_0      = "minecraft:item/bow_pulling_0";

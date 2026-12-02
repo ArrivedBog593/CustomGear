@@ -178,5 +178,5 @@ Las demás armas vanilla tienen una sola durabilidad: arco 384, ballesta 465,
 escudo 336.
 
 El tooltip muestra `attack_damage × damage_multiplier + attack_damage_bonus`,
-con decimales: una espada con `attack_damage` 6.5 pega 6.5. Lo mismo vale para
+con decimales: una espada con `attack_damage` 6.5 pegará 6.5. Lo mismo vale para
 las herramientas.

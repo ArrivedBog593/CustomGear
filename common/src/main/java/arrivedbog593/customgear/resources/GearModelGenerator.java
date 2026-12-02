@@ -535,6 +535,32 @@ public final class GearModelGenerator {
         pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
     }
 
+    /**
+     * A backpack's model: drawn with {@code closed}, and with {@code open}
+     * while its screen is open, through the customgear:open predicate (see
+     * ClientSetup.BACKPACK_OPEN). Without an open texture it never changes.
+     * The open model lives under item/open/ so it cannot collide with an item
+     * whose id happens to end in "_open".
+     */
+    public static void generateBackpackModels(PackSink pack, String itemId,
+                                              String closed, String open) {
+        if (open == null) {
+            generateItemModelWithRef(pack, itemId, closed);
+            return;
+        }
+        generateItemModelWithRef(pack, "open/" + itemId, open);
+        String json = """
+            {
+              "parent": "%s",
+              "textures": { "layer0": "%s" },
+              "overrides": [
+                { "predicate": { "%s:open": 1 }, "model": "%s:item/open/%s" }
+              ]
+            }
+            """.formatted(GENERATED_PARENT, closed, NAMESPACE, NAMESPACE, itemId);
+        pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
+    }
+
     public static void generateParentOnlyModel(PackSink pack, String itemId, String parent) {
         String json = """
             {

@@ -105,7 +105,7 @@ twice the slots. Crouch while placing to keep them separate.
 
 The pair holds **one** inventory rather than two. That is invisible in play —
 breaking either half hands back that half's contents exactly as vanilla does, and
-Ctrl+picking one in creative copies only its half — but it is why hoppers,
+Ctrl+picking one in creative copies only it's half — but it is why hoppers,
 comparators and mod overlays read the same thing from either side.
 
 A chest that **keeps its contents cannot join into a double**: there would be no
@@ -119,7 +119,7 @@ longer line up would be a bug report.
 ## Shulkers
 
 A shulker attaches to whatever surface you place it against and its lid slides
-out of that face. Put one on the floor and it opens upward; stick it to a wall
+out of that face. Put one on the floor, and it opens upward; stick it to a wall,
 and it opens toward you.
 
 Its collision box **grows while the lid rises**, so it pushes entities out of the
@@ -177,7 +177,7 @@ so the same file works on both loaders:
 Curios' `bracelet`, `charm` and `curio`, and Trinkets' `head/face`,
 `feet/shoes` and `feet/aglet`, have no counterpart: the backpack can only be
 worn there with the mod that has them, and the log says so. Other names may
-exist if another mod adds them, so an unrecognised one is warned about rather
+exist if another mod adds them, so an unrecognized one is warned about rather
 than rejected.
 
 The slots you declare are also **assigned to the player**, so they exist
@@ -216,7 +216,7 @@ than a silent fallback:
 | `barrel`   | `top`, `bottom`, `side`, `top_open` | Block faces, like any block. `top_open` is the lid while open |
 | `chest`    | `single`, `left`, `right`           | 64×64 unwraps, one per half                                   |
 | `shulker`  | `single`                            | A 64×64 unwrap                                                |
-| `backpack` | `item`                              | A 16×16 item texture                                          |
+| `backpack` | `item`, `item_open`                 | 16×16 item textures. `item_open` replaces `item` while the backpack is open |
 
 A chest's halves are **not** the single texture cropped: they are 15 pixels wide
 instead of 14 and laid out differently. A chest that can join into a double and
@@ -227,6 +227,11 @@ The easiest way to make one is to extract vanilla's and paint over it. They live
 in the version jar under `assets/minecraft/textures/entity/`:
 `chest/normal.png`, `chest/normal_left.png`, `chest/normal_right.png` and
 `shulker/shulker.png`.
+
+A backpack that declares neither texture uses vanilla's bundle, tied shut and
+open: `minecraft:item/bundle_filled` and `minecraft:item/bundle` (in 1.21.1 the
+names are the wrong way round). With only `item`, it looks the same open or
+closed. Only you see your own backpack open.
 
 See [Textures & Models](textures-and-models.md) for how a value is read.
 
@@ -252,7 +257,7 @@ Every container opens the same screen, with these on its title bar:
   everything that fits. The hotbar is never touched.
 
 The sort and transfer actions also have keys (**Sort container**, **Transfer to
-container**, **Transfer to inventory**) under Custom Gear in the controls menu.
+container**, **Transfer to inventory**) under Custom Gear in the controls' menu.
 The transfers start unbound.
 
 ## Tooltips

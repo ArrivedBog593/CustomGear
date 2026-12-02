@@ -1,5 +1,6 @@
 package arrivedbog593.customgear.menu;
 
+import arrivedbog593.customgear.items.containers.BackpackAnchor;
 import arrivedbog593.customgear.items.containers.ContainerNesting;
 import arrivedbog593.customgear.items.containers.CustomContainerBlockEntity;
 import arrivedbog593.customgear.registry.MenuRegistry;
@@ -58,6 +59,13 @@ public class CustomContainerMenu extends AbstractContainerMenu {
      */
     private final int lockedSlot;
 
+    /**
+     * Client side only: where the backpack this menu shows lives, so its icon
+     * can be drawn open (see ClientSetup). Null for any other container, and
+     * on the server, which never needs it.
+     */
+    private BackpackAnchor backpack;
+
     /** Server side: the real block entity goes straight in. */
     public CustomContainerMenu(int containerId, Inventory playerInv, Container container,
                                int size, int columns) {
@@ -99,9 +107,12 @@ public class CustomContainerMenu extends AbstractContainerMenu {
                 containerId, playerInv, mirror, data.size(), data.columns(), data.lockedSlot());
         menu.sortCriterion  = data.sortCriterion();
         menu.sortDescending = data.sortDescending();
+        menu.backpack       = data.backpack();
         return menu;
     }
 
+
+    public BackpackAnchor getBackpack() { return backpack; }
 
     public byte getSortCriterion()    { return sortCriterion; }
     public boolean isSortDescending() { return sortDescending; }

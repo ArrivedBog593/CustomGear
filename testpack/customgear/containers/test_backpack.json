@@ -12,7 +12,10 @@
     "accessory_slots": ["back", "chest/necklace", "charm"]
   },
   "texture": {
-    "refs": { "item": "minecraft:item/bundle" }
+    "refs": {
+      "item": "minecraft:item/bundle_filled",
+      "item_open": "minecraft:item/bundle"
+    }
   },
   "recipe": {
     "type": "shaped",

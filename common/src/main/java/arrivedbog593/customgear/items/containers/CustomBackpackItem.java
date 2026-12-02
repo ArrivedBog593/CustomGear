@@ -82,7 +82,8 @@ public class CustomBackpackItem extends Item {
                 (byte) 0,          // a backpack has nowhere durable to keep a sort mode
                 false,
                 true,              // it always refuses to nest — see ContainerNesting
-                locked
+                locked,
+                anchor             // so the client can draw this backpack open
         ), ContainerOpenData.STREAM_CODEC);
     }
 

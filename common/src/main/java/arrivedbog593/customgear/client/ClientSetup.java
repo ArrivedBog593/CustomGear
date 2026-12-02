@@ -1,9 +1,14 @@
 package arrivedbog593.customgear.client;
 
+import arrivedbog593.customgear.Constants;
+import arrivedbog593.customgear.items.containers.BackpackAnchor;
+import arrivedbog593.customgear.items.containers.CustomBackpackItem;
 import arrivedbog593.customgear.items.weapons.CustomBowItem;
 import arrivedbog593.customgear.items.weapons.CustomCrossbowItem;
 import arrivedbog593.customgear.items.weapons.CustomShieldItem;
 import arrivedbog593.customgear.platform.Services;
+import arrivedbog593.customgear.menu.CustomContainerMenu;
+import arrivedbog593.customgear.registry.ContainerRegistry;
 import arrivedbog593.customgear.registry.GearRegistry;
 import arrivedbog593.customgear.network.CustomGearNetworking;
 import arrivedbog593.customgear.network.OpenBackpackPayload;
@@ -15,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ChargedProjectiles;
 import org.slf4j.LoggerFactory;
@@ -61,6 +67,35 @@ public class ClientSetup {
                 }
             }
         });
+
+        ContainerRegistry.ITEMS.getEntries().forEach(holder -> {
+            if (holder.get() instanceof CustomBackpackItem backpack) {
+                registerBackpackProperties(backpack);
+            }
+        });
+    }
+
+    /** The predicate the backpack's item model switches on: 1 while open. */
+    public static final ResourceLocation BACKPACK_OPEN = Constants.id("open");
+
+    /**
+     * 1 while this exact stack's screen is open, which draws it with its
+     * item_open texture. Exact means the same ItemStack object the backpack's
+     * anchor points at: with two backpacks worn, only the open one changes.
+     * Client only, so other players never see it open.
+     */
+    private static void registerBackpackProperties(Item item) {
+        ItemProperties.register(item, BACKPACK_OPEN,
+                (stack, level, entity, seed) -> isOpenBackpack(stack) ? 1.0F : 0.0F);
+    }
+
+    private static boolean isOpenBackpack(ItemStack stack) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || !(player.containerMenu instanceof CustomContainerMenu menu)) {
+            return false;
+        }
+        BackpackAnchor backpack = menu.getBackpack();
+        return backpack != null && backpack.resolve(player) == stack;
     }
 
     /** Called by each loader once the local player has joined a world. */

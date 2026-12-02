@@ -76,7 +76,7 @@ customgear/
 ```
 
 Without the `.mcmeta` an animated strip is stitched into a single cell and comes
-out unrecognisable — which is what happens if you copy vanilla's lava texture
+out unrecognizable — which is what happens if you copy vanilla's lava texture
 and forget its metadata.
 
 ## Texture Fields

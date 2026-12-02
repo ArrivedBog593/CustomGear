@@ -639,7 +639,7 @@ public class UniversalParser {
             case ContainerData.KIND_SHULKER ->
                     Set.of("single");
             case ContainerData.KIND_BACKPACK ->
-                    Set.of("item");
+                    Set.of("item", "item_open");
             default -> Set.of();
         };
 

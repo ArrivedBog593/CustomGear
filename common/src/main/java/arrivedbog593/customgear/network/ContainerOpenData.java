@@ -1,5 +1,6 @@
 package arrivedbog593.customgear.network;
 
+import arrivedbog593.customgear.items.containers.BackpackAnchor;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
@@ -18,10 +19,25 @@ import net.minecraft.network.codec.StreamCodec;
  */
 public record ContainerOpenData(int size, int columns, byte sortCriterion,
                                 boolean sortDescending, boolean rejectsContainers,
-                                int lockedSlot) {
+                                int lockedSlot, BackpackAnchor backpack) {
 
-    /** 1: size, columns, criterion, descending. 2: + rejectsContainers. 3: + lockedSlot. */
-    private static final int VERSION = 3;
+    /**
+     * 1: size, columns, criterion, descending. 2: + rejectsContainers.
+     * 3: + lockedSlot. 4: + backpack.
+     */
+    private static final int VERSION = 4;
+
+    /** For a block container, which has no backpack to point at. */
+    public ContainerOpenData(int size, int columns, byte sortCriterion,
+                             boolean sortDescending, boolean rejectsContainers, int lockedSlot) {
+        this(size, columns, sortCriterion, sortDescending, rejectsContainers, lockedSlot, null);
+    }
+
+    // Wire tags for the backpack field. Never renumber.
+    private static final byte NO_BACKPACK = 0;
+    private static final byte IN_SLOT = 1;
+    private static final byte IN_OFFHAND = 2;
+    private static final byte IN_ACCESSORY = 3;
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ContainerOpenData> STREAM_CODEC =
             StreamCodec.of((buf, data) -> data.write(buf), ContainerOpenData::read);
@@ -34,6 +50,37 @@ public record ContainerOpenData(int size, int columns, byte sortCriterion,
         buf.writeBoolean(sortDescending);
         buf.writeBoolean(rejectsContainers);
         buf.writeVarInt(lockedSlot + 1);   // shifted: VarInt does not like -1
+        writeBackpack(buf, backpack);
+    }
+
+    /**
+     * Where the open backpack is, so the client can draw that one stack open.
+     * The client cannot work it out alone: lockedSlot only covers the
+     * inventory, and two backpacks can be worn at once.
+     */
+    private static void writeBackpack(RegistryFriendlyByteBuf buf, BackpackAnchor backpack) {
+        switch (backpack) {
+            case null -> buf.writeByte(NO_BACKPACK);
+            case BackpackAnchor.InventorySlot(int index) -> {
+                buf.writeByte(IN_SLOT);
+                buf.writeVarInt(index);
+            }
+            case BackpackAnchor.Offhand() -> buf.writeByte(IN_OFFHAND);
+            case BackpackAnchor.AccessorySlot(String identifier, int index) -> {
+                buf.writeByte(IN_ACCESSORY);
+                buf.writeUtf(identifier);
+                buf.writeVarInt(index);
+            }
+        }
+    }
+
+    private static BackpackAnchor readBackpack(RegistryFriendlyByteBuf buf) {
+        return switch (buf.readByte()) {
+            case IN_SLOT -> new BackpackAnchor.InventorySlot(buf.readVarInt());
+            case IN_OFFHAND -> new BackpackAnchor.Offhand();
+            case IN_ACCESSORY -> new BackpackAnchor.AccessorySlot(buf.readUtf(), buf.readVarInt());
+            default -> null;
+        };
     }
 
     /**
@@ -61,7 +108,9 @@ public record ContainerOpenData(int size, int columns, byte sortCriterion,
         // Shifted by one on the wire so the "no locked slot" case is 0 rather
         // than a negative, which VarInt encodes in five bytes.
         int locked = version >= 3 ? buf.readVarInt() - 1 : -1;
+        // Null: the client just never draws a backpack open.
+        BackpackAnchor backpack = version >= 4 ? readBackpack(buf) : null;
 
-        return new ContainerOpenData(size, columns, criterion, descending, rejects, locked);
+        return new ContainerOpenData(size, columns, criterion, descending, rejects, locked, backpack);
     }
 }

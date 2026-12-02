@@ -220,7 +220,7 @@ error en vez de una textura por defecto en silencio:
 | `barrel`   | `top`, `bottom`, `side`, `top_open` | Caras de bloque, como cualquier bloque. `top_open` es la tapa abierta |
 | `chest`    | `single`, `left`, `right`           | Desplegados de 64×64, uno por mitad                                   |
 | `shulker`  | `single`                            | Un desplegado de 64×64                                                |
-| `backpack` | `item`                              | Una textura de objeto de 16×16                                        |
+| `backpack` | `item`, `item_open`                 | Texturas de objeto de 16×16. `item_open` sustituye a `item` mientras la mochila está abierta |
 
 Las mitades de un cofre **no** son la textura simple recortada: miden 15 píxeles
 de ancho en vez de 14 y tienen otro desplegado. Un cofre que puede unirse en
@@ -232,6 +232,11 @@ el jar de la versión, bajo `assets/minecraft/textures/entity/`:
 `chest/normal.png`, `chest/normal_left.png`, `chest/normal_right.png` y
 `shulker/shulker.png`.
 
+Una mochila que no declara ninguna textura usa el saco de vanilla, atado y
+abierto: `minecraft:item/bundle_filled` y `minecraft:item/bundle` (en 1.21.1 los
+nombres están al revés). Con solo `item`, se ve igual abierta que cerrada. Solo
+tú ves tu mochila abierta.
+
 Consulta [Texturas y Modelos](textures-and-models.md) para saber cómo se lee un
 valor.
 
@@ -242,7 +247,7 @@ Todos los contenedores abren la misma pantalla, con esto en la barra de título:
 - **Búsqueda.** Haz clic en el campo y escribe; clic derecho lo vacía. Solo
   quedan a la vista los objetos que coinciden. Una palabra sola busca en el
   nombre del objeto, y un prefijo cambia dónde busca: `@` el mod, `#` una
-  etiqueta, `$` el tooltip, `*` el id del objeto. Los espacios exigen que
+  etiqueta, `$` el tooltip, `*` el ID del objeto. Los espacios exigen que
   coincidan todos los términos, y `|` separa alternativas:
   `@minecraft #ingots | diamante`. La frase se mantiene al cerrar el contenedor y
   la comparten todos, así que una búsqueda escrita en un cofre sigue filtrando el

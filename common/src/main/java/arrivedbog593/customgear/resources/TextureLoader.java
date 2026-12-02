@@ -62,32 +62,7 @@ public final class TextureLoader {
         BlockModelGenerator.generateContainerParticleAtlas(pack, blockList);
 
         for (ContainerContentData data : backpacks) {
-            String value = data.texture != null && data.texture.refs != null
-                    ? data.texture.refs.get("item") : null;
-
-            if (value == null) {
-                GearModelGenerator.generateItemModelWithRef(pack, data.id, DEFAULT_BACKPACK);
-                continue;
-            }
-
-            switch (TextureRef.kindOf(value)) {
-                case REFERENCE -> GearModelGenerator.generateItemModelWithRef(pack, data.id, value);
-                case FILE -> {
-                    Optional<Path> texPath = TextureLoader.resolveUserResource(value);
-                    if (texPath.isPresent()) {
-                        pack.addTextureWithMeta(itemTextureLoc(data.id), texPath.get());
-                        GearModelGenerator.generateGeneratedItemModel(pack, data.id);
-                    } else {
-                        LOGGER.error("[CustomGear] Container '{}': texture file not found in the "
-                                + "config folder or any pack zip: {}", data.id, value);
-                        GearModelGenerator.generateItemModelWithRef(pack, data.id, DEFAULT_BACKPACK);
-                    }
-                }
-                case INVALID -> {
-                    TextureRef.reportInvalid("Container '" + data.id + "'", "item", value);
-                    GearModelGenerator.generateItemModelWithRef(pack, data.id, DEFAULT_BACKPACK);
-                }
-            }
+            loadBackpack(pack, data);
         }
 
         // Fluids: their textures, the bucket, and the block's blockstate
@@ -99,6 +74,56 @@ public final class TextureLoader {
 
         // Pack logo
         loadPackIcon(pack);
+    }
+
+    /**
+     * A backpack's two textures: "item", and "item_open" for while its screen
+     * is open. Declaring neither gives vanilla's bundle, closed and open.
+     * Declaring only "item" keeps the backpack the same when opened.
+     */
+    private static void loadBackpack(PackSink pack, ContainerContentData data) {
+        String closed = data.texture != null && data.texture.refs != null
+                ? data.texture.refs.get("item") : null;
+        String open = data.texture != null && data.texture.refs != null
+                ? data.texture.refs.get("item_open") : null;
+        if (closed == null && open == null) {
+            closed = DEFAULT_BACKPACK;
+            open = DEFAULT_BACKPACK_OPEN;
+        }
+
+        String closedTexture = closed != null
+                ? backpackTexture(pack, data, "item", closed, data.id)
+                : DEFAULT_BACKPACK;
+        String openTexture = open != null
+                ? backpackTexture(pack, data, "item_open", open, "open/" + data.id)
+                : null;
+        GearModelGenerator.generateBackpackModels(pack, data.id,
+                closedTexture != null ? closedTexture : DEFAULT_BACKPACK, openTexture);
+    }
+
+    /**
+     * The texture id to draw one backpack texture with, copying a file into
+     * the pack first. Null, after reporting why, when it cannot be used.
+     */
+    private static String backpackTexture(PackSink pack, ContainerContentData data,
+                                          String key, String value, String textureName) {
+        return switch (TextureRef.kindOf(value)) {
+            case REFERENCE -> value;
+            case FILE -> {
+                Optional<Path> texPath = resolveUserResource(value);
+                if (texPath.isPresent()) {
+                    pack.addTextureWithMeta(itemTextureLoc(textureName), texPath.get());
+                    yield NAMESPACE + ":item/" + textureName;
+                }
+                LOGGER.error("[CustomGear] Container '{}': '{}' texture file not found in the "
+                        + "config folder or any pack zip: {}", data.id, key, value);
+                yield null;
+            }
+            case INVALID -> {
+                TextureRef.reportInvalid("Container '" + data.id + "'", key, value);
+                yield null;
+            }
+        };
     }
 
     /**
