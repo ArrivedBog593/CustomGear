@@ -82,6 +82,7 @@
 | `tools.attack_damage`       | Float | Daño de ataque base                                                                                               |
 | `tools.attack_damage_bonus` | Float | Daño adicional sumado a `attack_damage`                                                                           |
 | `tools.attack_speed`        | Float | Velocidad de ataque. Espada=1.6, Hacha=0.9, Pala=1.0                                                              |
+| `tools.damage_multiplier`   | Float | Multiplica `attack_damage`; `attack_damage_bonus` se suma después. Por defecto: 1.0                               |
 | `tools.mining_speed`        | Float | Velocidad de minado. Netherite=9.0, Diamante=8.0, Hierro=6.0                                                      |
 | `tools.harvest_level`       | Int   | 0=Madera, 1=Piedra, 2=Hierro, 3=Diamante, 4=Netherite                                                             |
 | `tools.held_effects`        | List  | Efectos aplicados al sostener esta herramienta en la mano                                                         |

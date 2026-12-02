@@ -6,6 +6,7 @@ import arrivedbog593.customgear.items.gear.CustomTier;
 import arrivedbog593.customgear.util.GearLookup;
 import arrivedbog593.customgear.util.TooltipHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
@@ -28,11 +29,14 @@ public class CustomSwordItem extends SwordItem implements DynamicDurability {
     }
 
     private static Properties buildProps(GearData data, CustomTier tier) {
+        // DiggerItem's builder makes the same two modifiers as SwordItem's, but
+        // takes the damage as a float: SwordItem's takes an int and would drop
+        // the decimals of an attack_damage like 6.5.
         Properties p = new Properties()
                 .durability(data.durability)
-                .attributes(SwordItem.createAttributes(
+                .attributes(DiggerItem.createAttributes(
                         tier,
-                        (int) data.attackDamage - 1,
+                        tier.attributeDamage(),
                         data.attackSpeed - 4
                 ));
         return data.fireResistant ? p.fireResistant() : p;

@@ -4,6 +4,7 @@
 |------------------------------|------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `/customgear reload`         | OP level 2 | Reloads all JSON files and textures without restarting                                                                                                       |
 | `/customgear recipes [item]` | Everyone   | Lists the recipes that make an item (the one in hand by default), with click-to-copy IDs. See [recipe_patch](recipes.md#changing-other-recipes-recipe_patch) |
+| `/customgear dump`           | OP level 2 | Writes everything the mod generates from your files (models, blockstates, lang, recipes, loot tables, tags) to `.minecraft/customgear/dump/<date-time>/`, to inspect it. Changes nothing in the game |
 
 ## What the reload command updates
 
@@ -27,5 +28,6 @@
 - Adding or removing items (new or deleted JSON files)
 - Changing item IDs
 - `fire_resistant` changes
+- A fluid's flow and look: `tick_rate`, `spread_distance`, `infinite_source`, `light_level`, its textures and its tint (`allow_tint`, `color`)
 - Switching an armor layer between mechanisms (reference ↔ custom ↔ transparent)
 - Adding or removing the `armor_3d` block (3D rendering is baked at registration)

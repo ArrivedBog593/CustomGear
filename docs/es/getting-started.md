@@ -35,3 +35,6 @@ El contenido también puede empaquetarse como archivos `.zip` dentro de `packs/`
 | `item`       | Ítem simple no consumible                                        |
 | `block`      | Bloque con texturas por cara opcionales y colocación direccional |
 | `fluid`      | Fluido con cubeta                                                |
+| `container`    | Barril, cofre, shulker o mochila — ver [Contenedores](containers.md) |
+| `tag_patch`    | Añade o quita entradas de cualquier etiqueta — ver [Etiquetas](tags.md) |
+| `recipe_patch` | Añade recetas para máquinas de otros mods o quita recetas existentes — ver [Recetas](recipes.md) |

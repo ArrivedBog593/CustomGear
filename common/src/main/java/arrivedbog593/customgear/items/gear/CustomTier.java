@@ -31,6 +31,18 @@ public class CustomTier implements Tier {
         return data.attackDamageBonus > 0 ? data.attackDamageBonus : 0;
     }
 
+    /**
+     * The attack damage to hand to createAttributes. That method adds this
+     * tier's bonus on top, and the player's base damage of 1 adds itself, so
+     * both come off here. What remains on the tooltip is
+     * attack_damage × damage_multiplier + attack_damage_bonus: the multiplier
+     * scales the base damage, and the bonus is added flat on top.
+     */
+    public float attributeDamage() {
+        float multiplier = data.damageMultiplier > 0 ? data.damageMultiplier : 1.0f;
+        return data.attackDamage * multiplier - 1;
+    }
+
     @Override
     @NotNull
     public TagKey<Block> getIncorrectBlocksForDrops() {

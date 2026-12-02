@@ -7,7 +7,7 @@
 | `names`          | Map     | Nombre completo por idioma (solo para ítems individuales — los sets usan `piece_names`, `tool_names` o `weapon_names`)                                                                                                            |
 | `enchantable`    | Boolean | Si el ítem puede ser encantado                                                                                                                                                                                                    |
 | `enchantability` | Int     | Mayor = mejores encantamientos. Hierro = 9, Oro = 25, Diamante = 10                                                                                                                                                               |
-| `tags`           | List    | Tags a los que pertenece este contenido, SIN `#` (p. ej. `["c:ingots", "c:ingots/ruby"]`). Permite que las recetas que aceptan `#ese_tag` lo usen. Ver [Tags](tags.md). Funciona en ítems, comida, bloques y fluidos (no en sets) |
+| `tags`           | List    | Tags a los que pertenece este contenido, SIN `#` (p. ej. `["c:ingots", "c:ingots/ruby"]`). Permite que las recetas que aceptan `#ese_tag` lo usen. Ver [Tags](tags.md). Funciona en ítems, comida, bloques, fluidos y contenedores (no en sets) |
 | `fire_resistant` | Boolean | El ítem tirado sobrevive al fuego y la lava, como la netherita (en fluidos: la cubeta llena). No protege al portador del fuego. Requiere reiniciar                                                                                |
 
 ## Objeto de efecto

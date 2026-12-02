@@ -1,6 +1,7 @@
 package arrivedbog593.customgear.datapack;
 
 import arrivedbog593.customgear.data.BlockData;
+import arrivedbog593.customgear.data.ContainerContentData;
 import arrivedbog593.customgear.data.GearData;
 import arrivedbog593.customgear.data.ItemData;
 import arrivedbog593.customgear.data.RecipeData;
@@ -57,7 +58,8 @@ public class RecipeLoader {
     // ── Public API ────────────────────────────────────────────────────────────
 
     public static void loadAll(PackSink pack, List<GearData> gearList,
-                               List<ItemData> itemList, List<BlockData> blockList) {
+                               List<ItemData> itemList, List<BlockData> blockList,
+                               List<ContainerContentData> backpacks) {
         int count = 0;
 
         for (GearData data : gearList) {
@@ -79,6 +81,14 @@ public class RecipeLoader {
         }
 
         for (BlockData data : blockList) {
+            if (data.recipe != null) {
+                count += writeRecipeList(pack, data.id, data.recipe);
+            }
+        }
+
+        // A backpack is an item, not a block, so it is not in blockList, but it
+        // takes a recipe the same way.
+        for (ContainerContentData data : backpacks) {
             if (data.recipe != null) {
                 count += writeRecipeList(pack, data.id, data.recipe);
             }

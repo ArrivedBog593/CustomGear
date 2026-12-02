@@ -104,7 +104,7 @@ public class CustomGearCommandHandler {
 
                                     // 3.5. Regenerate recipes
                                     RecipeLoader.loadAll(DYNAMIC_PACK, validated.gear,
-                                            validated.items, allBlocks);
+                                            validated.items, allBlocks, backpacks);
 
                                     // 3.55. recipe_patch: removals apply in the datapack reload at step 6
                                     RecipePatchLoader.loadAll(DYNAMIC_PACK, universalResult.recipePatches);
@@ -120,7 +120,7 @@ public class CustomGearCommandHandler {
                                     BlockLootLoader.loadAll(DYNAMIC_PACK, allBlocks);
 
                                     // 3.8. User-declared item/block/fluid tags — same builder
-                                    ItemTagLoader.loadAll(tagFiles, validated.items, allBlocks, validated.fluids);
+                                    ItemTagLoader.loadAll(tagFiles, validated.items, allBlocks, validated.fluids, backpacks);
 
                                     // 3.85. Foreign content declared into tags — same builder
                                     TagPatchLoader.loadAll(tagFiles, universalResult.tagPatches);
@@ -222,7 +222,7 @@ public class CustomGearCommandHandler {
                                     TextureLoader.generateLang(sink, validated.gear,
                                             validated.items, allBlocks, validated.fluids, backpacks);
                                     RecipeLoader.loadAll(sink, validated.gear,
-                                            validated.items, allBlocks);
+                                            validated.items, allBlocks, backpacks);
                                     // Additions only: removals are not files, and a dump
                                     // must not change the live patch list.
                                     RecipePatchLoader.loadAll(sink, universalResult.recipePatches);
@@ -233,7 +233,7 @@ public class CustomGearCommandHandler {
                                     GearTagLoader.loadAll(tagFiles, validated.gear);
                                     AccessorySlotLoader.loadAll(sink, tagFiles, validated.containers);
                                     ItemTagLoader.loadAll(tagFiles, validated.items,
-                                            allBlocks, validated.fluids);
+                                            allBlocks, validated.fluids, backpacks);
                                     TagPatchLoader.loadAll(tagFiles, universalResult.tagPatches);
                                     tagFiles.emit(sink);
                                 }

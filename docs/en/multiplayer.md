@@ -2,7 +2,7 @@
 
 **Client and server must have the same content files.** Item stats are baked in when the game starts, so differing files cause invisible desyncs (your tooltip says one damage value, the server applies another). To prevent this, the mod verifies content at login by comparing content hashes — packaging doesn't matter: a server using a zip matches clients using the same JSONs loose, and vice versa.
 
-What happens on a mismatch is configured **on the server** in `config/customgear-common.toml`:
+What happens on a mismatch is configured **on the server** with `content_handshake_mode`, under `[network]` in `config/customgear-common.toml`:
 
 | Mode                | Behavior                                                                                                                                                                                                                                               |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|

@@ -2,7 +2,7 @@
 
 **El cliente y el servidor deben tener los mismos archivos de contenido.** Los stats de los ítems se fijan al arrancar el juego, así que archivos diferentes causan desincronizaciones invisibles (tu tooltip dice un daño y el servidor aplica otro). Para prevenirlo, el mod verifica el contenido al conectar comparando hashes — el empaque no importa: un servidor usando un zip coincide con clientes usando los mismos JSON sueltos, y viceversa.
 
-Lo que ocurre ante una diferencia se configura **en el servidor** en `config/customgear-common.toml`:
+Lo que ocurre ante una diferencia se configura **en el servidor** con `content_handshake_mode`, en `[network]` de `config/customgear-common.toml`:
 
 | Modo                    | Comportamiento                                                                                                                                                                                                                                                                       |
 |-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|

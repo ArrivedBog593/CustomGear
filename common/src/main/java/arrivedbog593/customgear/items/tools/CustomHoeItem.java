@@ -38,7 +38,7 @@ public class CustomHoeItem extends HoeItem implements DynamicDurability {
                 .durability(data.durability)
                 .attributes(HoeItem.createAttributes(
                         tier,
-                        data.attackDamage - 1,
+                        tier.attributeDamage(),
                         data.attackSpeed - 4
                 ));
         return data.fireResistant ? p.fireResistant() : p;

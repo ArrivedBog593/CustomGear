@@ -1,6 +1,7 @@
 package arrivedbog593.customgear.datapack;
 
 import arrivedbog593.customgear.data.BlockData;
+import arrivedbog593.customgear.data.ContainerContentData;
 import arrivedbog593.customgear.data.FluidData;
 import arrivedbog593.customgear.data.ItemData;
 
@@ -48,7 +49,8 @@ import java.util.List;
 public class ItemTagLoader {
 
     public static void loadAll(TagFileBuilder tags, List<ItemData> items,
-                               List<BlockData> blocks, List<FluidData> fluids) {
+                               List<BlockData> blocks, List<FluidData> fluids,
+                               List<ContainerContentData> backpacks) {
 
         // ── Items and food → item registry ──────────────────────────────────
         for (ItemData data : items) {
@@ -61,6 +63,12 @@ public class ItemTagLoader {
             String id = "customgear:" + data.id;
             addTags(tags, data.tags, "block", id, "block '" + data.id + "'");
             addTags(tags, data.tags, "item",  id, "block '" + data.id + "'");
+        }
+
+        // ── Backpacks → item registry only: there is no block ───────────────
+        for (ContainerContentData data : backpacks) {
+            addTags(tags, data.tags, "item", "customgear:" + data.id,
+                    "backpack '" + data.id + "'");
         }
 
         // ── Fluids → fluid registry, and the bucket in the item registry ────

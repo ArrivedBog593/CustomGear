@@ -4,6 +4,7 @@
 |------------------------------|------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `/customgear reload`         | OP nivel 2 | Recarga todos los archivos JSON y texturas sin reiniciar                                                                                                                 |
 | `/customgear recipes [ítem]` | Todos      | Lista las recetas que fabrican un ítem (por defecto el de la mano), con IDs que se copian con un clic. Ver [recipe_patch](recipes.md#cambiar-otras-recetas-recipe_patch) |
+| `/customgear dump`           | OP nivel 2 | Escribe todo lo que el mod genera a partir de tus archivos (modelos, blockstates, idiomas, recetas, loot tables, etiquetas) en `.minecraft/customgear/dump/<fecha-hora>/`, para revisarlo. No cambia nada en el juego |
 
 ## Qué actualiza el comando reload
 
@@ -27,5 +28,6 @@
 - Agregar o eliminar ítems (archivos JSON nuevos o eliminados)
 - Cambiar ID de ítems
 - Cambios de `fire_resistant`
+- El flujo y el aspecto de un fluido: `tick_rate`, `spread_distance`, `infinite_source`, `light_level`, sus texturas y su tinte (`allow_tint`, `color`)
 - Cambiar una capa de armadura entre mecanismos (reference ↔ custom ↔ transparent)
 - Agregar o quitar el bloque `armor_3d` (el render 3D se fija al registrar)

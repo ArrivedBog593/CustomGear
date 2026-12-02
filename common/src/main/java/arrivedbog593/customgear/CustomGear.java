@@ -115,7 +115,7 @@ public final class CustomGear {
 
             // 5. Generate recipe JSONs (server data)
             RecipeLoader.loadAll(DYNAMIC_PACK, validated.gear,
-                    validated.items, allBlocks);
+                    validated.items, allBlocks, backpacks);
 
             // 5.1. recipe_patch: additions are files, removals run after every datapack load
             RecipePatchLoader.loadAll(DYNAMIC_PACK, universalResult.recipePatches);
@@ -130,7 +130,7 @@ public final class CustomGear {
             BlockLootLoader.loadAll(DYNAMIC_PACK, allBlocks);
 
             // 5.8. User-declared item/block/fluid tags — same builder
-            ItemTagLoader.loadAll(tagFiles, validated.items, allBlocks, validated.fluids);
+            ItemTagLoader.loadAll(tagFiles, validated.items, allBlocks, validated.fluids, backpacks);
 
             // 5.85. Foreign content declared into tags — same builder
             TagPatchLoader.loadAll(tagFiles, universalResult.tagPatches);

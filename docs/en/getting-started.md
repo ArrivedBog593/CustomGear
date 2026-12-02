@@ -35,3 +35,6 @@ Content can also be packaged as `.zip` files inside `packs/` — see [Content Pa
 | `item`       | Simple non-consumable item                                      |
 | `block`      | Block with optional per-face textures and directional placement |
 | `fluid`      | Fluid with bucket, configurable spread and contact effects      |
+| `container`    | Barrel, chest, shulker or backpack — see [Containers](containers.md) |
+| `tag_patch`    | Adds or removes entries in any tag — see [Tags](tags.md) |
+| `recipe_patch` | Adds recipes for other mods' machines or removes existing ones — see [Recipes](recipes.md) |

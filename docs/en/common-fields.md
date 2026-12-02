@@ -7,7 +7,7 @@
 | `names`          | Map     | Full item name per language (individual items only — sets use `piece_names`, `tool_names`, or `weapon_names`)                                                                                             |
 | `enchantable`    | Boolean | Whether the item can be enchanted                                                                                                                                                                         |
 | `enchantability` | Int     | Higher = better enchantments. Iron = 9, Gold = 25, Diamond = 10                                                                                                                                           |
-| `tags`           | List    | Tags this content belongs to, WITHOUT `#` (e.g. `["c:ingots", "c:ingots/ruby"]`). Lets recipes that accept `#that_tag` use it. See [Tags](tags.md). Works on items, food, blocks and fluids (not on sets) |
+| `tags`           | List    | Tags this content belongs to, WITHOUT `#` (e.g. `["c:ingots", "c:ingots/ruby"]`). Lets recipes that accept `#that_tag` use it. See [Tags](tags.md). Works on items, food, blocks, fluids and containers (not on sets) |
 | `fire_resistant` | Boolean | The dropped item survives fire and lava, like netherite (on fluids: the filled bucket). Does not protect the wearer from fire. Requires restart                                                           |
 
 ## Effect Object

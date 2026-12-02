@@ -82,6 +82,7 @@
 | `tools.attack_damage`       | Float | Base attack damage                                                                   |
 | `tools.attack_damage_bonus` | Float | Additional damage added on top of `attack_damage`                                    |
 | `tools.attack_speed`        | Float | Attack speed. Sword=1.6, Axe=0.9, Shovel=1.0                                         |
+| `tools.damage_multiplier`   | Float | Multiplies `attack_damage`; `attack_damage_bonus` is added after. Default: 1.0       |
 | `tools.mining_speed`        | Float | Mining speed. Netherite=9.0, Diamond=8.0, Iron=6.0                                   |
 | `tools.harvest_level`       | Int   | 0=Wood, 1=Stone, 2=Iron, 3=Diamond, 4=Netherite                                      |
 | `tools.held_effects`        | List  | Effects applied when this tool is held in hand                                       |

@@ -32,7 +32,7 @@ public class CustomPickaxeItem extends PickaxeItem implements DynamicDurability 
                 .durability(data.durability)
                 .attributes(PickaxeItem.createAttributes(
                         tier,
-                        data.attackDamage - 1,
+                        tier.attributeDamage(),
                         data.attackSpeed - 4
                 ));
         return data.fireResistant ? p.fireResistant() : p;

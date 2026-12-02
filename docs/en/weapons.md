@@ -145,7 +145,7 @@
 | `weapons.attack_damage`           | Float | Base attack damage (sword only)                                  |
 | `weapons.attack_damage_bonus`     | Float | Additional damage (sword only)                                   |
 | `weapons.attack_speed`            | Float | Attack speed (sword only)                                        |
-| `weapons.damage_multiplier`       | Float | Final attack damage multiplier. Default: 1.0                     |
+| `weapons.damage_multiplier`       | Float | Multiplies `attack_damage`; `attack_damage_bonus` is added after (sword only). Default: 1.0 |
 | `weapons.arrow_damage`            | Float | Base arrow damage (bow/crossbow). If 0, uses vanilla calculation |
 | `weapons.arrow_damage_bonus`      | Float | Flat bonus added to arrow damage (bow/crossbow)                  |
 | `weapons.arrow_damage_multiplier` | Float | Arrow damage multiplier (bow/crossbow). Default: 1.0             |
@@ -172,3 +172,7 @@ Individual items (`type: "sword"`, `type: "bow"`, etc.) use the same fields as a
 | Iron sword      | 6.0           |
 | Diamond sword   | 7.0           |
 | Netherite sword | 8.0           |
+
+The tooltip shows `attack_damage × damage_multiplier + attack_damage_bonus`,
+decimals included: a sword with `attack_damage` 6.5 hits for 6.5. The same holds
+for tools.

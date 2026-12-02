@@ -145,7 +145,7 @@
 | `weapons.attack_damage`           | Float | Daño de ataque base (solo espada)                                    |
 | `weapons.attack_damage_bonus`     | Float | Daño adicional (solo espada)                                         |
 | `weapons.attack_speed`            | Float | Velocidad de ataque (solo espada)                                    |
-| `weapons.damage_multiplier`       | Float | Multiplicador del daño de ataque final. Por defecto: 1.0             |
+| `weapons.damage_multiplier`       | Float | Multiplica `attack_damage`; `attack_damage_bonus` se suma después (solo espada). Por defecto: 1.0 |
 | `weapons.arrow_damage`            | Float | Daño base de flecha (arco/ballesta). Si es 0, usa el cálculo vanilla |
 | `weapons.arrow_damage_bonus`      | Float | Bonus plano sumado al daño de flecha (arco/ballesta)                 |
 | `weapons.arrow_damage_multiplier` | Float | Multiplicador del daño de flecha (arco/ballesta). Por defecto: 1.0   |
@@ -172,3 +172,7 @@ Los ítems individuales (`type: "sword"`, `type: "bow"`, etc.) usan los mismos c
 | Espada de hierro    | 6.0           |
 | Espada de diamante  | 7.0           |
 | Espada de netherita | 8.0           |
+
+El tooltip muestra `attack_damage × damage_multiplier + attack_damage_bonus`,
+con decimales: una espada con `attack_damage` 6.5 pega 6.5. Lo mismo vale para
+las herramientas.

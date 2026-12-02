@@ -44,6 +44,14 @@ shulker necesitan un renderer, que es lo que les da su animación.
 | `container.accessory_slots`          | Lista    | vacía           | (Solo mochilas) Espacios de accesorio donde se puede llevar (Curios o Trinkets)    |
 | `required_tool`                      | Texto    | según el tipo   | Herramienta que lo rompe más rápido, como en un [bloque](blocks.md): `axe` para barriles y cofres, `pickaxe` para shulkers, como en vanilla. `none` para ninguna. Sin `harvest_level` se suelta igual a mano |
 
+### Campos de bloque
+
+Un barril, cofre o shulker también es un bloque, así que acepta los campos de
+[bloque](blocks.md) que deciden cómo se rompe y cómo se ve en el mundo:
+`destroy_time`, `explosion_resistance`, `sound`, `map_color`, `light_level`,
+`harvest_level` y `required_tool`. `directional` y `gravity` no se aplican: cada
+tipo ya decide cómo se coloca. Una mochila es un objeto y no acepta ninguno.
+
 ### Número de slots
 
 No hay tope duro, pero pasando de **128** el parser avisa. Ahí es donde el
@@ -223,6 +231,33 @@ el jar de la versión, bajo `assets/minecraft/textures/entity/`:
 
 Consulta [Texturas y Modelos](textures-and-models.md) para saber cómo se lee un
 valor.
+
+## La pantalla
+
+Todos los contenedores abren la misma pantalla, con esto en la barra de título:
+
+- **Búsqueda.** Haz clic en el campo y escribe; clic derecho lo vacía. Solo
+  quedan a la vista los objetos que coinciden. Una palabra sola busca en el
+  nombre del objeto, y un prefijo cambia dónde busca: `@` el mod, `#` una
+  etiqueta, `$` el tooltip, `*` el id del objeto. Los espacios exigen que
+  coincidan todos los términos, y `|` separa alternativas:
+  `@minecraft #ingots | diamante`. La frase se mantiene al cerrar el contenedor y
+  la comparten todos, así que una búsqueda escrita en un cofre sigue filtrando el
+  siguiente que abras. Para que cada contenedor se abra sin filtro, pon
+  `keep_search_phrase = false` en `[containers]` de
+  `config/customgear-client.toml`.
+- **Ordenar.** El botón de criterio alterna entre nombre, mod, cantidad y
+  etiqueta. Clic izquierdo en el botón de ordenar ordena; clic derecho invierte
+  el orden. El botón central del ratón también ordena, en cualquier sitio fuera
+  de tu propio inventario.
+- **Transferir.** Los dos botones de flecha meten objetos en el contenedor o los
+  sacan. Solos, solo mueven los tipos de objeto que el otro lado ya tiene, lo que
+  rellena un cofre sin vaciarte todo dentro. Mantén **Shift** para mover todo lo
+  que quepa. La barra rápida nunca se toca.
+
+Ordenar y transferir también tienen teclas (**Ordenar contenedor**,
+**Transferir al contenedor**, **Transferir al inventario**) en el apartado Custom
+Gear del menú de controles. Las de transferir empiezan sin asignar.
 
 ## Tooltips
 

@@ -44,6 +44,15 @@ and a shulker need a renderer, which is what buys them their animation.
 | `container.accessory_slots`          | List    | empty        | (Backpacks only) Accessory slots it can be worn in (Curios or Trinkets)   |
 | `required_tool`                      | String  | by type      | Tool that breaks it faster, as on a [block](blocks.md): `axe` for barrels and chests, `pickaxe` for shulkers, like vanilla. `none` for no tool. Without a `harvest_level` it still drops by hand |
 
+### Block fields
+
+A barrel, chest or shulker is also a block, so it takes the
+[block](blocks.md) fields that shape how it breaks and looks in the world:
+`destroy_time`, `explosion_resistance`, `sound`, `map_color`, `light_level`,
+`harvest_level` and `required_tool`. `directional` and `gravity` do not apply:
+each type already decides how it is placed. A backpack is an item and takes none
+of them.
+
 ### Slot count
 
 There is no hard ceiling, but past **128** the parser warns you. That is where
@@ -218,6 +227,31 @@ in the version jar under `assets/minecraft/textures/entity/`:
 `shulker/shulker.png`.
 
 See [Textures & Models](textures-and-models.md) for how a value is read.
+
+## The screen
+
+Every container opens the same screen, with these on its title bar:
+
+- **Search.** Click the field and type; right-click it to clear. Only the
+  matching items stay in view. A plain word matches the item's name, and a
+  prefix changes what it matches: `@` the mod, `#` a tag, `$` the tooltip, `*`
+  the item id. Spaces mean all the terms must match, and `|` separates
+  alternatives: `@minecraft #ingots | diamond`. The phrase stays when you close
+  the container and is shared by all of them, so a search typed in one chest
+  still filters the next one. To open each container unfiltered, set
+  `keep_search_phrase = false` under `[containers]` in
+  `config/customgear-client.toml`.
+- **Sort.** The criterion button cycles through name, mod, count and tag.
+  Left-click the sort button to sort; right-click it to flip the order. The
+  middle mouse button sorts too, anywhere outside your own inventory.
+- **Transfer.** The two arrow buttons move items into the container or out of
+  it. On their own they only move item types the other side already holds, which
+  tops up a chest without dumping everything into it. Hold **Shift** to move
+  everything that fits. The hotbar is never touched.
+
+The sort and transfer actions also have keys (**Sort container**, **Transfer to
+container**, **Transfer to inventory**) under Custom Gear in the controls menu.
+The transfers start unbound.
 
 ## Tooltips
 

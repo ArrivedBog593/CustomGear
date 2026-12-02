@@ -32,7 +32,7 @@ public class CustomShovelItem extends ShovelItem implements DynamicDurability {
                 .durability(data.durability)
                 .attributes(ShovelItem.createAttributes(
                         tier,
-                        data.attackDamage - 1,
+                        tier.attributeDamage(),
                         data.attackSpeed - 4
                 ));
         return data.fireResistant ? p.fireResistant() : p;
