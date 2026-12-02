@@ -55,4 +55,4 @@ suelta algo aproximadamente el 17% de las veces.
 
 Los jugadores, armor stands, barcos y vagonetas nunca sueltan ítems. Los cambios aplican en vivo con `/customgear reload` — puedes ajustar la economía de tu servidor sin reiniciar.
 
-Los ítems con `mob_drops` muestran una sección **"Lo sueltan:"** en su tooltip, con los mobs de origen y la probabilidad de drop.
+Los ítems con `mob_drops` muestran una sección **"Soltado por:"** en su tooltip (manteniendo Shift): cada mob de origen con la cantidad que da un drop y su probabilidad, como `Vaca 0-1 (25%)`, más una nota cuando el Saqueo aumenta alguna de las dos.

@@ -54,4 +54,4 @@ time.
 
 Players, armor stands, boats, and minecarts never drop items. Changes apply live with `/customgear reload` — you can tune your server's economy without restarting.
 
-Items with `mob_drops` show a **"Dropped by"** section in their tooltip, with the source mobs and the drop chance.
+Items with `mob_drops` show a **"Dropped by"** section in their tooltip (hold Shift): each source mob with the amount a drop gives and its chance, such as `Cow 0-1 (25%)`, plus a note when Looting raises either.

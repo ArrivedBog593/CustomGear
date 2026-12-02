@@ -248,7 +248,13 @@ public class TooltipHelper {
         }
         if (visible.isEmpty()) return;
 
-        String pct = formatChance(d.chance);
+        // "Cow 0-2 (25%)": the amount a successful roll gives, then the chance
+        // of rolling at all. Clamped the way MobDropHandler clamps it, so the
+        // tooltip never promises what the drop cannot give.
+        int min = Math.max(0, d.min);
+        int max = Math.max(min, d.max);
+        String amount = min == max ? String.valueOf(min) : min + "-" + max;
+        String detail = " " + amount + " (" + formatChance(d.chance) + ")";
         tooltip.add(Component.translatable("tooltip.customgear.dropped_by")
                 .withStyle(ChatFormatting.GOLD));
 
@@ -272,19 +278,20 @@ public class TooltipHelper {
                         : Component.literal(e);
             }
             tooltip.add(Component.literal("• ").append(name)
-                    .append(Component.literal(" (" + pct + ")"))
+                    .append(Component.literal(detail))
                     .withStyle(ChatFormatting.GRAY));
         }
         if (visible.size() > shown) {
             tooltip.add(Component.translatable("tooltip.customgear.dropped_by.more",
                     visible.size() - shown).withStyle(ChatFormatting.DARK_GRAY));
-            if (d.isLootingCount()) {
-                tooltip.add(Component.translatable("tooltip.customgear.dropped_by.looting_count")
-                        .withStyle(ChatFormatting.DARK_GRAY));
-            } else if (d.isLootingChance()) {
-                tooltip.add(Component.translatable("tooltip.customgear.dropped_by.looting_chance")
-                        .withStyle(ChatFormatting.DARK_GRAY));
-            }
+        }
+        // The Looting note applies to every mob listed, however many there are.
+        if (d.isLootingCount()) {
+            tooltip.add(Component.translatable("tooltip.customgear.dropped_by.looting_count")
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        } else if (d.isLootingChance()) {
+            tooltip.add(Component.translatable("tooltip.customgear.dropped_by.looting_chance")
+                    .withStyle(ChatFormatting.DARK_GRAY));
         }
     }
 
