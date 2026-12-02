@@ -50,7 +50,10 @@ Un barril, cofre o shulker también es un bloque, así que acepta los campos de
 [bloque](blocks.md) que deciden cómo se rompe y cómo se ve en el mundo:
 `destroy_time`, `explosion_resistance`, `sound`, `map_color`, `light_level`,
 `harvest_level` y `required_tool`. `directional` y `gravity` no se aplican: cada
-tipo ya decide cómo se coloca. Una mochila es un objeto y no acepta ninguno.
+tipo ya decide cómo se coloca. Si no los declaras, `destroy_time` y
+`explosion_resistance` toman los valores de vanilla, para que se rompa como su
+equivalente vanilla: 2.5 para barriles y cofres, 2.0 para shulkers. Una mochila
+es un objeto y no acepta ninguno.
 
 ### Número de slots
 

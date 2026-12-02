@@ -99,7 +99,7 @@ La cara `"north"` es la cara frontal — apunta hacia el jugador al colocar el b
 | Campo                  | Tipo    | Por defecto | Descripción                                                                                                                                                                                                                       |
 |------------------------|---------|-------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `light_level`          | Int     | 0           | Luz emitida por el bloque (0–15)                                                                                                                                                                                                  |
-| `destroy_time`         | Float   | 3.0         | Tiempo para romper con la herramienta correcta en segundos. Obsidiana=9.5, bedrock=-1 (irrompible)                                                                                                                                |
+| `destroy_time`         | Float   | 3.0         | Dureza, como la cuenta vanilla (no son segundos). Piedra=1.5, obsidiana=50, bedrock=-1 (irrompible). Ver [Referencia vanilla](#referencia-vanilla) |
 | `explosion_resistance` | Float   | 3.0         | Resistencia a explosiones. Piedra=6.0, Obsidiana=1200.0                                                                                                                                                                           |
 | `sound`                | String  | `stone`     | Sonido al colocar/romper/caminar. Ver [Tipos de sonido de bloque](block-sounds.md) para todos los valores disponibles. Por defecto: `stone`                                                                                       |
 | `map_color`            | String  | `stone`     | Color del mapa para el bloque. Ver [Colores de mapa](map-colors.md) para todos los valores disponibles. Por defecto: `stone`                                                                                                      |
@@ -112,3 +112,56 @@ La cara `"north"` es la cara frontal — apunta hacia el jugador al colocar el b
 | `texture.faces.side`   | String  | —           | Atajo: aplica a `north`, `south`, `east`, `west` si no están definidas individualmente                                                                                                                                            |
 
 > Con `harvest_level` ≥ 1, el bloque se comporta como las menas de vanilla: la herramienta equivocada o de nivel menor es lenta Y no suelta nada. Con nivel 0 (u omitido), `required_tool` solo da velocidad de minado — el bloque se obtiene con cualquier cosa, como la arena. Funciona con herramientas de otros mods que sigan los niveles de vanilla. Nota: cambiar `harvest_level` entre 0 y ≥1 requiere reiniciar (el requisito de drops se fija al arrancar); ajustarlo entre 1–4, o cambiar `required_tool`, aplica con `/customgear reload`.
+
+## Referencia vanilla
+
+Valores de Minecraft 1.21.1, para comparar los tuyos.
+
+**Cuánto tarda en romperse un bloque.** Con la herramienta correcta, unos
+`destroy_time × 1.5 / mining_speed` segundos: la obsidiana (50) con un pico de
+diamante (8.0) tarda 50 × 1.5 / 8 ≈ 9.4 s. A mano, `destroy_time × 1.5` si el
+bloque se suelta sin herramienta, y `destroy_time × 5` si la necesita. Eficiencia
+y Prisa lo aceleran; picar bajo el agua o en el aire lo ralentiza.
+
+| Bloque                  | `destroy_time` | `explosion_resistance` | Herramienta | Para soltarse       |
+|-------------------------|----------------|------------------------|-------------|---------------------|
+| Hojas                   | 0.2            | 0.2                    | azada       | —                   |
+| Cristal                 | 0.3            | 0.3                    | —           | Toque de seda       |
+| Netherrack              | 0.4            | 0.4                    | pico        | cualquier pico      |
+| Tierra, arena           | 0.5            | 0.5                    | pala        | —                   |
+| Grava, bloque de césped | 0.6            | 0.6                    | pala        | —                   |
+| Lana                    | 0.8            | 0.8                    | tijeras     | —                   |
+| Piedra                  | 1.5            | 6.0                    | pico        | cualquier pico      |
+| Roca                    | 2.0            | 6.0                    | pico        | cualquier pico      |
+| Tronco de roble         | 2.0            | 2.0                    | hacha       | —                   |
+| Tablones de roble       | 2.0            | 3.0                    | hacha       | —                   |
+| Caja de shulker         | 2.0            | 2.0                    | pico        | —                   |
+| Cofre, barril           | 2.5            | 2.5                    | hacha       | —                   |
+| Mesa de crafteo         | 2.5            | 2.5                    | hacha       | —                   |
+| Mena de carbón          | 3.0            | 3.0                    | pico        | cualquier pico      |
+| Mena de hierro          | 3.0            | 3.0                    | pico        | pico de piedra      |
+| Mena de diamante        | 3.0            | 3.0                    | pico        | pico de hierro      |
+| Pizarra profunda        | 3.0            | 6.0                    | pico        | cualquier pico      |
+| Horno                   | 3.5            | 3.5                    | pico        | cualquier pico      |
+| Menas de pizarra        | 4.5            | 3.0                    | pico        | como la mena normal |
+| Bloque de hierro        | 5.0            | 6.0                    | pico        | pico de piedra      |
+| Bloque de diamante      | 5.0            | 6.0                    | pico        | pico de hierro      |
+| Cofre de ender          | 22.5           | 600                    | pico        | cualquier pico      |
+| Escombros ancestrales   | 30             | 1200                   | pico        | pico de diamante    |
+| Obsidiana               | 50             | 1200                   | pico        | pico de diamante    |
+| Bloque de netherita     | 50             | 1200                   | pico        | pico de diamante    |
+| Bedrock                 | -1             | 3600000                | —           | irrompible          |
+
+"Cualquier pico" no tiene equivalente en `harvest_level`: el nivel 0 se suelta con
+cualquier cosa, incluso a mano. Para los demás, piedra = 1, hierro = 2,
+diamante = 3.
+
+| Fuente de luz                           | `light_level` |
+|-----------------------------------------|---------------|
+| Piedra luminosa, linterna de mar, farol | 15            |
+| Antorcha, vara del End                  | 14            |
+| Antorcha y farol de almas               | 10            |
+| Antorcha de redstone, liquen luminoso   | 7             |
+| Racimo de amatista                      | 5             |
+| Bloque de magma                         | 3             |
+| Soporte para pociones                   | 1             |

@@ -309,6 +309,11 @@ public class UniversalParser {
         return true;
     }
 
+    /** Blocks within R steps of a source on flat ground: a diamond. */
+    private static int diamondBlocks(int r) {
+        return 2 * r * r + 2 * r + 1;
+    }
+
     private static boolean validateFluid(FluidData data, Path path) {
         if (data.id == null || data.id.isBlank()) {
             LOGGER.warn("[CustomGear] Fluid missing 'id': {}", path.getFileName());
@@ -333,6 +338,21 @@ public class UniversalParser {
                         path.getFileName());
                 return false;
             }
+        }
+
+        // Out of range is clamped by CustomFluid; the warning says so. A wide
+        // reach is allowed but costly: on flat ground a source fills a diamond
+        // of 2R² + 2R + 1 blocks (R = spread_distance - 1), each updating.
+        int maxSpread = FluidData.MAX_SPREAD;
+        if (data.spreadDistance < 2 || data.spreadDistance > maxSpread) {
+            LOGGER.warn("[CustomGear] Fluid '{}': spread_distance {} is outside 2-{}, using {}: {}",
+                    data.id, data.spreadDistance, maxSpread,
+                    Math.clamp(data.spreadDistance, 2, maxSpread), path.getFileName());
+        } else if (data.spreadDistance > 16) {
+            LOGGER.warn("[CustomGear] Fluid '{}': spread_distance {} covers about {} blocks on flat "
+                            + "ground from a single source, each one updating as it flows: {}",
+                    data.id, data.spreadDistance,
+                    diamondBlocks(data.spreadDistance - 1), path.getFileName());
         }
 
         // A bad or unused color only loses the tint, so the fluid still loads.
@@ -587,6 +607,13 @@ public class UniversalParser {
         // for shulker boxes. "none" opts out.
         if (data.requiredTool == null && data.container.isBlock()) {
             data.requiredTool = ContainerData.KIND_SHULKER.equals(kind) ? "pickaxe" : "axe";
+        }
+        // Likewise vanilla's hardness, so it breaks as fast as the vanilla one:
+        // 2.5 for chests and barrels, 2.0 for shulker boxes (both values).
+        if (data.container.isBlock()) {
+            float vanilla = ContainerData.KIND_SHULKER.equals(kind) ? 2.0f : 2.5f;
+            if (data.destroyTime == null) data.destroyTime = vanilla;
+            if (data.explosionResistance == null) data.explosionResistance = vanilla;
         }
 
         // Block fields mean nothing on a backpack. Same warning path as everywhere

@@ -146,8 +146,8 @@
 | `weapons.attack_damage_bonus`     | Float | Additional damage (sword only)                                   |
 | `weapons.attack_speed`            | Float | Attack speed (sword only)                                        |
 | `weapons.damage_multiplier`       | Float | Multiplies `attack_damage`; `attack_damage_bonus` is added after (sword only). Default: 1.0 |
-| `weapons.arrow_damage`            | Float | Base arrow damage (bow/crossbow). If 0, uses vanilla calculation |
-| `weapons.arrow_damage_bonus`      | Float | Flat bonus added to arrow damage (bow/crossbow)                  |
+| `weapons.arrow_damage`            | Float | Scales the arrow's damage (bow/crossbow): 9 is vanilla, 18 doubles it. 0 = vanilla. See [How values are calculated](calculations.md#arrows) |
+| `weapons.arrow_damage_bonus`      | Float | Added to the arrow's base damage, before its speed multiplies it (bow/crossbow) |
 | `weapons.arrow_damage_multiplier` | Float | Arrow damage multiplier (bow/crossbow). Default: 1.0             |
 | `weapons.charge_speed`            | Float | Reserved (bow/crossbow) — see the note below. Default: 1.0       |
 | `weapons.held_effects`            | List  | Effects applied when this weapon is held in hand                 |
@@ -165,13 +165,17 @@ Individual items (`type: "sword"`, `type: "bow"`, etc.) use the same fields as a
 
 ## Attack Damage Reference
 
-| Vanilla weapon  | attack_damage |
-|-----------------|---------------|
-| Wood sword      | 4.0           |
-| Stone sword     | 5.0           |
-| Iron sword      | 6.0           |
-| Diamond sword   | 7.0           |
-| Netherite sword | 8.0           |
+| Vanilla sword | `attack_damage` | `attack_speed` | `durability` |
+|---------------|-----------------|----------------|--------------|
+| Wood          | 4               | 1.6            | 59           |
+| Stone         | 5               | 1.6            | 131          |
+| Iron          | 6               | 1.6            | 250          |
+| Gold          | 4               | 1.6            | 32           |
+| Diamond       | 7               | 1.6            | 1561         |
+| Netherite     | 8               | 1.6            | 2031         |
+
+The other vanilla weapons have one durability each: bow 384, crossbow 465,
+shield 336.
 
 The tooltip shows `attack_damage × damage_multiplier + attack_damage_bonus`,
 decimals included: a sword with `attack_damage` 6.5 hits for 6.5. The same holds

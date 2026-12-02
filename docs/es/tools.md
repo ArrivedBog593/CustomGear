@@ -88,3 +88,38 @@
 | `tools.held_effects`        | List  | Efectos aplicados al sostener esta herramienta en la mano                                                         |
 | `tools.till_radius`         | Int   | (Solo azadón) Radio de bloques a arar alrededor del objetivo. 0 = sin arado en área                               |
 | `tool_names`                | Map   | Nombre completo de cada herramienta por idioma. Cada idioma define todas las herramientas de forma independiente. |
+
+## Referencia vanilla
+
+Valores de Minecraft 1.21.1, para comparar los tuyos.
+
+### Por material
+
+| Material  | `mining_speed` | `durability` | `enchantability` | `harvest_level` |
+|-----------|----------------|--------------|------------------|-----------------|
+| Madera    | 2.0            | 59           | 15               | 0               |
+| Piedra    | 4.0            | 131          | 5                | 1               |
+| Hierro    | 6.0            | 250          | 14               | 2               |
+| Oro       | 12.0           | 32           | 22               | 0               |
+| Diamante  | 8.0            | 1561         | 10               | 3               |
+| Netherita | 9.0            | 2031         | 15               | 4               |
+
+El oro es el más rápido, pero solo pica lo mismo que la madera. Para ver qué
+significa una velocidad con un bloque concreto, mira la fórmula del tiempo de
+rotura en [Bloques](blocks.md#referencia-vanilla).
+
+### Daño y velocidad de ataque
+
+Daño y velocidad tal como los muestra el tooltip, que es lo que reciben
+`attack_damage` y `attack_speed` (con `attack_damage_bonus` 0).
+
+| Material  | Pico      | Hacha     | Pala      | Azada   |
+|-----------|-----------|-----------|-----------|---------|
+| Madera    | 2 / 1.2   | 7 / 0.8   | 2.5 / 1.0 | 1 / 1.0 |
+| Piedra    | 3 / 1.2   | 9 / 0.8   | 3.5 / 1.0 | 1 / 2.0 |
+| Hierro    | 4 / 1.2   | 9 / 0.9   | 4.5 / 1.0 | 1 / 3.0 |
+| Oro       | 2 / 1.2   | 7 / 1.0   | 2.5 / 1.0 | 1 / 1.0 |
+| Diamante  | 5 / 1.2   | 9 / 1.0   | 5.5 / 1.0 | 1 / 4.0 |
+| Netherita | 6 / 1.2   | 10 / 1.0  | 6.5 / 1.0 | 1 / 4.0 |
+
+Cada celda es `attack_damage / attack_speed`.

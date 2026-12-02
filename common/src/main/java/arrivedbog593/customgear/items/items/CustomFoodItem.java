@@ -95,7 +95,7 @@ public class CustomFoodItem extends Item {
                         effectData.effect);
                 return null;
             }
-            int durationTicks = effectData.duration * 20;
+            int durationTicks = Math.round(effectData.duration * 20);
             return new MobEffectInstance(holder.get(), durationTicks, effectData.amplifier);
         } catch (Exception e) {
             LOGGER.warn("[CustomGear] Invalid food effect ID '{}': {} — skipping",

@@ -16,10 +16,14 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;
@@ -27,14 +31,30 @@ import java.util.function.Supplier;
 /**
  * The source and flowing pair generated from one FluidData.
  * <p>
- * Built on vanilla's FlowingFluid, so it runs on every loader. It behaves as
- * NeoForge's BaseFlowingFluid: the same tick rate, spread and drop-off, and
- * infinite sources only when the definition asks for them. NeoForge
- * additionally needs each
- * fluid to report a FluidType, which its loader module adds by subclassing
- * {@link Source} and {@link Flowing} (see IFluidHelper).
+ * Built on vanilla's FlowingFluid, so it runs on every loader, with infinite
+ * sources only when the definition asks for them. NeoForge additionally needs
+ * each fluid to report a FluidType, which its loader module adds by
+ * subclassing {@link Source} and {@link Flowing} (see IFluidHelper).
+ * <p>
+ * REACH IS NOT VANILLA'S. Vanilla spends one value, the level (1-8), on two
+ * jobs: how far the fluid still goes and how high its surface is drawn. A
+ * fluid loses a fixed amount of level per block, so it can only reach 8, 4,
+ * 3 or 2 blocks. Here a flowing block also stores its {@link #DISTANCE} from
+ * the source: reach comes from that, and the level is only spread over the
+ * reach for the surface's slope. Any spread_distance from 2 to
+ * {@link #MAX_SPREAD} is exact.
  */
 public abstract class CustomFluid extends FlowingFluid {
+
+    /** Largest spread_distance: each step is one more state per block. */
+    public static final int MAX_SPREAD = FluidData.MAX_SPREAD;
+
+    /**
+     * Blocks from the source (or from a falling column), on the flowing fluid
+     * and on the liquid block that stores it. The source itself is 0.
+     */
+    public static final IntegerProperty DISTANCE =
+            IntegerProperty.create("distance", 0, MAX_SPREAD - 1);
 
     protected final Properties properties;
 
@@ -68,6 +88,148 @@ public abstract class CustomFluid extends FlowingFluid {
                 && level.getGameRules().getBoolean(GameRules.RULE_WATER_SOURCE_CONVERSION);
     }
 
+    // ── Reach ────────────────────────────────────────────────────────────────
+
+    /**
+     * What a block becomes given its neighbors. Vanilla still decides the two
+     * cases reach has nothing to do with: a new source between two sources
+     * (with NeoForge's hook, where it exists), and a column falling from above.
+     * Everything else is one block further than the nearest neighbor, or
+     * nothing past the reach.
+     */
+    @Override
+    protected @NotNull FluidState getNewLiquid(@NotNull Level level, @NotNull BlockPos pos,
+                                               @NotNull BlockState blockState) {
+        FluidState vanilla = super.getNewLiquid(level, pos, blockState);
+        if (vanilla.isSource() || (!vanilla.isEmpty() && vanilla.getValue(FALLING))) {
+            return vanilla;
+        }
+
+        int nearest = Integer.MAX_VALUE;
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos neighborPos = pos.relative(direction);
+            BlockState neighbor = level.getBlockState(neighborPos);
+            FluidState fluid = neighbor.getFluidState();
+            if (fluid.getType().isSame(this)
+                    && !faceBlocked(direction, level, pos, blockState, neighborPos, neighbor)) {
+                nearest = Math.min(nearest, distanceOf(fluid));
+            }
+        }
+        if (nearest == Integer.MAX_VALUE || nearest + 1 > properties.maxDistance) {
+            return Fluids.EMPTY.defaultFluidState();
+        }
+        return flowingAt(nearest + 1);
+    }
+
+    /**
+     * The current that pushes entities and animates the surface. Vanilla's
+     * comes from the drawn height of each neighbor, and with a long reach the
+     * 8 levels are spread so thin that several blocks in a row share one:
+     * between them there is no current at all. This is vanilla's method with
+     * {@link #flowHeight}, which drops a little on every block, in place of
+     * the drawn height. Only the direction matters: the result is normalized.
+     */
+    // blocksMotion() is deprecated, but vanilla's getFlow makes this same check
+    // with it; anything else would let the current behave unlike water's.
+    @SuppressWarnings("deprecation")
+    @Override
+    public @NotNull Vec3 getFlow(@NotNull BlockGetter level, @NotNull BlockPos pos,
+                                 @NotNull FluidState state) {
+        double x = 0.0;
+        double z = 0.0;
+        float own = flowHeight(state);
+        BlockPos.MutableBlockPos neighborPos = new BlockPos.MutableBlockPos();
+
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            neighborPos.setWithOffset(pos, direction);
+            FluidState neighbor = level.getFluidState(neighborPos);
+            if (!affectsFlow(neighbor)) continue;
+
+            float height = flowHeight(neighbor);
+            float difference = 0.0F;
+            if (height == 0.0F) {
+                // An empty neighbor: the current heads for it if the fluid
+                // pours down through it, as it does over an edge.
+                if (!level.getBlockState(neighborPos).blocksMotion()) {
+                    FluidState below = level.getFluidState(neighborPos.below());
+                    if (affectsFlow(below)) {
+                        float belowHeight = flowHeight(below);
+                        if (belowHeight > 0.0F) {
+                            difference = own - (belowHeight - 0.8888889F);
+                        }
+                    }
+                }
+            } else {
+                difference = own - height;
+            }
+            x += direction.getStepX() * difference;
+            z += direction.getStepZ() * difference;
+        }
+
+        Vec3 flow = new Vec3(x, 0.0, z);
+        if (state.getValue(FALLING)) {
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                neighborPos.setWithOffset(pos, direction);
+                if (isSolidFace(level, neighborPos, direction)
+                        || isSolidFace(level, neighborPos.above(), direction)) {
+                    flow = flow.normalize().add(0.0, -6.0, 0.0);
+                    break;
+                }
+            }
+        }
+        return flow.normalize();
+    }
+
+    private boolean affectsFlow(FluidState state) {
+        return state.isEmpty() || state.getType().isSame(this);
+    }
+
+    /**
+     * A height for the current only: 8/9 (a full source) at the source, one
+     * even step lower per block, never 0 inside the reach. Empty is 0.
+     */
+    private float flowHeight(FluidState state) {
+        if (state.isEmpty()) return 0.0F;
+        int steps = properties.maxDistance + 1;
+        return 0.8888889F * (steps - distanceOf(state)) / steps;
+    }
+
+    /** The flowing state this many blocks from the source. */
+    public FluidState flowingAt(int distance) {
+        return getFlowing().defaultFluidState()
+                .setValue(LEVEL, amountAt(distance))
+                .setValue(FALLING, false)
+                .setValue(DISTANCE, Math.min(distance, MAX_SPREAD - 1));
+    }
+
+    /**
+     * The level drawn at this distance: 8 at the source down to 1 at the edge.
+     * Every block short of the edge stays at 2 or more, because vanilla only
+     * lets a block spread sideways while level minus drop-off (1) is above 0.
+     * With a reach of 7 this is exactly water's 7, 6 … 1.
+     */
+    private int amountAt(int distance) {
+        int max = properties.maxDistance;
+        if (distance >= max) return 1;
+        return 8 - (int) Math.ceil(6.0 * distance / (max - 1));
+    }
+
+    private static int distanceOf(FluidState state) {
+        if (state.isSource() || state.getValue(FALLING)) return 0;
+        return state.hasProperty(DISTANCE) ? state.getValue(DISTANCE) : 8 - state.getAmount();
+    }
+
+    /**
+     * Whether a wall (a slab, stairs…) stands between the two blocks. Vanilla's
+     * own check is private; this is it without its cache.
+     */
+    private static boolean faceBlocked(Direction direction, BlockGetter level,
+                                       BlockPos pos, BlockState state,
+                                       BlockPos neighborPos, BlockState neighbor) {
+        return Shapes.mergedFaceOccludes(state.getCollisionShape(level, pos),
+                neighbor.getCollisionShape(level, neighborPos), direction);
+    }
+
     @Override
     protected void beforeDestroyingBlock(@NotNull LevelAccessor level, @NotNull BlockPos pos,
                                          BlockState state) {
@@ -82,7 +244,10 @@ public abstract class CustomFluid extends FlowingFluid {
 
     @Override
     protected int getDropOff(@NotNull LevelReader level) {
-        return properties.levelDecreasePerBlock;
+        // Reach is decided by DISTANCE in getNewLiquid. This only has to let a
+        // block spread sideways while its level is above 1, which amountAt
+        // guarantees for every block short of the edge.
+        return 1;
     }
 
     @Override
@@ -110,7 +275,8 @@ public abstract class CustomFluid extends FlowingFluid {
     @Override
     protected @NotNull BlockState createLegacyBlock(@NotNull FluidState state) {
         return properties.block.get().defaultBlockState()
-                .setValue(LiquidBlock.LEVEL, getLegacyLevel(state));
+                .setValue(LiquidBlock.LEVEL, getLegacyLevel(state))
+                .setValue(DISTANCE, state.hasProperty(DISTANCE) ? state.getValue(DISTANCE) : 0);
     }
 
     @Override
@@ -149,7 +315,7 @@ public abstract class CustomFluid extends FlowingFluid {
         protected void createFluidStateDefinition(
                 @NotNull StateDefinition.Builder<Fluid, FluidState> builder) {
             super.createFluidStateDefinition(builder);
-            builder.add(LEVEL);
+            builder.add(LEVEL, DISTANCE);
         }
 
         @Override
@@ -179,11 +345,10 @@ public abstract class CustomFluid extends FlowingFluid {
         public final Supplier<? extends Item> bucket;
         public final int tickRate;
         /**
-         * Controls the spread distance: water uses 1 (reaches 8 blocks), lava
-         * uses 4 (reaches 4 blocks). levelDecreasePerBlock = 8 - spreadDistance,
-         * clamped to 1-7.
+         * The farthest DISTANCE a flowing block may have: spread_distance
+         * counts the source, so water (8) is 7 and lava (4) is 3.
          */
-        public final int levelDecreasePerBlock;
+        public final int maxDistance;
         /** Two sources make a third, as with water. */
         public final boolean infiniteSource;
 
@@ -200,8 +365,8 @@ public abstract class CustomFluid extends FlowingFluid {
             this.flowing = flowing;
             this.block = block;
             this.bucket = bucket;
-            this.tickRate = Math.max(1, data.tickRate);
-            this.levelDecreasePerBlock = Math.clamp(8 - data.spreadDistance, 1, 7);
+            this.tickRate = data.flowDelayTicks();
+            this.maxDistance = Math.clamp(data.spreadDistance, 2, MAX_SPREAD) - 1;
             this.infiniteSource = data.infiniteSource;
         }
     }

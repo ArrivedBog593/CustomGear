@@ -35,7 +35,7 @@ public class CustomBlock extends Block {
     public static Properties buildProperties(BlockData data) {
         Properties props = BlockBehaviour.Properties.of()
                 .mapColor(MapColorResolver.resolve(data.mapColor))
-                .strength(data.destroyTime, data.explosionResistance)
+                .strength(data.destroyTime(), data.explosionResistance())
                 .sound(BlockSoundResolver.resolve(data.sound));
 
         // Only gate drops when the block actually declares a tool/tier

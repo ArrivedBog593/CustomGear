@@ -17,7 +17,7 @@
   "light_level": 3,
   "allow_tint": true,
   "color": "0xFF7FFF3F",
-  "tick_rate": 10,
+  "flow_delay": 0.5,
   "spread_distance": 6,
   "burns_entities": false,
   "contact_effect_interval": 2.0,
@@ -45,7 +45,7 @@ Sin `texture`, el fluido usa las texturas del agua, y `color` las tiñe de verde
     "es_mx": "Cubeta de {fluid_name}"
   },
   "light_level": 15,
-  "tick_rate": 30,
+  "flow_delay": 1.5,
   "spread_distance": 4,
   "burns_entities": true,
   "burn_duration": 8,
@@ -93,16 +93,16 @@ Sin `texture`, el fluido usa las texturas del agua, y `color` las tiñe de verde
 | `light_level`                 | Int     | 0              | Luz emitida por el bloque de fluido (0–15)                                                                                           |
 | `allow_tint`                  | Boolean | false          | Aplica `color`. Sin él, `color` se ignora                                                                                            |
 | `color`                       | String  | —              | Tinte: `"0xAARRGGBB"`, o `"0xRRGGBB"` / `"#RRGGBB"` para uno opaco, ej. `"0xFF3F76E4"`. Requiere `allow_tint`                        |
-| `tick_rate`                   | Int     | 5              | Ticks entre cada paso de expansión. Menor = más rápido. Agua=5, Lava=30                                                              |
-| `spread_distance`             | Int     | 8              | Expansión horizontal máxima en bloques. Agua=8, Lava=4                                                                               |
+| `flow_delay`                  | Float   | 0.25           | Segundos entre cada paso de expansión. Menor = más rápido. Agua=0.25, Lava=1.5 (0.5 en el Nether) |
+| `spread_distance`             | Int     | 8              | Bloques que cubre el fluido en suelo plano, contando la fuente. Agua=8, Lava=4. Cualquier valor de 2 a 32 es exacto; pasando de 16 el log avisa del número de bloques |
 | `infinite_source`             | Boolean | false          | Dos fuentes convierten en fuente el bloque que fluye entre ellas, como el agua. Respeta la regla de juego `waterSourceConversion`       |
 | `burns_entities`              | Boolean | false          | Prende fuego a las entidades como la lava — afecta a jugadores, mobs e ítems tirados (los mobs inmunes al fuego no se ven afectados) |
-| `burn_duration`               | Int     | 5              | Segundos que dura el fuego. Solo si `burns_entities` es true                                                                         |
+| `burn_duration`               | Float   | 5              | Segundos que dura el fuego. Solo si `burns_entities` es true                                                                         |
 | `contact_effect_interval`     | Float   | 1.0            | Segundos entre cada aplicación de efectos mientras se está en el fluido                                                              |
 | `contact_effects`             | List    | —              | Efectos aplicados a entidades vivas (jugadores y mobs) mientras están sumergidas                                                     |
 | `contact_effects[].effect`    | String  | —              | ID del efecto, ej. `"minecraft:poison"`                                                                                              |
 | `contact_effects[].amplifier` | Int     | 0              | Nivel del efecto menos 1                                                                                                             |
-| `contact_effects[].duration`  | Int     | 3              | Duración en segundos por aplicación                                                                                                  |
+| `contact_effects[].duration`  | Float   | 3              | Duración en segundos por aplicación                                                                                                  |
 
 > `contact_effects[].duration` debe ser al menos ~2 segundos mayor que `contact_effect_interval`, o los efectos de daño en el tiempo (veneno, wither) no alcanzan a hacer daño. Los valores por defecto (duration 3, interval 1.0) son seguros.
 

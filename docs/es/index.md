@@ -21,6 +21,7 @@
 | [Tags](tags.md)                               | Pertenecer a tags, tags automáticos del equipamiento, parches          |
 | [Drops de mobs](mob-drops.md)                 | Probabilidad, cantidad, filtros de entidad, Saqueo                     |
 | [Resistencias de daño](damage-resistances.md) | Reducción por tipo de daño, por atacante, o ambos                      |
+| [Cómo se calculan los valores](calculations.md) | Tiempo de rotura, daño, velocidad de ataque, flechas, armadura, durabilidad, comida, fluidos |
 | [Packs de contenido](content-packs.md)        | Distribuir tu contenido como zip                                       |
 | [Multijugador](multiplayer.md)                | Verificación de contenido y modos de cumplimiento                      |
 | [Comandos](commands.md)                       | `/customgear reload`, y qué requiere reiniciar                         |

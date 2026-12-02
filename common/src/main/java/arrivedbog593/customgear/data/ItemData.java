@@ -88,8 +88,8 @@ public class ItemData {
         /** Effect level minus 1. 0 = Level I, 1 = Level II, etc. */
         public int amplifier = 0;
 
-        /** Duration in seconds. Default: 5 */
-        public int duration = 5;
+        /** Duration in seconds, decimals allowed. Default: 5 */
+        public float duration = 5;
 
         /**
          * Probability of applying the effect (0.0 to 1.0).

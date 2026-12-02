@@ -94,6 +94,16 @@ public class TooltipHelper {
         return effectId;
     }
 
+    /** "5s", "2.5s", "1m 30s": decimals only when the value has them. */
+    public static String formatSeconds(float seconds) {
+        int minutes = (int) (seconds / 60);
+        float rest = seconds - minutes * 60;
+        String restText = rest == Math.floor(rest)
+                ? String.valueOf((int) rest)
+                : String.format(java.util.Locale.ROOT, "%.2f", rest).replaceAll("0+$", "");
+        return minutes > 0 ? minutes + "m " + restText + "s" : restText + "s";
+    }
+
     // Converts a number to Roman numerals (I, II, III, IV, V...)
     public static String toRoman(int number) {
         return switch (number) {
@@ -152,9 +162,7 @@ public class TooltipHelper {
         for (arrivedbog593.customgear.data.ItemData.FoodEffectData ed : data.onEatEffects) {
             String effectName = getEffectName(ed.effect);
             String level      = ed.amplifier > 0 ? " " + toRoman(ed.amplifier + 1) : "";
-            String duration   = ed.duration >= 60
-                    ? (ed.duration / 60) + "m " + (ed.duration % 60) + "s"
-                    : ed.duration + "s";
+            String duration   = formatSeconds(ed.duration);
             // A chance below 100% is shown, or an effect that only sometimes
             // applies reads exactly like one that always does.
             String chance = ed.probability < 1.0f

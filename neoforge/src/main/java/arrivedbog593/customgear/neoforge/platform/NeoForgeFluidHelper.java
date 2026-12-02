@@ -6,6 +6,8 @@ import arrivedbog593.customgear.items.fluids.CustomFluid;
 import arrivedbog593.customgear.platform.services.IFluidHelper;
 import arrivedbog593.customgear.registry.FluidRegistry;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -77,6 +79,19 @@ public class NeoForgeFluidHelper implements IFluidHelper {
             @Override
             public @NotNull Component getDescription() {
                 return Component.literal(FluidRegistry.resolveFluidName(data));
+            }
+
+            /**
+             * Half for living entities, because NeoForge pushes them twice a
+             * tick in any fluid but water: LivingEntity.checkFallDamage, which
+             * every move() runs, repeats the current push whenever the entity
+             * is not in water, and NeoForge's push covers every fluid type.
+             * Halved, the total matches water's, which is pushed once.
+             */
+            @Override
+            public double motionScale(@NotNull Entity entity) {
+                double scale = super.motionScale(entity);
+                return entity instanceof LivingEntity ? scale / 2 : scale;
             }
         };
     }

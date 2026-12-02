@@ -28,6 +28,6 @@
 - Agregar o eliminar ítems (archivos JSON nuevos o eliminados)
 - Cambiar ID de ítems
 - Cambios de `fire_resistant`
-- El flujo y el aspecto de un fluido: `tick_rate`, `spread_distance`, `infinite_source`, `light_level`, sus texturas y su tinte (`allow_tint`, `color`)
+- El flujo y el aspecto de un fluido: `flow_delay`, `spread_distance`, `infinite_source`, `light_level`, sus texturas y su tinte (`allow_tint`, `color`)
 - Cambiar una capa de armadura entre mecanismos (reference ↔ custom ↔ transparent)
 - Agregar o quitar el bloque `armor_3d` (el render 3D se fija al registrar)

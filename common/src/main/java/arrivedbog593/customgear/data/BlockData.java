@@ -22,20 +22,30 @@ public class BlockData {
     public int lightLevel = 0;
 
     /**
-     * Time to destroy the block with the correct tool, in seconds.
-     * Vanilla reference: stone=1.5, iron_ore=3.0, obsidian=9.5, bedrock=-1 (unbreakable)
-     * Default: 3.0
+     * Hardness: vanilla's destroy time, not seconds. Breaking takes about
+     * hardness × 1.5 / tool speed seconds with the right tool.
+     * Vanilla reference: stone=1.5, iron_ore=3.0, obsidian=50, bedrock=-1 (unbreakable)
+     * Null until resolved: {@link #destroyTime()} gives 3.0, and a container
+     * gets its vanilla counterpart's instead (see UniversalParser).
      */
     @SerializedName("destroy_time")
-    public float destroyTime = 3.0f;
+    public Float destroyTime;
 
     /**
      * Resistance to explosions. Higher = more resistant.
      * Vanilla reference: stone=6.0, obsidian=1200.0, bedrock=3600000.0
-     * Default: 3.0
+     * Null until resolved, like destroyTime. Default: 3.0
      */
     @SerializedName("explosion_resistance")
-    public float explosionResistance = 3.0f;
+    public Float explosionResistance;
+
+    public float destroyTime() {
+        return destroyTime != null ? destroyTime : 3.0f;
+    }
+
+    public float explosionResistance() {
+        return explosionResistance != null ? explosionResistance : 3.0f;
+    }
 
     /**
      * Sound type when placing, breaking or walking on the block.

@@ -11,9 +11,12 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.FlowingFluid;
+import net.minecraft.world.level.material.FluidState;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
 import org.jetbrains.annotations.NotNull;
@@ -56,6 +59,27 @@ public class CustomLiquidBlock extends LiquidBlock {
         this.fluidId = ResourceLocation.fromNamespaceAndPath("customgear", dataId);
     }
 
+    /**
+     * The block keeps the flowing fluid's DISTANCE too: in the world, a fluid's
+     * state is read back from its block, and vanilla's block only stores the
+     * level, which here is just how high the surface is drawn.
+     */
+    @Override
+    protected void createBlockStateDefinition(@NotNull StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(CustomFluid.DISTANCE);
+    }
+
+    /** Source (0) and falling (8+) are vanilla's; flowing comes from DISTANCE. */
+    @Override
+    protected @NotNull FluidState getFluidState(@NotNull BlockState state) {
+        int level = state.getValue(LEVEL);
+        if (level == 0 || level >= 8 || !(fluid instanceof CustomFluid custom)) {
+            return super.getFluidState(state);
+        }
+        return custom.flowingAt(state.getValue(CustomFluid.DISTANCE));
+    }
+
     @Override
     public void entityInside(@NotNull BlockState state, @NotNull Level level,
                              @NotNull BlockPos pos, @NotNull Entity entity) {
@@ -74,7 +98,7 @@ public class CustomLiquidBlock extends LiquidBlock {
             if (!entity.fireImmune()) {
                 // max(): don't shorten an existing longer burn
                 entity.setRemainingFireTicks(
-                        Math.max(entity.getRemainingFireTicks(), data.burnDuration * 20));
+                        Math.max(entity.getRemainingFireTicks(), Math.round(data.burnDuration * 20)));
             }
         } else {
             // Non-burning fluids extinguish, like water (feature since 1.2.5)
@@ -112,7 +136,7 @@ public class CustomLiquidBlock extends LiquidBlock {
                 return;
             }
 
-            int durationTicks = effectData.duration * 20;
+            int durationTicks = Math.round(effectData.duration * 20);
             entity.addEffect(new MobEffectInstance(
                     holder.get(), durationTicks, effectData.amplifier, false, true));
         } catch (Exception e) {

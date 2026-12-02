@@ -168,3 +168,21 @@ Lo que muestra este ejemplo:
 | `pieces.conditional_resistances` | List    | Reglas por pieza — se fusionan por el par `attacker` + `damage`                                                                                       |
 | `pieces.inherit_set_resistances` | Bool    | `false` hace que la pieza ignore todas las resistencias del conjunto. Por defecto `true`                                                              |
 | `trimmable`                      | Boolean | Si esta armadura acepta adornos de herrería. Por defecto: `false`. Ver [Tags automáticos del equipamiento](tags.md#tags-automáticos-del-equipamiento) |
+
+## Referencia vanilla
+
+Valores de Minecraft 1.21.1, para comparar los tuyos. La defensa y la
+durabilidad son por pieza: casco / pechera / pantalones / botas.
+
+| Material  | `defense`   | `durability`        | `toughness` | `knockback_resistance` | `enchantability` |
+|-----------|-------------|---------------------|-------------|------------------------|------------------|
+| Cuero     | 1 / 3 / 2 / 1 | 55 / 80 / 75 / 65     | 0           | 0                      | 15               |
+| Malla     | 2 / 5 / 4 / 1 | 165 / 240 / 225 / 195 | 0           | 0                      | 12               |
+| Hierro    | 2 / 6 / 5 / 2 | 165 / 240 / 225 / 195 | 0           | 0                      | 9                |
+| Oro       | 2 / 5 / 3 / 1 | 77 / 112 / 105 / 91   | 0           | 0                      | 25               |
+| Diamante  | 3 / 8 / 6 / 3 | 363 / 528 / 495 / 429 | 2           | 0                      | 10               |
+| Netherita | 3 / 8 / 6 / 3 | 407 / 592 / 555 / 481 | 3           | 0.1                    | 15               |
+| Tortuga   | 2 (casco)   | 275 (casco)         | 0           | 0                      | 9                |
+
+`toughness` y `knockback_resistance` también son por pieza: un set completo de
+netherita suma 12 de dureza y 0.4 de resistencia al empuje.

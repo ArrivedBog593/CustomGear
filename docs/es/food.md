@@ -49,10 +49,38 @@ También se soporta comida instantánea (`eat_duration: 0`) y comida lenta (`eat
 | `nutrition`                    | Int     | 0           | Puntos de hambre restaurados. Pan=5, Carne cocida=8, Manzana de oro=4                     |
 | `saturation`                   | Float   | 0.6         | Modificador de saturación. Pan=0.6, Carne=0.8, Manzana de oro=1.2                         |
 | `always_edible`                | Boolean | false       | Se puede comer aunque la barra de hambre esté llena                                       |
-| `fast_food`                    | Boolean | false       | Se consume más rápido como el alga seca (16 ticks)                                        |
+| `fast_food`                    | Boolean | false       | Se consume más rápido como el alga seca (0.8 s)                                        |
 | `eat_duration`                 | Float   | -1          | Tiempo de consumo en segundos. 0=instantáneo, 1.6=velocidad vanilla normal, 10=muy lento. |
 | `on_eat_effects`               | List    | —           | Efectos aplicados al consumir                                                             |
 | `on_eat_effects[].effect`      | String  | —           | ID del efecto, ej. `"minecraft:regeneration"`                                             |
 | `on_eat_effects[].amplifier`   | Int     | 0           | Nivel del efecto menos 1. 0=Nivel I, 1=Nivel II                                           |
-| `on_eat_effects[].duration`    | Int     | 5           | Duración en segundos                                                                      |
+| `on_eat_effects[].duration`    | Float   | 5           | Duración en segundos                                                                      |
 | `on_eat_effects[].probability` | Float   | 1.0         | Probabilidad de aplicarse (0.0–1.0)                                                       |
+
+## Referencia vanilla
+
+Valores de Minecraft 1.21.1, para comparar los tuyos. Una comida restaura
+`nutrition` puntos de hambre y `nutrition × saturation × 2` de saturación, así que
+el pan da 5 de hambre y 6 de saturación. La comida normal tarda 1.6 s en
+comerse; las algas secas, la rápida, 0.8 s.
+
+| Comida                                 | `nutrition` | `saturation` |
+|----------------------------------------|-------------|--------------|
+| Algas secas                            | 1           | 0.3          |
+| Galleta                                | 2           | 0.1          |
+| Bayas dulces                           | 2           | 0.1          |
+| Rodaja de sandía                       | 2           | 0.3          |
+| Zanahoria                              | 3           | 0.6          |
+| Ternera cruda                          | 3           | 0.3          |
+| Manzana                                | 4           | 0.3          |
+| Carne podrida                          | 4           | 0.1          |
+| Manzana dorada                         | 4           | 1.2          |
+| Pan, patata asada, bacalao cocinado    | 5           | 0.6          |
+| Pollo cocinado                         | 6           | 0.6          |
+| Cordero cocinado, salmón cocinado      | 6           | 0.8          |
+| Zanahoria dorada                       | 6           | 1.2          |
+| Filete, chuleta de cerdo cocinada      | 8           | 0.8          |
+| Tarta de calabaza                      | 8           | 0.3          |
+
+La manzana dorada además es `always_edible`, y da Regeneración II durante 5 s y
+Absorción I durante 2 min.

@@ -12,8 +12,10 @@ was there.
 | `blocks/test_ore.json` | `block`, light, `harvest_level` (iron pickaxe or better to drop), sound, map colour, tags, smelted into `test_gem` |
 | `blocks/test_machine.json` | directional block, per-face textures, a recipe that asks for tags (`#c:ingots/iron`, `#c:gems/test`) |
 | `blocks/test_sand.json` | falling block, stonecutting |
-| `fluids/test_fluid.json` | `fluid`, tint (`allow_tint` + `color`), light, spread, tick rate, `infinite_source`, contact effects, bucket names, fluid tag |
-| `fluids/test_lava.json` | lava-like `fluid`: `burns_entities` with `burn_duration`, slow tick, short spread, full light, lava's own textures (untinted), fire-resistant bucket, no infinite source |
+| `fluids/test_fluid.json` | `fluid`, tint (`allow_tint` + `color`), light, `spread_distance` past water's (12), `flow_delay`, `infinite_source`, contact effects, bucket names, fluid tag |
+| `fluids/test_lava.json` | lava-like `fluid`: `burns_entities` with `burn_duration`, slow `flow_delay`, short spread, full light, lava's own textures (untinted), fire-resistant bucket, no infinite source |
+| `fluids/test_water_reach.json` | `spread_distance` 8, water's reach, tinted yellow: to compare against the others |
+| `fluids/test_max_reach.json` | `spread_distance` 32, the maximum, tinted magenta. Logs the expected "covers about 1985 blocks" warning |
 | `gear/test_tools.json` | `tool_set`, held effect, hoe `till_radius` |
 | `gear/test_weapons.json` | `weapon_set`: sword (smithing), bow, crossbow, shield |
 | `gear/test_dagger.json` | an individual `sword`, `damage_multiplier` |
@@ -32,11 +34,12 @@ was there.
 ## What to check
 
 - Every item is in the Custom Gear creative tab with its name (English and Spanish) and texture.
-- The log has no `[CustomGear]` errors or warnings. The Create passthrough recipe carries a `mod_loaded` condition, so the loader drops it without logging anything.
+- The log has no `[CustomGear]` errors or warnings, except the expected `spread_distance` warning for `test_max_reach`. The Create passthrough recipe carries a `mod_loaded` condition, so the loader drops it without logging anything.
 - `/customgear recipes` on a hopper shows the replaced recipe; golden apples have no crafting recipe; saddles and name tags can be crafted.
 - `test_ore` drops only to an iron pickaxe or better; `test_sand` falls; `test_machine` faces the player.
-- The fluid places, flows 5 blocks, glows, tints green, poisons and slows; two sources make a third. On Fabric, swimming in it does not work yet.
-- The magma flows 3-4 blocks slowly, lights level 15, looks like lava, sets you on fire for 8 seconds with weakness and mining fatigue, and never makes a new source. Its bucket survives lava.
+- The fluid places, covers 12 blocks in a straight line on flat ground, counting its source (`test_lava`: 4), glows, tints green, poisons and slows; two sources make a third. On Fabric, swimming in it does not work yet.
+- On flat ground, in a straight line and counting the source: `test_water_reach` covers 8 blocks, like water placed beside it; `test_max_reach` covers 32.
+- The magma covers 4 blocks slowly, lights level 15, looks like lava, sets you on fire for 8 seconds with weakness and mining fatigue, and never makes a new source. Its bucket survives lava.
 - The armor gives night vision, jump boost and, with all four pieces, Resistance; cactus damage is reduced.
 - The 3D armor shows horns and shoulder pads made of diamond blocks.
 - Containers open, sort and search; two chests join; a shulker keeps its items when broken.

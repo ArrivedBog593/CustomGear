@@ -12,7 +12,7 @@
     "es_mx": "Cubeta de {fluid_name}"
   },
   "light_level": 15,
-  "tick_rate": 30,
+  "flow_delay": 1.5,
   "spread_distance": 4,
   "fire_resistant": true,
   "burns_entities": true,

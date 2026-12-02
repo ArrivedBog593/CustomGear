@@ -165,3 +165,21 @@ What this example shows:
 | `pieces.conditional_resistances` | List    | Per-piece rules — merge by `attacker` + `damage` pair                                                               |
 | `pieces.inherit_set_resistances` | Bool    | `false` makes the piece ignore all set-level resistances. Default `true`                                            |
 | `trimmable`                      | Boolean | Whether this armor accepts smithing trims. Default: `false`. See [Automatic gear tags](tags.md#automatic-gear-tags) |
+
+## Vanilla reference
+
+Values from Minecraft 1.21.1, to compare yours against. Defense and durability
+are per piece: helmet / chestplate / leggings / boots.
+
+| Material  | `defense`   | `durability`        | `toughness` | `knockback_resistance` | `enchantability` |
+|-----------|-------------|---------------------|-------------|------------------------|------------------|
+| Leather   | 1 / 3 / 2 / 1 | 55 / 80 / 75 / 65     | 0           | 0                      | 15               |
+| Chainmail | 2 / 5 / 4 / 1 | 165 / 240 / 225 / 195 | 0           | 0                      | 12               |
+| Iron      | 2 / 6 / 5 / 2 | 165 / 240 / 225 / 195 | 0           | 0                      | 9                |
+| Gold      | 2 / 5 / 3 / 1 | 77 / 112 / 105 / 91   | 0           | 0                      | 25               |
+| Diamond   | 3 / 8 / 6 / 3 | 363 / 528 / 495 / 429 | 2           | 0                      | 10               |
+| Netherite | 3 / 8 / 6 / 3 | 407 / 592 / 555 / 481 | 3           | 0.1                    | 15               |
+| Turtle    | 2 (helmet)  | 275 (helmet)        | 0           | 0                      | 9                |
+
+`toughness` and `knockback_resistance` are per piece too: a full netherite set
+has 12 toughness and 0.4 knockback resistance.

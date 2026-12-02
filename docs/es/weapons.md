@@ -146,8 +146,8 @@
 | `weapons.attack_damage_bonus`     | Float | Daño adicional (solo espada)                                         |
 | `weapons.attack_speed`            | Float | Velocidad de ataque (solo espada)                                    |
 | `weapons.damage_multiplier`       | Float | Multiplica `attack_damage`; `attack_damage_bonus` se suma después (solo espada). Por defecto: 1.0 |
-| `weapons.arrow_damage`            | Float | Daño base de flecha (arco/ballesta). Si es 0, usa el cálculo vanilla |
-| `weapons.arrow_damage_bonus`      | Float | Bonus plano sumado al daño de flecha (arco/ballesta)                 |
+| `weapons.arrow_damage`            | Float | Escala el daño de la flecha (arco/ballesta): 9 es el de vanilla, 18 lo duplica. 0 = vanilla. Ver [Cómo se calculan los valores](calculations.md#flechas) |
+| `weapons.arrow_damage_bonus`      | Float | Se suma al daño base de la flecha, antes de que su velocidad lo multiplique (arco/ballesta) |
 | `weapons.arrow_damage_multiplier` | Float | Multiplicador del daño de flecha (arco/ballesta). Por defecto: 1.0   |
 | `weapons.charge_speed`            | Float | Reservado (arco/ballesta) — ver la nota de abajo. Por defecto: 1.0   |
 | `weapons.held_effects`            | List  | Efectos aplicados al sostener esta arma en la mano                   |
@@ -165,13 +165,17 @@ Los ítems individuales (`type: "sword"`, `type: "bow"`, etc.) usan los mismos c
 
 ## Referencia de daño de ataque
 
-| Arma vanilla        | attack_damage |
-|---------------------|---------------|
-| Espada de madera    | 4.0           |
-| Espada de piedra    | 5.0           |
-| Espada de hierro    | 6.0           |
-| Espada de diamante  | 7.0           |
-| Espada de netherita | 8.0           |
+| Espada vanilla | `attack_damage` | `attack_speed` | `durability` |
+|----------------|-----------------|----------------|--------------|
+| Madera         | 4               | 1.6            | 59           |
+| Piedra         | 5               | 1.6            | 131          |
+| Hierro         | 6               | 1.6            | 250          |
+| Oro            | 4               | 1.6            | 32           |
+| Diamante       | 7               | 1.6            | 1561         |
+| Netherita      | 8               | 1.6            | 2031         |
+
+Las demás armas vanilla tienen una sola durabilidad: arco 384, ballesta 465,
+escudo 336.
 
 El tooltip muestra `attack_damage × damage_multiplier + attack_damage_bonus`,
 con decimales: una espada con `attack_damage` 6.5 pega 6.5. Lo mismo vale para

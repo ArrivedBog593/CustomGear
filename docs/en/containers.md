@@ -50,8 +50,10 @@ A barrel, chest or shulker is also a block, so it takes the
 [block](blocks.md) fields that shape how it breaks and looks in the world:
 `destroy_time`, `explosion_resistance`, `sound`, `map_color`, `light_level`,
 `harvest_level` and `required_tool`. `directional` and `gravity` do not apply:
-each type already decides how it is placed. A backpack is an item and takes none
-of them.
+each type already decides how it is placed. Left out, `destroy_time` and
+`explosion_resistance` take vanilla's values, so it breaks like its vanilla
+counterpart: 2.5 for barrels and chests, 2.0 for shulkers. A backpack is an item
+and takes none of them.
 
 ### Slot count
 

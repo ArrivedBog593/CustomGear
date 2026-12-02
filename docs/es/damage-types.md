@@ -86,7 +86,7 @@ para construir un set alrededor.
 | ID                    | Cuándo ocurre                            |
 |-----------------------|------------------------------------------|
 | `minecraft:in_fire`   | Estar parado en fuego                    |
-| `minecraft:on_fire`   | Estar quemándose (los ticks de quemado)  |
+| `minecraft:on_fire`   | Estar quemándose (el daño de estar en llamas) |
 | `minecraft:lava`      | Estar parado en lava                     |
 | `minecraft:hot_floor` | Caminar sobre un bloque de magma         |
 | `minecraft:campfire`  | Estar parado en una fogata               |

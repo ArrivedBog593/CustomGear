@@ -85,7 +85,7 @@ usually too narrow or too situational to build a set around.
 | ID                    | When it happens                        |
 |-----------------------|----------------------------------------|
 | `minecraft:in_fire`   | Standing in fire                       |
-| `minecraft:on_fire`   | Burning (the burning ticks themselves) |
+| `minecraft:on_fire`   | Burning (the damage from being on fire) |
 | `minecraft:lava`      | Standing in lava                       |
 | `minecraft:hot_floor` | Walking on a magma block               |
 | `minecraft:campfire`  | Standing on a campfire                 |

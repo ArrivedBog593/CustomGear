@@ -74,16 +74,24 @@ public class FluidData {
     // ── Fluid behavior ────────────────────────────────────────────────────────
 
     /**
-     * How many ticks between each spread step.
-     * Lower = faster spreading. Water = 5, Lava (overworld) = 30, Lava (nether) = 10.
-     * Default: 5 (water speed)
+     * Seconds between each spread step, like every other time in these files.
+     * Lower = faster spreading. Water = 0.25, Lava = 1.5 (0.5 in the Nether).
+     * The game counts in ticks, so it is rounded to 0.05 s. Default: 0.25
      */
-    @SerializedName("tick_rate")
-    public int tickRate = 5;
+    @SerializedName("flow_delay")
+    public float flowDelay = 0.25f;
+
+    /** flow_delay in game ticks (20 per second), at least 1. */
+    public int flowDelayTicks() {
+        return Math.max(1, Math.round(flowDelay * 20));
+    }
+
+    /** Largest spread_distance (see CustomFluid.DISTANCE). */
+    public static final int MAX_SPREAD = 32;
 
     /**
-     * Maximum horizontal spread distance in blocks.
-     * Water = 8, Lava = 4.
+     * How many blocks the fluid covers on flat ground, counting the source:
+     * water = 8, lava = 4. Any value from 2 to MAX_SPREAD is exact.
      * Default: 8
      */
     @SerializedName("spread_distance")
@@ -109,7 +117,7 @@ public class FluidData {
 
     /**
      * Effects applied while an entity is submerged in this fluid.
-     * Applied every contact_effect_interval ticks.
+     * Applied every contact_effect_interval seconds.
      * e.g. poison, night_vision, slowness
      */
     @SerializedName("contact_effects")
@@ -127,7 +135,7 @@ public class FluidData {
      * Only used if burns_entities is true. Default: 5
      */
     @SerializedName("burn_duration")
-    public int burnDuration = 5;
+    public float burnDuration = 5;
 
     /**
      * Reads a color as ARGB. Six digits are taken as opaque: read literally
@@ -154,10 +162,10 @@ public class FluidData {
 
         /**
          * Duration in seconds for each application.
-         * Should be slightly longer than contact_effect_interval / 20
-         * to avoid flickering. Default: 3
+         * Should be about 2 seconds longer than contact_effect_interval,
+         * or the effect runs out between applications. Default: 3
          */
-        public int duration = 3;
+        public float duration = 3;
     }
 
 }

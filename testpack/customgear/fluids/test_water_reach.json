@@ -1,0 +1,18 @@
+{
+  "id": "test_water_reach",
+  "type": "fluid",
+  "names": {
+    "en_us": "Test Water Reach",
+    "es_es": "Alcance de Agua de Prueba",
+    "es_mx": "Alcance de Agua de Prueba"
+  },
+  "bucket_names": {
+    "en_us": "{fluid_name} Bucket",
+    "es_es": "Cubo de {fluid_name}",
+    "es_mx": "Cubeta de {fluid_name}"
+  },
+  "allow_tint": true,
+  "color": "0xFFE0E040",
+  "flow_delay": 0.25,
+  "spread_distance": 8
+}

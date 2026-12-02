@@ -88,3 +88,38 @@
 | `tools.held_effects`        | List  | Effects applied when this tool is held in hand                                       |
 | `tools.till_radius`         | Int   | (Hoe only) Radius of blocks to till around the target. 0 = no area tilling           |
 | `tool_names`                | Map   | Full name for each tool per language. Each language defines all tools independently. |
+
+## Vanilla reference
+
+Values from Minecraft 1.21.1, to compare yours against.
+
+### By material
+
+| Material  | `mining_speed` | `durability` | `enchantability` | `harvest_level` |
+|-----------|----------------|--------------|------------------|-----------------|
+| Wood      | 2.0            | 59           | 15               | 0               |
+| Stone     | 4.0            | 131          | 5                | 1               |
+| Iron      | 6.0            | 250          | 14               | 2               |
+| Gold      | 12.0           | 32           | 22               | 0               |
+| Diamond   | 8.0            | 1561         | 10               | 3               |
+| Netherite | 9.0            | 2031         | 15               | 4               |
+
+Gold is the fastest, but it only mines what wood can. To see what a speed means
+for a given block, see the break time formula in
+[Blocks](blocks.md#vanilla-reference).
+
+### Attack damage and speed
+
+Damage and speed as the tooltip shows them, which is what `attack_damage` and
+`attack_speed` take (with `attack_damage_bonus` 0).
+
+| Material  | Pickaxe   | Axe       | Shovel    | Hoe     |
+|-----------|-----------|-----------|-----------|---------|
+| Wood      | 2 / 1.2   | 7 / 0.8   | 2.5 / 1.0 | 1 / 1.0 |
+| Stone     | 3 / 1.2   | 9 / 0.8   | 3.5 / 1.0 | 1 / 2.0 |
+| Iron      | 4 / 1.2   | 9 / 0.9   | 4.5 / 1.0 | 1 / 3.0 |
+| Gold      | 2 / 1.2   | 7 / 1.0   | 2.5 / 1.0 | 1 / 1.0 |
+| Diamond   | 5 / 1.2   | 9 / 1.0   | 5.5 / 1.0 | 1 / 4.0 |
+| Netherite | 6 / 1.2   | 10 / 1.0  | 6.5 / 1.0 | 1 / 4.0 |
+
+Each cell is `attack_damage / attack_speed`.

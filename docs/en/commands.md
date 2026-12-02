@@ -28,6 +28,6 @@
 - Adding or removing items (new or deleted JSON files)
 - Changing item IDs
 - `fire_resistant` changes
-- A fluid's flow and look: `tick_rate`, `spread_distance`, `infinite_source`, `light_level`, its textures and its tint (`allow_tint`, `color`)
+- A fluid's flow and look: `flow_delay`, `spread_distance`, `infinite_source`, `light_level`, its textures and its tint (`allow_tint`, `color`)
 - Switching an armor layer between mechanisms (reference ↔ custom ↔ transparent)
 - Adding or removing the `armor_3d` block (3D rendering is baked at registration)

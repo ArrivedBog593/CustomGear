@@ -21,6 +21,7 @@
 | [Tags](tags.md)                             | Belonging to tags, automatic gear tags, tag patches            |
 | [Mob Drops](mob-drops.md)                   | Drop chance, count, entity filters, Looting                    |
 | [Damage Resistances](damage-resistances.md) | Reduction by damage type, by attacker, or both                 |
+| [How Values Are Calculated](calculations.md) | Break time, damage, attack speed, arrows, armor, durability, food, fluids |
 | [Content Packs](content-packs.md)           | Shipping your content as a zip                                 |
 | [Multiplayer](multiplayer.md)               | Content verification and enforcement modes                     |
 | [Commands](commands.md)                     | `/customgear reload`, and what needs a restart                 |
