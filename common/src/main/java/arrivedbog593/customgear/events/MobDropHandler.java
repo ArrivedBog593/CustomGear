@@ -1,6 +1,7 @@
 package arrivedbog593.customgear.events;
 
 import arrivedbog593.customgear.data.ItemData;
+import arrivedbog593.customgear.mixin.LivingEntityInvoker;
 import arrivedbog593.customgear.registry.ItemRegistry;
 import arrivedbog593.customgear.util.EntityMatcher;
 import net.minecraft.core.Holder;
@@ -8,6 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -62,6 +64,12 @@ public class MobDropHandler {
         if (entity.level().isClientSide()) return;
         if (entity instanceof Player) return; // players never drop economy items
         if (entity instanceof ArmorStand) return; // crafteable → drop exploit
+
+        // Vanilla's own gate on loot, which the death hooks run past: no drops
+        // from a baby animal (monsters drop at any age, baby zombies included)
+        // and none at all with the doMobLoot game rule off.
+        if (!((LivingEntityInvoker) entity).customgear$shouldDropLoot()) return;
+        if (!entity.level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) return;
 
         // Two separate questions:
         //  1. Was a player involved at all? Vanilla asks for RECENT player

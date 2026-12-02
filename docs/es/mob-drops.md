@@ -28,6 +28,11 @@ Los ítems y la comida pueden caer de los mobs al morir mediante el objeto `mob_
 > explícitamente si llevas una economía de ítems — el parser avisa por cada ítem
 > que lo deje sin declarar.
 
+Los drops siguen las reglas de botín de vanilla: una **cría de animal no suelta
+nada** (un ternero o un cerdito), mientras que los monstruos sueltan a cualquier
+edad, zombis bebé incluidos. Con la regla de juego `doMobLoot` desactivada, no
+cae nada.
+
 **Modos de saqueo.** Vanilla usa dos mecanismos separados y nunca ambos a la
 vez, así que eliges uno:
 

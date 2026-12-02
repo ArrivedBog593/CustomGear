@@ -28,6 +28,10 @@ Items and food can drop from mobs on death via the `mob_drops` object:
 > you run an item economy — the parser warns on every item that leaves it
 > undeclared.
 
+Drops follow vanilla's own rules for loot: a **baby animal drops nothing**
+(a calf or a piglet), while monsters drop at any age, baby zombies included.
+With the `doMobLoot` game rule off, nothing drops.
+
 **Looting modes.** Vanilla uses two separate mechanisms and never both at
 once, so you pick one:
 
