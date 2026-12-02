@@ -59,6 +59,19 @@ public final class ModelConstants {
 
     // ── Array constants ───────────────────────────────────────────────────────
     public static final String[] ARMOR_PIECES = {"helmet", "chestplate", "leggings", "boots"};
+
+    /**
+     * Vanilla's trim materials and the trim_type value each one's item model
+     * is chosen by, as in vanilla's own armor models (1.21.1). A trimmable
+     * piece's icon gets one overlay model per material. The "_darker"
+     * palettes vanilla uses when armor and trim share a material are left
+     * out: they only exist for vanilla's own armor materials.
+     */
+    public static final String[] TRIM_MATERIALS = {
+            "quartz", "iron", "netherite", "redstone", "copper",
+            "gold", "emerald", "diamond", "lapis", "amethyst"};
+    public static final String[] TRIM_INDEXES = {
+            "0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9", "1.0"};
     public static final String[] TOOL_TYPES   = {"pickaxe", "axe", "shovel", "hoe"};
     public static final String[] WEAPON_TYPES = {"sword", "bow", "crossbow", "shield"};
     public static final String[] LANGS        = {"en_us", "es_mx", "es_es"};

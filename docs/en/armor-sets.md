@@ -164,7 +164,7 @@ What this example shows:
 | `pieces.attacker_resistances`    | Map     | Per-piece entries — merge with the set-level map                                                                    |
 | `pieces.conditional_resistances` | List    | Per-piece rules — merge by `attacker` + `damage` pair                                                               |
 | `pieces.inherit_set_resistances` | Bool    | `false` makes the piece ignore all set-level resistances. Default `true`                                            |
-| `trimmable`                      | Boolean | Whether this armor accepts smithing trims. Default: `false`. See [Automatic gear tags](tags.md#automatic-gear-tags) |
+| `trimmable`                      | Boolean | Whether this armor accepts smithing trims. Worn, the trim shows as in vanilla; the icon gets vanilla's trim pattern on top, drawn for vanilla's armor shapes. Default: `false`. See [Automatic gear tags](tags.md#automatic-gear-tags) |
 
 ## Vanilla reference
 

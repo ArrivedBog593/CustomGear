@@ -167,7 +167,7 @@ Lo que muestra este ejemplo:
 | `pieces.attacker_resistances`    | Map     | Entradas por pieza — se fusionan con el mapa del conjunto                                                                                             |
 | `pieces.conditional_resistances` | List    | Reglas por pieza — se fusionan por el par `attacker` + `damage`                                                                                       |
 | `pieces.inherit_set_resistances` | Bool    | `false` hace que la pieza ignore todas las resistencias del conjunto. Por defecto `true`                                                              |
-| `trimmable`                      | Boolean | Si esta armadura acepta adornos de herrería. Por defecto: `false`. Ver [Tags automáticos del equipamiento](tags.md#tags-automáticos-del-equipamiento) |
+| `trimmable`                      | Boolean | Si esta armadura acepta adornos de herrería. Puesta, el adorno se ve como en vanilla; el icono lleva encima el dibujo del adorno de vanilla, hecho para la forma de las armaduras vanilla. Por defecto: `false`. Ver [Tags automáticos del equipamiento](tags.md#tags-automáticos-del-equipamiento) |
 
 ## Referencia vanilla
 

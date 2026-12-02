@@ -150,11 +150,57 @@ public final class GearModelGenerator {
         Resolved r = resolveGearValue(pack, owner(data), piece,
                 data.texture.refs.get(piece), itemId, false);
 
-        switch (r.kind()) {
-            case REFERENCE -> generateItemModelWithRef(pack, itemId, r.value());
-            case FILE      -> generateArmorItemModel(pack, itemId);
-            case INVALID   -> generateItemModelWithRef(pack, itemId, getDefaultArmorTexture(piece));
+        String icon = switch (r.kind()) {
+            case REFERENCE -> r.value();
+            case FILE      -> NAMESPACE + ":item/" + itemId;
+            case INVALID   -> getDefaultArmorTexture(piece);
+        };
+        generateArmorPieceModel(pack, data, itemId, piece, icon);
+    }
+
+    /**
+     * An armor piece's icon. A trimmable piece also gets vanilla's trim
+     * overlay: one extra model per trim material, the icon plus that
+     * material's coloured trim pattern on top, picked by the trim_type item
+     * predicate that vanilla registers for every item. The pattern is drawn
+     * for vanilla's armor shapes, so on an icon of a different shape it can
+     * look out of place: that is the cost of reusing vanilla's trim textures.
+     */
+    private static void generateArmorPieceModel(PackSink pack, GearData data, String itemId,
+                                                String piece, String icon) {
+        if (!data.trimmable) {
+            generateItemModelWithRef(pack, itemId, icon);
+            return;
         }
+        StringBuilder overrides = new StringBuilder();
+        for (int i = 0; i < TRIM_MATERIALS.length; i++) {
+            String material = TRIM_MATERIALS[i];
+            String trimModel = itemId + "_" + material + "_trim";
+            String json = """
+                {
+                  "parent": "%s",
+                  "textures": {
+                    "layer0": "%s",
+                    "layer1": "minecraft:trims/items/%s_trim_%s"
+                  }
+                }
+                """.formatted(GENERATED_PARENT, icon, piece, material);
+            pack.addRaw(itemModelLoc(trimModel), json.getBytes(StandardCharsets.UTF_8));
+            if (i > 0) overrides.append(",\n");
+            overrides.append("    { \"predicate\": { \"trim_type\": ").append(TRIM_INDEXES[i])
+                    .append(" }, \"model\": \"").append(NAMESPACE).append(":item/").append(trimModel)
+                    .append("\" }");
+        }
+        String json = """
+            {
+              "parent": "%s",
+              "textures": { "layer0": "%s" },
+              "overrides": [
+            %s
+              ]
+            }
+            """.formatted(GENERATED_PARENT, icon, overrides);
+        pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
     }
 
     private static void loadArmorLayers(PackSink pack, GearData data) {
@@ -447,7 +493,8 @@ public final class GearModelGenerator {
             case "armor_set" -> {
                 for (String piece : ARMOR_PIECES) {
                     if (!hasPiece(data, piece)) continue;
-                    generateItemModelWithRef(pack, data.id + "_" + piece, getDefaultArmorTexture(piece));
+                    generateArmorPieceModel(pack, data, data.id + "_" + piece, piece,
+                            getDefaultArmorTexture(piece));
                 }
             }
             case "tool_set" -> {
@@ -502,16 +549,6 @@ public final class GearModelGenerator {
               "textures": { "layer0": "%s:item/%s" }
             }
             """.formatted(HANDHELD_PARENT, NAMESPACE, itemId);
-        pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
-    }
-
-    public static void generateArmorItemModel(PackSink pack, String itemId) {
-        String json = """
-            {
-              "parent": "%s",
-              "textures": { "layer0": "%s:item/%s" }
-            }
-            """.formatted(GENERATED_PARENT, NAMESPACE, itemId);
         pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
     }
 

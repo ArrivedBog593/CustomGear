@@ -7,7 +7,7 @@
 ## ✨ Features
 
 - **NeoForge and Fabric.** The same features and the same content files on both loaders, Minecraft 1.21.1
-- **Content types**: armor sets, weapons (swords, bows, crossbows, shields), tools, food, items, blocks, fluids and containers (barrels, chests, shulkers, backpacks)
+- **Content types**: armor sets, weapons (swords, bows, crossbows, shields), tools, food, items, blocks, fluids and containers (barrels, chests, shulkers, backpacks). Armor can accept smithing trims, shown worn and on the icon, as in vanilla
 - **Wearable backpacks** in Curios slots on NeoForge and Trinkets slots on Fabric, through `accessory_slots`. Slots can be written the Curios way (`back`) or the Trinkets way (`chest/back`); the ones both mods ship are translated for the other
 - **Fluids made to measure**: an exact reach from 2 to 32 blocks (8 like water, 4 like lava), flow speed in seconds, optional infinite sources like water, optional tint with `allow_tint`, contact effects and lava-like burning. A fluid drawn with lava's texture gets the lava bucket by default
 - **Containers that act like vanilla's**: they break with the tool and at the speed of their vanilla counterpart, and chests join exactly as vanilla's do, crouching against another's side included. A backpack is drawn open while its screen is open (`item_open`); by default it uses vanilla's bundle, tied shut and open
@@ -31,7 +31,7 @@
 ## ✨ Funciones
 
 - **NeoForge y Fabric.** Las mismas funciones y los mismos archivos de contenido en ambos loaders, Minecraft 1.21.1
-- **Tipos de contenido**: sets de armadura, armas (espadas, arcos, ballestas, escudos), herramientas, comida, ítems, bloques, fluidos y contenedores (barriles, cofres, shulkers, mochilas)
+- **Tipos de contenido**: sets de armadura, armas (espadas, arcos, ballestas, escudos), herramientas, comida, ítems, bloques, fluidos y contenedores (barriles, cofres, shulkers, mochilas). Las armaduras pueden aceptar adornos de herrería, que se ven puestos y en el icono, como en vanilla
 - **Mochilas que se pueden llevar puestas** en espacios de Curios en NeoForge y de Trinkets en Fabric, mediante `accessory_slots`. Los espacios se pueden escribir a la manera de Curios (`back`) o de Trinkets (`chest/back`); los que traen ambos mods se traducen para el otro
 - **Fluidos a medida**: alcance exacto de 2 a 32 bloques (8 como el agua, 4 como la lava), velocidad de flujo en segundos, fuentes infinitas opcionales como el agua, tinte opcional con `allow_tint`, efectos al contacto y quemaduras como la lava. Un fluido con la textura de la lava usa la cubeta de lava por defecto
 - **Contenedores como los de vanilla**: se rompen con la herramienta y a la velocidad de su equivalente vanilla, y los cofres se unen igual que los vanilla, también agachado contra el lateral de otro. La mochila se dibuja abierta mientras su pantalla está abierta (`item_open`); por defecto usa el saco de vanilla, atado y abierto
