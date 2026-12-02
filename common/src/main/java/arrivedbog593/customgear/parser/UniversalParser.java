@@ -327,6 +327,15 @@ public class UniversalParser {
             LOGGER.warn("[CustomGear] Fluid ID does not match format: {}", data.id);
             return false;
         }
+        if (data.contactEffects != null) {
+            for (FluidData.ContactEffectData effect : data.contactEffects) {
+                if (effect != null && !ParserUtils.isValidAmplifier(effect.amplifier)) {
+                    LOGGER.warn("[CustomGear] Fluid '{}': contact_effects '{}' has amplifier {}, outside 0-{}",
+                            data.id, effect.effect, effect.amplifier, ParserUtils.MAX_AMPLIFIER);
+                    return false;
+                }
+            }
+        }
 
         // Declaring one of the two and not the other is always a mistake: the
         // fluid would draw its own still texture and water's flowing one, or the
@@ -382,6 +391,15 @@ public class UniversalParser {
         if (!data.id.matches("^[a-z][a-z0-9_]{1,63}$")) {
             LOGGER.warn("[CustomGear] Item ID does not match format: {}", data.id);
             return false;
+        }
+        if (data.onEatEffects != null) {
+            for (ItemData.FoodEffectData effect : data.onEatEffects) {
+                if (effect != null && !ParserUtils.isValidAmplifier(effect.amplifier)) {
+                    LOGGER.warn("[CustomGear] Item '{}': on_eat_effects '{}' has amplifier {}, outside 0-{}",
+                            data.id, effect.effect, effect.amplifier, ParserUtils.MAX_AMPLIFIER);
+                    return false;
+                }
+            }
         }
         if (data.mobDrops != null) {
             for (int i = 0; i < data.mobDrops.size(); i++) {

@@ -1,5 +1,6 @@
 package arrivedbog593.customgear.util;
 
+import arrivedbog593.customgear.config.CustomGearConfig;
 import arrivedbog593.customgear.data.GearData;
 import arrivedbog593.customgear.data.ItemData;
 import net.minecraft.ChatFormatting;
@@ -34,7 +35,7 @@ public class TooltipHelper {
 
         for (GearData.EffectData effectData : data.heldEffects) {
             String effectName = getEffectName(effectData.effect);
-            String amplifier = toRoman(effectData.amplifier + 1);
+            String amplifier = levelText(effectData.amplifier + 1);
             tooltipComponents.add(Component.literal("• " + effectName + " " + amplifier)
                     .withStyle(ChatFormatting.GRAY));
         }
@@ -54,7 +55,7 @@ public class TooltipHelper {
 
         for (GearData.EffectData effectData : effects) {
             String effectName = getEffectName(effectData.effect);
-            String amplifier = toRoman(effectData.amplifier + 1);
+            String amplifier = levelText(effectData.amplifier + 1);
             tooltipComponents.add(Component.literal("• " + effectName + " " + amplifier)
                     .withStyle(ChatFormatting.GRAY));
         }
@@ -74,7 +75,7 @@ public class TooltipHelper {
 
         for (GearData.EffectData effectData : data.setBonus.effects) {
             String effectName = getEffectName(effectData.effect);
-            String amplifier = toRoman(effectData.amplifier + 1);
+            String amplifier = levelText(effectData.amplifier + 1);
             tooltipComponents.add(Component.literal("• " + effectName + " " + amplifier)
                     .withStyle(ChatFormatting.GRAY));
         }
@@ -104,21 +105,9 @@ public class TooltipHelper {
         return minutes > 0 ? minutes + "m " + restText + "s" : restText + "s";
     }
 
-    // Converts a number to Roman numerals (I, II, III, IV, V...)
-    public static String toRoman(int number) {
-        return switch (number) {
-            case 1  -> "I";
-            case 2  -> "II";
-            case 3  -> "III";
-            case 4  -> "IV";
-            case 5  -> "V";
-            case 6  -> "VI";
-            case 7  -> "VII";
-            case 8  -> "VIII";
-            case 9  -> "IX";
-            case 10 -> "X";
-            default -> String.valueOf(number);
-        };
+    /** An effect level, written in the style set in the client config. */
+    public static String levelText(int level) {
+        return CustomGearConfig.LEVEL_NUMERALS.get().format(level);
     }
 
     // Tooltip for till radius (hoes)
@@ -161,7 +150,7 @@ public class TooltipHelper {
 
         for (arrivedbog593.customgear.data.ItemData.FoodEffectData ed : data.onEatEffects) {
             String effectName = getEffectName(ed.effect);
-            String level      = ed.amplifier > 0 ? " " + toRoman(ed.amplifier + 1) : "";
+            String level      = ed.amplifier > 0 ? " " + levelText(ed.amplifier + 1) : "";
             String duration   = formatSeconds(ed.duration);
             // A chance below 100% is shown, or an effect that only sometimes
             // applies reads exactly like one that always does.

@@ -14,7 +14,7 @@
 - **Recipes, tags, mob drops and damage resistances**, all from JSON, with recipes shown in JEI. An item's tooltip says which mobs drop it, how many and how often. An item can have several drop tables, one per group of mobs; the most specific one wins, as with resistances
 - **Content packs**: ship everything as a single `.zip` in `.minecraft/customgear/packs/`
 - **Multiplayer verification** of content files at login, and `/customgear reload` to apply changes without restarting
-- **Config files**: `config/customgear-common.toml` and `config/customgear-client.toml`
+- **Config files**: `config/customgear-common.toml` and `config/customgear-client.toml`. Among the client options, how effect levels are written in tooltips: Roman up to X then numbers (the default), always Roman, or always numbers
 - **Documentation in English and Spanish**, with a page on how every value is calculated (break time, damage, armor, arrows, food, fluids), vanilla reference tables to compare yours against, and a list of every vanilla mob id and mob tag. Every time in the JSON files is in seconds
 
 ---
@@ -38,7 +38,7 @@
 - **Recetas, tags, drops de mobs y resistencias al daño**, todo desde JSON, con las recetas visibles en JEI. El tooltip de un ítem dice qué mobs lo sueltan, cuántos y con qué probabilidad. Un ítem puede tener varias tablas de drops, una por grupo de mobs; gana la más concreta, como en las resistencias
 - **Packs de contenido**: distribuye todo como un único `.zip` en `.minecraft/customgear/packs/`
 - **Verificación en multijugador** de los archivos de contenido al conectarse, y `/customgear reload` para aplicar cambios sin reiniciar
-- **Archivos de configuración**: `config/customgear-common.toml` y `config/customgear-client.toml`
+- **Archivos de configuración**: `config/customgear-common.toml` y `config/customgear-client.toml`. Entre las opciones del cliente, cómo se escriben los niveles de los efectos en los tooltips: romanos hasta el X y luego números (por defecto), siempre romanos o siempre números
 - **Documentación en inglés y español**, con una página de cómo se calcula cada valor (tiempo de rotura, daño, armadura, flechas, comida, fluidos), tablas de referencia vanilla para comparar los tuyos, y una lista de todos los ids y tags de mobs vanilla. Todos los tiempos de los archivos JSON van en segundos
 
 </details>

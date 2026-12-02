@@ -53,7 +53,7 @@ También se soporta comida instantánea (`eat_duration: 0`) y comida lenta (`eat
 | `eat_duration`                 | Float   | -1          | Tiempo de consumo en segundos. 0=instantáneo, 1.6=velocidad vanilla normal, 10=muy lento. |
 | `on_eat_effects`               | List    | —           | Efectos aplicados al consumir                                                             |
 | `on_eat_effects[].effect`      | String  | —           | ID del efecto, ej. `"minecraft:regeneration"`                                             |
-| `on_eat_effects[].amplifier`   | Int     | 0           | Nivel del efecto menos 1. 0=Nivel I, 1=Nivel II                                           |
+| `on_eat_effects[].amplifier`   | Int     | 0           | Nivel del efecto menos 1, 0-255. 0=Nivel I, 1=Nivel II                                           |
 | `on_eat_effects[].duration`    | Float   | 5           | Duración en segundos                                                                      |
 | `on_eat_effects[].probability` | Float   | 1.0         | Probabilidad de aplicarse (0.0–1.0)                                                       |
 

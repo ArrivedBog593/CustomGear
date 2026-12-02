@@ -53,7 +53,7 @@ Instant food (`eat_duration: 0`) and slow food (`eat_duration: 10` = 10 seconds)
 | `eat_duration`                 | Float   | -1      | Consumption time in seconds. 0=instant, 1.6=normal vanilla, 10=very slow. Overrides `fast_food` when set. |
 | `on_eat_effects`               | List    | —       | Effects applied on consumption                                                                            |
 | `on_eat_effects[].effect`      | String  | —       | Effect ID, e.g. `"minecraft:regeneration"`                                                                |
-| `on_eat_effects[].amplifier`   | Int     | 0       | Effect level minus 1. 0=Level I, 1=Level II                                                               |
+| `on_eat_effects[].amplifier`   | Int     | 0       | Effect level minus 1, 0-255. 0=Level I, 1=Level II                                                               |
 | `on_eat_effects[].duration`    | Float   | 5       | Duration in seconds                                                                                       |
 | `on_eat_effects[].probability` | Float   | 1.0     | Probability of applying (0.0–1.0)                                                                         |
 

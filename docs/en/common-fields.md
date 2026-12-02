@@ -15,7 +15,14 @@
 | Field       | Type   | Description                                                             |
 |-------------|--------|-------------------------------------------------------------------------|
 | `effect`    | String | Effect ID in `namespace:effect_name` format (e.g. `minecraft:strength`) |
-| `amplifier` | Int    | Effect level minus 1. `0` = Level I, `1` = Level II, etc.               |
+| `amplifier` | Int    | Effect level minus 1, from 0 to 255. `0` = Level I, `1` = Level II, etc. The parser rejects anything outside that range, the most the game can save |
+
+In the mod's tooltips, levels are written as Roman numerals up to X and as plain
+numbers from 11, where vanilla has no numeral left. Each player can change that
+with `level_numerals` under `[tooltips]` in `config/customgear-client.toml`:
+`MIXED` (the default), `ROMAN` (Roman numerals at every level: XI, XII…) or
+`ARABIC` (plain numbers at every level). The file is read when the game starts.
+Vanilla's own enchantment and potion levels are not affected.
 
 ## Item ID Reference
 

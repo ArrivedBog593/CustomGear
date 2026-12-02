@@ -21,6 +21,18 @@ public final class ParserUtils {
     private ParserUtils() {}
 
     /**
+     * The highest potion effect amplifier (level 256). The game saves an
+     * effect's amplifier as an unsigned byte, so anything outside 0-255 may
+     * not survive a save or a reconnect; /effect accepts the same range.
+     */
+    public static final int MAX_AMPLIFIER = 255;
+
+    /** Whether an effect amplifier is one the game can keep. */
+    public static boolean isValidAmplifier(int amplifier) {
+        return amplifier >= 0 && amplifier <= MAX_AMPLIFIER;
+    }
+
+    /**
      * Extracts the "type" field from a JSON string without fully parsing it.
      * Returns {@code null} if the JSON is malformed or the field is absent.
      */

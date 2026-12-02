@@ -224,6 +224,24 @@ public class GearParser {
             }
         }
 
+        // Each tool and weapon of a set can carry its own held effects.
+        if (data.tools != null) {
+            for (GearData.ToolData tool : data.tools.values()) {
+                if (tool == null || tool.heldEffects == null) continue;
+                for (GearData.EffectData effectData : tool.heldEffects) {
+                    if (!validateEffect(effectData, data.id)) return false;
+                }
+            }
+        }
+        if (data.weapons != null) {
+            for (GearData.WeaponData weapon : data.weapons.values()) {
+                if (weapon == null || weapon.heldEffects == null) continue;
+                for (GearData.EffectData effectData : weapon.heldEffects) {
+                    if (!validateEffect(effectData, data.id)) return false;
+                }
+            }
+        }
+
         return true;
     }
 
@@ -233,7 +251,7 @@ public class GearParser {
      * <p>
      * Hard limits (real Minecraft constraints):
      *   - knockback_resistance: 0.0-1.0 (probabilistic, >1.0 causes physics glitches)
-     *   - amplifier: 0-255 (stored as byte internally by MobEffectInstance)
+     *   (Effect amplifiers are checked in validateEffect, for every effect list.)
      * <p>
      * Soft lower bounds (>= 0 only, no upper cap):
      *   - durability, defense, toughness, miningSpeed, damage values, multipliers, tillRadius
@@ -335,23 +353,6 @@ public class GearParser {
             }
         }
 
-        if (data.heldEffects != null) {
-            for (GearData.EffectData ed : data.heldEffects) {
-                if (ed.amplifier < 0 || ed.amplifier > 255) {
-                    LOGGER.warn("[CustomGear] '{}': heldEffect amplifier must be 0-255 (got {})", name, ed.amplifier);
-                    return false;
-                }
-            }
-        }
-        if (data.setBonus != null && data.setBonus.effects != null) {
-            for (GearData.EffectData ed : data.setBonus.effects) {
-                if (ed.amplifier < 0 || ed.amplifier > 255) {
-                    LOGGER.warn("[CustomGear] '{}': setBonus amplifier must be 0-255 (got {})", name, ed.amplifier);
-                    return false;
-                }
-            }
-        }
-
         return true;
     }
 
@@ -359,6 +360,11 @@ public class GearParser {
     private static boolean validateEffect(GearData.EffectData effectData, String gearId) {
         if (effectData.effect == null || effectData.effect.isBlank()) {
             LOGGER.warn("[CustomGear] Empty effect ID in gear '{}'", gearId);
+            return false;
+        }
+        if (!ParserUtils.isValidAmplifier(effectData.amplifier)) {
+            LOGGER.warn("[CustomGear] Gear '{}': effect '{}' has amplifier {}, outside 0-{}",
+                    gearId, effectData.effect, effectData.amplifier, ParserUtils.MAX_AMPLIFIER);
             return false;
         }
         try {

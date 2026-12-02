@@ -100,7 +100,7 @@ With no `texture`, the fluid draws water's sprites, and `color` dyes them green.
 | `contact_effect_interval`     | Float   | 1.0            | Seconds between each effect application while in the fluid                                                  |
 | `contact_effects`             | List    | —              | Effects applied to living entities (players and mobs) while submerged                                       |
 | `contact_effects[].effect`    | String  | —              | Effect ID, e.g. `"minecraft:poison"`                                                                        |
-| `contact_effects[].amplifier` | Int     | 0              | Effect level minus 1                                                                                        |
+| `contact_effects[].amplifier` | Int     | 0              | Effect level minus 1, 0-255                                                                                        |
 | `contact_effects[].duration`  | Float   | 3              | Duration in seconds per application                                                                         |
 
 > `contact_effects[].duration` should be at least ~2 seconds longer than `contact_effect_interval`, or damage-over-time effects (poison, wither) won't get the chance to tick. The defaults (duration 3, interval 1.0) are safe.

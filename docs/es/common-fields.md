@@ -15,7 +15,15 @@
 | Campo       | Tipo   | Descripción                                                                   |
 |-------------|--------|-------------------------------------------------------------------------------|
 | `effect`    | String | ID del efecto en formato `namespace:nombre_efecto` (ej. `minecraft:strength`) |
-| `amplifier` | Int    | Nivel del efecto menos 1. `0` = Nivel I, `1` = Nivel II, etc.                 |
+| `amplifier` | Int    | Nivel del efecto menos 1, de 0 a 255. `0` = Nivel I, `1` = Nivel II, etc. El parser rechaza lo que quede fuera de ese rango, el máximo que el juego puede guardar |
+
+En los tooltips del mod, los niveles se escriben con números romanos hasta el X
+y con números normales a partir del 11, donde vanilla ya no tiene numeral. Cada
+jugador puede cambiarlo con `level_numerals` en `[tooltips]` de
+`config/customgear-client.toml`: `MIXED` (por defecto), `ROMAN` (romanos en
+todos los niveles: XI, XII…) o `ARABIC` (números normales en todos los niveles).
+El archivo se lee al arrancar el juego. No afecta a los niveles de
+encantamientos y pociones de vanilla.
 
 ## Referencia de ID
 

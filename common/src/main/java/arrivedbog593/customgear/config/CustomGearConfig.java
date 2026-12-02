@@ -84,6 +84,17 @@ public final class CustomGearConfig {
             "chest still filters the next one you open.",
             "false - every container opens unfiltered");
 
+    public static final Value<LevelNumerals> LEVEL_NUMERALS = CLIENT.define(
+            "tooltips", "level_numerals", LevelNumerals.MIXED,
+            text -> LevelNumerals.valueOf(text.toUpperCase(Locale.ROOT)),
+            style -> "\"" + style.name() + "\"",
+            "How effect levels are written in Custom Gear's tooltips (\"Speed II\" or \"Speed 2\").",
+            "  MIXED  - Roman numerals up to X, plain numbers from 11 (default)",
+            "  ROMAN  - Roman numerals at every level (XI, XII ... CCLV)",
+            "  ARABIC - plain numbers at every level, 1 to 10 included",
+            "Only Custom Gear's own tooltips: vanilla's enchantment and potion levels",
+            "come from the language files and are not changed.");
+
     private CustomGearConfig() {}
 
     /** Reads both files, then writes them back complete. Called once at startup. */
