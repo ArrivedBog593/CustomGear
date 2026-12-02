@@ -190,52 +190,54 @@ public class CustomChestBlock extends CustomContainerBlock {
     }
 
     /**
-     * Vanilla's rule, kept exactly: a chest joins the neighbor it was clicked
-     * against, or failing that a neighbor to its side, and only when that
-     * neighbor is the SAME block, faces the SAME way and is still SINGLE.
-     * Crouching refuses to join, which is the only way to place two separate
-     * chests side by side.
+     * Vanilla's ChestBlock.getStateForPlacement, step for step. Only a SINGLE
+     * chest of this same block is ever joined.
+     * <ul>
+     *   <li>Standing, a chest joins a neighbor at its left or right that faces
+     *       the way the player does.</li>
+     *   <li>Crouching never joins that way, which is how two separate chests go
+     *       side by side, except when the click lands on a chest's side: then
+     *       it joins that chest and takes ITS facing, which is how to pair with
+     *       a chest the player is not facing the way of.</li>
+     * </ul>
      */
     @Override
     public @Nullable BlockState getStateForPlacement(@NotNull BlockPlaceContext context) {
         Direction facing = context.getHorizontalDirection().getOpposite();
-        BlockState state = this.defaultBlockState()
+        ChestType type = ChestType.SINGLE;
+
+        if (canDouble()) {
+            boolean crouching = context.isSecondaryUseActive();
+            Direction clicked = context.getClickedFace();
+            if (crouching && clicked.getAxis().isHorizontal()) {
+                Direction partner = partnerFacing(context, clicked.getOpposite());
+                // Clicking its front or back would put the two in a row, not
+                // side by side: the partner's facing must cross the click.
+                if (partner != null && partner.getAxis() != clicked.getAxis()) {
+                    facing = partner;
+                    type = partner.getCounterClockWise() == clicked.getOpposite()
+                            ? ChestType.RIGHT : ChestType.LEFT;
+                }
+            }
+            if (type == ChestType.SINGLE && !crouching) {
+                if (facing == partnerFacing(context, facing.getClockWise())) {
+                    type = ChestType.LEFT;
+                } else if (facing == partnerFacing(context, facing.getCounterClockWise())) {
+                    type = ChestType.RIGHT;
+                }
+            }
+        }
+
+        return this.defaultBlockState()
                 .setValue(FACING, facing)
-                .setValue(TYPE, ChestType.SINGLE);
-
-        if (!canDouble() || context.isSecondaryUseActive()) return state;
-
-        Direction clicked = context.getClickedFace();
-        if (clicked.getAxis().isHorizontal()) {
-            ChestType type = candidateType(context, facing, clicked);
-            if (type != ChestType.SINGLE) {
-                return state.setValue(TYPE, type)
-                        .setValue(FACING, facing);
-            }
-        }
-        for (Direction side : new Direction[]{facing.getClockWise(), facing.getCounterClockWise()}) {
-            BlockState neighbour = context.getLevel().getBlockState(context.getClickedPos().relative(side));
-            if (joinable(neighbour, facing)) {
-                return state.setValue(TYPE,
-                        side == facing.getCounterClockWise() ? ChestType.RIGHT : ChestType.LEFT);
-            }
-        }
-        return state;
+                .setValue(TYPE, type);
     }
 
-    private ChestType candidateType(BlockPlaceContext context, Direction facing, Direction clicked) {
-        BlockState neighbour = context.getLevel().getBlockState(
-                context.getClickedPos().relative(clicked.getOpposite()));
-        if (!joinable(neighbour, facing)) return ChestType.SINGLE;
-        return clicked.getOpposite() == facing.getCounterClockWise()
-                ? ChestType.RIGHT : ChestType.LEFT;
-    }
-
-    /** Same block, same facing, still single, and allowed to double. */
-    private boolean joinable(BlockState neighbour, Direction facing) {
-        return neighbour.is(this)
-                && neighbour.getValue(TYPE) == ChestType.SINGLE
-                && neighbour.getValue(FACING) == facing;
+    /** The facing of a single chest of this block in that direction, or null. */
+    private @Nullable Direction partnerFacing(BlockPlaceContext context, Direction direction) {
+        BlockState neighbour = context.getLevel().getBlockState(context.getClickedPos().relative(direction));
+        return neighbour.is(this) && neighbour.getValue(TYPE) == ChestType.SINGLE
+                ? neighbour.getValue(FACING) : null;
     }
 
     /**
