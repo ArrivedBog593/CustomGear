@@ -27,7 +27,7 @@
 | [Comandos](commands.md)                       | `/customgear reload`, y qué requiere reiniciar                         |
 | [Migración](migration.md)                     | Cambios incompatibles, versión por versión                             |
 
-**Listas de referencia** — [Tipos de sonido de bloque](block-sounds.md) · [Colores de mapa](map-colors.md) · [Tipos de daño](damage-types.md)
+**Listas de referencia** — [Tipos de sonido de bloque](block-sounds.md) · [Colores de mapa](map-colors.md) · [Tipos de daño](damage-types.md) · [Entidades](entities.md)
 
 ¿Vienes llegando? [Primeros pasos](getting-started.md) te lleva por tu primer ítem.
 

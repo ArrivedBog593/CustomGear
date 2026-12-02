@@ -35,7 +35,7 @@ and inside `pieces.<piece>`:
 | Field                     | Type | Description                                                                                                 |
 |---------------------------|------|-------------------------------------------------------------------------------------------------------------|
 | `damage_resistances`      | Map  | Damage type → reduction. Exact IDs, tags (`#`), and modded types. See [Damage types](damage-types.md)       |
-| `attacker_resistances`    | Map  | Attacker → reduction. Exact entity IDs, entity tags (`#`), mod wildcards (`mod:*`), players (`player:Name`) |
+| `attacker_resistances`    | Map  | Attacker → reduction. Exact entity IDs, entity tags (`#`), mod wildcards (`mod:*`), players (`player:Name`). See [Entities](entities.md) |
 | `conditional_resistances` | List | Rules with `attacker`, `damage` and `amount` — applies only when both match                                 |
 | `show_player_resistances` | Bool | `false` by default: `player:` entries never appear in the tooltip                                           |
 | `inherit_set_resistances` | Bool | Inside a piece: `false` makes it ignore every set-level resistance. Default `true`                          |

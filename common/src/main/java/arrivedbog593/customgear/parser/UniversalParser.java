@@ -24,6 +24,10 @@ public class UniversalParser {
                     new com.google.gson.reflect.TypeToken<List<RecipeData>>(){}.getType(),
                     new RecipeListDeserializer()
             )
+            .registerTypeAdapter(
+                    new com.google.gson.reflect.TypeToken<List<ItemData.MobDropsData>>(){}.getType(),
+                    new MobDropsListDeserializer()
+            )
             .create();
 
     private static final Set<String> GEAR_TYPES = Set.of(
@@ -380,58 +384,97 @@ public class UniversalParser {
             return false;
         }
         if (data.mobDrops != null) {
-            if (data.mobDrops.entities == null || data.mobDrops.entities.isEmpty()) {
-                LOGGER.warn("[CustomGear] Item '{}': mob_drops has no 'entities' — the drop is "
-                        + "DISABLED. Use \"entities\": [\"all\"] for every mob, or list specific "
-                        + "ids/#tags/mod:* wildcards", data.id);
-                // Not a hard error: the item is still valid, its drop is just off.
+            for (int i = 0; i < data.mobDrops.size(); i++) {
+                if (!validateMobDrop(data, data.mobDrops.get(i),
+                        data.mobDrops.size() > 1 ? "mob_drops[" + (i + 1) + "]" : "mob_drops")) {
+                    return false;
+                }
             }
-            if (data.mobDrops.chance < 0 || data.mobDrops.chance > 1) {
-                LOGGER.warn("[CustomGear] Item '{}': mob_drops.chance must be 0.0-1.0 (got {})",
-                        data.id, data.mobDrops.chance);
-                return false;
-            }
-            if (data.mobDrops.min < 0) {
-                LOGGER.warn("[CustomGear] Item '{}': mob_drops.min cannot be negative (got {})",
-                        data.id, data.mobDrops.min);
-                return false;
-            }
-            if (data.mobDrops.max < data.mobDrops.min) {
-                LOGGER.warn("[CustomGear] Item '{}': mob_drops.max ({}) is lower than min ({})",
-                        data.id, data.mobDrops.max, data.mobDrops.min);
-                return false;
-            }
-            if (data.mobDrops.min == 0 && data.mobDrops.max == 0) {
-                LOGGER.warn("[CustomGear] Item '{}': mob_drops min and max are both 0 — the drop "
-                        + "will never produce anything", data.id);
-            }
-            if (data.mobDrops.requiresPlayerKill == null) {
-                LOGGER.warn("[CustomGear] Item '{}': mob_drops.requires_player_kill is not "
-                                + "declared. It defaults to false for vanilla parity — "
-                                + "mobs killed by the environment drop this item, so automated farms "
-                                + "can produce it. Declare it explicitly to silence this warning.",
-                        data.id);
-            }
-            String mode = data.mobDrops.lootingMode;
-            if (mode != null && !mode.equals("count") && !mode.equals("chance")
-                    && !mode.equals("none")) {
-                LOGGER.warn("[CustomGear] Item '{}': unknown looting_mode '{}' — expected "
-                                + "'count', 'chance' or 'none'. Falling back to 'count'.",
-                        data.id, mode);
-            }
-            if (!data.mobDrops.isLootingChance() && data.mobDrops.lootingChanceBonus != 0.01) {
-                LOGGER.warn("[CustomGear] Item '{}': looting_chance_bonus only applies with "
-                        + "looting_mode 'chance' — ignored.", data.id);
-            }
-            if (data.mobDrops.isLootingChance() && data.mobDrops.max <= 0) {
-                LOGGER.warn("[CustomGear] Item '{}': looting_mode 'chance' with max 0 can never "
-                        + "drop anything — 'chance' mode raises the probability but leaves the "
-                        + "amount alone, so the roll still comes up empty. Use 'count' if you "
-                        + "want Looting to create items from a 0 base.", data.id);
-            }
+            warnSameKeyInTwoDrops(data);
         }
         return true;
     }
+
+    /** One entry of mob_drops. {@code label} names it in the messages. */
+    private static boolean validateMobDrop(ItemData data, ItemData.MobDropsData drop, String label) {
+        if (drop == null) return true;
+
+        if (drop.entities == null || drop.entities.isEmpty()) {
+            LOGGER.warn("[CustomGear] Item '{}': {} has no 'entities' — the drop is "
+                    + "DISABLED. Use \"entities\": [\"all\"] for every mob, or list specific "
+                    + "ids/#tags/mod:* wildcards", data.id, label);
+            // Not a hard error: the item is still valid, its drop is just off.
+        }
+        if (drop.chance < 0 || drop.chance > 1) {
+            LOGGER.warn("[CustomGear] Item '{}': {}.chance must be 0.0-1.0 (got {})",
+                    data.id, label, drop.chance);
+            return false;
+        }
+        if (drop.min < 0) {
+            LOGGER.warn("[CustomGear] Item '{}': {}.min cannot be negative (got {})",
+                    data.id, label, drop.min);
+            return false;
+        }
+        if (drop.max < drop.min) {
+            LOGGER.warn("[CustomGear] Item '{}': {}.max ({}) is lower than min ({})",
+                    data.id, label, drop.max, drop.min);
+            return false;
+        }
+        if (drop.min == 0 && drop.max == 0) {
+            LOGGER.warn("[CustomGear] Item '{}': {} min and max are both 0 — the drop "
+                    + "will never produce anything", data.id, label);
+        }
+        if (drop.requiresPlayerKill == null) {
+            LOGGER.warn("[CustomGear] Item '{}': {}.requires_player_kill is not "
+                            + "declared. It defaults to false for vanilla parity — "
+                            + "mobs killed by the environment drop this item, so automated farms "
+                            + "can produce it. Declare it explicitly to silence this warning.",
+                    data.id, label);
+        }
+        String mode = drop.lootingMode;
+        if (mode != null && !mode.equals("count") && !mode.equals("chance")
+                && !mode.equals("none")) {
+            LOGGER.warn("[CustomGear] Item '{}': {} has an unknown looting_mode '{}' — expected "
+                            + "'count', 'chance' or 'none'. Falling back to 'count'.",
+                    data.id, label, mode);
+        }
+        if (!drop.isLootingChance() && drop.lootingChanceBonus != 0.01) {
+            LOGGER.warn("[CustomGear] Item '{}': {}.looting_chance_bonus only applies with "
+                    + "looting_mode 'chance' — ignored.", data.id, label);
+        }
+        if (drop.isLootingChance() && drop.max <= 0) {
+            LOGGER.warn("[CustomGear] Item '{}': {} uses looting_mode 'chance' with max 0, so it "
+                    + "can never drop anything — 'chance' mode raises the probability but leaves "
+                    + "the amount alone, so the roll still comes up empty. Use 'count' if you "
+                    + "want Looting to create items from a 0 base.", data.id, label);
+        }
+        return true;
+    }
+
+    /**
+     * The ties MobDropHandler settles by list order, where the parser can see
+     * them: the same key in two entries. Two DIFFERENT tags can overlap too
+     * (#minecraft:undead and #minecraft:zombies), but which mobs a tag holds
+     * is only known once the world loads, so those ties are not reported.
+     */
+    private static void warnSameKeyInTwoDrops(ItemData data) {
+        if (data.mobDrops.size() < 2) return;
+        Map<String, Integer> firstEntry = new HashMap<>();
+        for (int i = 0; i < data.mobDrops.size(); i++) {
+            ItemData.MobDropsData drop = data.mobDrops.get(i);
+            if (drop == null || drop.entities == null) continue;
+            for (String key : drop.entities) {
+                if (key == null || key.isBlank()) continue;
+                Integer first = firstEntry.putIfAbsent(key, i);
+                if (first != null && first != i) {
+                    LOGGER.warn("[CustomGear] Item '{}': '{}' is in mob_drops[{}] and mob_drops[{}] "
+                                    + "— only the first applies to it.",
+                            data.id, key, first + 1, i + 1);
+                }
+            }
+        }
+    }
+
 
     private static boolean validateAdvancement(AdvancementData data, Path path) {
         if (data.id == null || data.id.isBlank()) {

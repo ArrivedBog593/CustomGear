@@ -1,0 +1,50 @@
+# Pack de prueba
+
+[English](README.md)
+
+Un ejemplo de todo lo que hace el mod, con texturas vanilla y un solo PNG
+propio, para que funcione en una instancia de desarrollo sin nada más.
+`./gradlew installTestPack` copia `customgear/` en el cliente de los dos loaders y
+sustituye lo que hubiera.
+
+| Archivo | Cubre |
+|---|---|
+| `items/test_gem.json` | `item`, una textura desde archivo, tags, `fire_resistant`, dos entradas de `mob_drops` (no-muertos, y una excepción por id exacto para los aldeanos; muerte por jugador, saqueo por cantidad), sin forma con `result_count`, horno, alto horno |
+| `items/test_food.json` | `food`, efectos al comer con probabilidad, `eat_duration`, `always_edible`, drops de mobs (saqueo por probabilidad), ahumador, fogata |
+| `blocks/test_ore.json` | `block`, luz, `harvest_level` (pico de hierro o mejor para soltarse), sonido, color de mapa, tags, se funde en `test_gem` |
+| `blocks/test_machine.json` | bloque direccional, texturas por cara, una receta que pide tags (`#c:ingots/iron`, `#c:gems/test`) |
+| `blocks/test_sand.json` | bloque con gravedad, cortapiedras |
+| `fluids/test_fluid.json` | `fluid`, tinte (`allow_tint` + `color`), luz, `spread_distance` mayor que el del agua (12), `flow_delay`, `infinite_source`, efectos al contacto, nombres de la cubeta, tag de fluido |
+| `fluids/test_lava.json` | `fluid` tipo lava: `burns_entities` con `burn_duration`, `flow_delay` lento, alcance corto, luz máxima, las texturas de la lava (sin tinte), cubeta resistente al fuego, sin fuente infinita |
+| `fluids/test_water_reach.json` | `spread_distance` 8, el alcance del agua, teñido de amarillo: para compararlo con los demás |
+| `fluids/test_max_reach.json` | `spread_distance` 32, el máximo, teñido de magenta. Deja en el log el aviso esperado "covers about 1985 blocks" |
+| `gear/test_tools.json` | `tool_set`, efecto al sostener, `till_radius` de la azada |
+| `gear/test_weapons.json` | `weapon_set`: espada (herrería), arco, ballesta, escudo |
+| `gear/test_dagger.json` | una `sword` individual, `damage_multiplier` |
+| `gear/test_armor.json` | `armor_set`, capas de armadura, efectos por pieza, bono de conjunto, las tres capas de resistencia, una sustitución por pieza, `trimmable` |
+| `gear/test_gecko_armor.json` | armadura 3D de GeckoLib (`geo/test_gecko_armor.geo.json`, una textura vanilla) con capas planas como reserva |
+| `gear/test_invisible_armor.json` | `armor_layers: "transparent"`: puesta, la armadura no dibuja nada; no acepta adornos (el valor por defecto) |
+| `containers/test_barrel.json` | barril, textura de tapa abierta |
+| `containers/test_chest.json` | cofre, cofres dobles, texturas single/left/right |
+| `containers/test_shulker.json` | shulker, `columns`, conserva el contenido, `required_tool` por defecto (pico) |
+| `containers/test_backpack.json` | mochila, `item` + `item_open` (el saco atado, abierto mientras su pantalla lo está), `accessory_slots` en las dos formas (`back` → Trinkets `chest/back`; `chest/necklace` → Curios `necklace`; `charm` es solo de Curios) |
+| `patches/test_tag_patches.json` | `tag_patch` sobre tipos de daño, que `test_armor` resiste |
+| `patches/test_item_tag_patch.json` | `tag_patch` sobre ítems: la amatista entra en `#c:gems/test` |
+| `patches/test_recipe_patch.json` | `recipe_patch`: añadir (más un passthrough de Create que debe saltarse sin Create), quitar, remove_output, reemplazar |
+| `packs/test_pack.zip` | un pack de contenido: `test_coin`, con su JSON y su textura dentro del zip. Se construye desde `zip-src/test_pack` |
+
+## Qué comprobar
+
+- Todos los ítems están en la pestaña creativa de Custom Gear con su nombre (en inglés y en español) y su textura.
+- El log no tiene errores ni avisos de `[CustomGear]`, salvo el aviso esperado de `spread_distance` de `test_max_reach`. La receta passthrough de Create lleva una condición `mod_loaded`, así que el loader la descarta sin escribir nada en el log.
+- `/customgear recipes` sobre una tolva muestra la receta reemplazada; las manzanas doradas no tienen receta de crafteo; las sillas de montar y las etiquetas se pueden craftear.
+- `test_ore` solo se suelta con un pico de hierro o mejor; `test_sand` cae; `test_machine` mira hacia el jugador.
+- El fluido se coloca, cubre 12 bloques en línea recta en suelo plano contando su fuente (`test_lava`: 4), brilla, se ve verde, envenena y ralentiza; dos fuentes crean una tercera. En Fabric todavía no se puede nadar en él.
+- En suelo plano, en línea recta y contando la fuente: `test_water_reach` cubre 8 bloques, como el agua puesta a su lado; `test_max_reach` cubre 32.
+- El magma cubre 4 bloques despacio, da luz 15, se ve como la lava, te prende fuego 8 segundos con debilidad y fatiga minera, y nunca crea una fuente nueva. Su cubeta sobrevive a la lava.
+- La armadura da visión nocturna, salto y, con las cuatro piezas, Resistencia; el daño del cactus se reduce.
+- La armadura 3D muestra cuernos y hombreras hechas de bloques de diamante.
+- Los contenedores se abren, ordenan y buscan; dos cofres se unen; un shulker conserva sus ítems al romperse.
+- La mochila se abre con B y se puede llevar puesta: Curios en NeoForge (back, necklace, charm), Trinkets en Fabric (back, necklace).
+- Los no-muertos sueltan gemas de prueba cuando los mata un jugador, la mitad de las veces; un aldeano zombi o un aldeano suelta siempre exactamente 5, porque su id exacto gana al tag de no-muertos. Las vacas y los cerdos a veces sueltan el guiso, sus crías nunca.
+- `/customgear reload` funciona y conserva todo lo anterior.

@@ -21,6 +21,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -49,6 +50,30 @@ import java.util.function.Consumer;
  * applies both to the same drop, and neither does this.
  */
 public class MobDropHandler {
+
+    /**
+     * The one entry of an item's mob_drops this mob gets, or null if none
+     * matches. Specificity, not accumulation, as with damage resistances: the
+     * entry that names the mob most closely (exact id, then a tag, then a mod
+     * wildcard, then "all") wins, even when its values are lower, and the
+     * others do not roll. On a tie the first in the list wins; the parser
+     * warns about the ties it can see. The winner's own conditions still
+     * apply: if it needs a player kill and there was none, nothing drops.
+     */
+    static ItemData.MobDropsData winningDrop(List<ItemData.MobDropsData> entries, LivingEntity entity) {
+        if (entries == null) return null;
+        ItemData.MobDropsData winner = null;
+        int best = EntityMatcher.NO_MATCH;
+        for (ItemData.MobDropsData def : entries) {
+            if (def == null) continue;
+            int specificity = EntityMatcher.bestSpecificity(def.entities, entity);
+            if (specificity < best) {
+                best = specificity;
+                winner = def;
+            }
+        }
+        return winner;
+    }
 
     /**
      * Called by each loader when a mob dies and drops its loot.
@@ -86,11 +111,10 @@ public class MobDropHandler {
         int lootingLevel = (killer != null) ? lootingLevel(killer) : 0;
 
         for (Map.Entry<ResourceLocation, ItemData> entry : ItemRegistry.ITEM_MAP.entrySet()) {
-            ItemData.MobDropsData def = entry.getValue().mobDrops;
+            ItemData.MobDropsData def = winningDrop(entry.getValue().mobDrops, entity);
             if (def == null) continue;
 
             if (def.isPlayerKillRequired() && !playerInvolved) continue;
-            if (!EntityMatcher.matchesAny(def.entities, entity)) continue;
 
             // ── Gate: looting can widen it in "chance" mode ──────────────────
             double chance = def.chance;

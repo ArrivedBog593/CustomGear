@@ -1,5 +1,7 @@
 # Test pack
 
+[Español](README_ES.md)
+
 One example of everything the mod does, using only vanilla textures and one
 PNG of its own, so it runs in a bare dev instance. `./gradlew installTestPack`
 copies `customgear/` into the client run of both loaders, replacing whatever
@@ -7,7 +9,7 @@ was there.
 
 | File | Covers |
 |---|---|
-| `items/test_gem.json` | `item`, a texture from a file, tags, `fire_resistant`, mob drops (player kill, looting count), shapeless with `result_count`, smelting, blasting |
+| `items/test_gem.json` | `item`, a texture from a file, tags, `fire_resistant`, two `mob_drops` entries (undead, and an exact-id exception for villagers; player kill, looting count), shapeless with `result_count`, smelting, blasting |
 | `items/test_food.json` | `food`, eat effects with probability, `eat_duration`, `always_edible`, mob drops (looting chance), smoking, campfire |
 | `blocks/test_ore.json` | `block`, light, `harvest_level` (iron pickaxe or better to drop), sound, map colour, tags, smelted into `test_gem` |
 | `blocks/test_machine.json` | directional block, per-face textures, a recipe that asks for tags (`#c:ingots/iron`, `#c:gems/test`) |
@@ -44,5 +46,5 @@ was there.
 - The 3D armor shows horns and shoulder pads made of diamond blocks.
 - Containers open, sort and search; two chests join; a shulker keeps its items when broken.
 - The backpack opens with B and can be worn: Curios on NeoForge (back, necklace, charm), Trinkets on Fabric (back, necklace).
-- Undead drop test gems when killed by a player; cows and pigs sometimes drop the stew.
+- Undead drop test gems when killed by a player, half the time; a zombie villager or a villager always drops exactly 5, because its exact id beats the undead tag. Cows and pigs sometimes drop the stew, their young never.
 - `/customgear reload` works and keeps everything above.

@@ -27,7 +27,7 @@
 | [Commands](commands.md)                     | `/customgear reload`, and what needs a restart                 |
 | [Migration](migration.md)                   | Breaking changes, version by version                           |
 
-**Reference lists** — [Block sound types](block-sounds.md) · [Map colors](map-colors.md) · [Damage types](damage-types.md)
+**Reference lists** — [Block sound types](block-sounds.md) · [Map colors](map-colors.md) · [Damage types](damage-types.md) · [Entities](entities.md)
 
 New here? [Getting Started](getting-started.md) walks through your first item.
 

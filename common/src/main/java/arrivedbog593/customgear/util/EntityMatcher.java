@@ -58,12 +58,35 @@ public final class EntityMatcher {
         return entityId.toString().equals(key);
     }
 
-    /** True if the entity matches ANY key in the list (empty list = no match). */
-    public static boolean matchesAny(List<String> keys, Entity entity) {
-        if (keys == null || keys.isEmpty() || entity == null) return false;
+    // ── Specificity: lower picks the entity out more closely ─────────────────
+
+    /** An exact id ("minecraft:zombie_villager") or player name. */
+    public static final int EXACT = 0;
+    /** An entity tag ("#minecraft:undead"). */
+    public static final int TAG = 1;
+    /** Every entity of a mod ("mekanism:*"), or any player ("player:*"). */
+    public static final int MOD = 2;
+    /** "all". */
+    public static final int ANY = 3;
+    /** The key does not match the entity at all. */
+    public static final int NO_MATCH = Integer.MAX_VALUE;
+
+    /** How closely the key picks this entity out, or NO_MATCH. */
+    public static int specificity(String key, Entity entity) {
+        if (!matches(key, entity)) return NO_MATCH;
+        if (key.equals("all")) return ANY;
+        if (key.startsWith("#")) return TAG;
+        if (key.endsWith(":*")) return MOD;
+        return EXACT;
+    }
+
+    /** The most specific way any key in the list matches the entity, or NO_MATCH. */
+    public static int bestSpecificity(List<String> keys, Entity entity) {
+        int best = NO_MATCH;
+        if (keys == null || entity == null) return best;
         for (String key : keys) {
-            if (matches(key, entity)) return true;
+            best = Math.min(best, specificity(key, entity));
         }
-        return false;
+        return best;
     }
 }

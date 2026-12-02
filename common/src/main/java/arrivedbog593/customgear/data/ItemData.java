@@ -100,9 +100,14 @@ public class ItemData {
 
     // ───── Mob drop fields (available on any item type) ─────
 
-    /** Drops from mobs — the source of an item economy. */
+    /**
+     * Drops from mobs — the source of an item economy. One object or a list,
+     * each entry with its own mobs and values (MobDropsListDeserializer); a
+     * mob that several entries match gets only the most specific one
+     * (MobDropHandler).
+     */
     @SerializedName("mob_drops")
-    public MobDropsData mobDrops;
+    public List<MobDropsData> mobDrops;
 
     public static class MobDropsData {
         /** Probability that this item drops at all, 0.0-1.0 */

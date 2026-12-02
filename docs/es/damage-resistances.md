@@ -35,7 +35,7 @@ nivel de conjunto y dentro de `pieces.<pieza>`:
 | Campo                     | Tipo | Descripción                                                                                                                 |
 |---------------------------|------|-----------------------------------------------------------------------------------------------------------------------------|
 | `damage_resistances`      | Map  | Tipo de daño → reducción. ID exactos, tags (`#`) y tipos de mods. Ver [Tipos de daño](damage-types.md)                      |
-| `attacker_resistances`    | Map  | Atacante → reducción. ID de entidad exactos, tags de entidad (`#`), comodines de mod (`mod:*`), jugadores (`player:Nombre`) |
+| `attacker_resistances`    | Map  | Atacante → reducción. ID de entidad exactos, tags de entidad (`#`), comodines de mod (`mod:*`), jugadores (`player:Nombre`). Ver [Entidades](entities.md) |
 | `conditional_resistances` | List | Reglas con `attacker`, `damage` y `amount` — solo aplican cuando ambos coinciden                                            |
 | `show_player_resistances` | Bool | `false` por defecto: las entradas `player:` nunca aparecen en el tooltip                                                    |
 | `inherit_set_resistances` | Bool | Dentro de una pieza: `false` hace que ignore todas las resistencias del conjunto. Por defecto `true`                        |

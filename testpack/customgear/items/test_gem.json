@@ -8,14 +8,24 @@
   },
   "tags": ["c:gems", "c:gems/test"],
   "fire_resistant": true,
-  "mob_drops": {
-    "entities": ["#minecraft:undead"],
-    "chance": 0.5,
-    "min": 1,
-    "max": 2,
-    "requires_player_kill": true,
-    "looting_mode": "count"
-  },
+  "mob_drops": [
+    {
+      "entities": ["#minecraft:undead"],
+      "chance": 0.5,
+      "min": 1,
+      "max": 2,
+      "requires_player_kill": true,
+      "looting_mode": "count"
+    },
+    {
+      "entities": ["minecraft:zombie_villager", "minecraft:villager"],
+      "chance": 1.0,
+      "min": 5,
+      "max": 5,
+      "requires_player_kill": true,
+      "looting_mode": "none"
+    }
+  ],
   "texture": {
     "refs": { "item": "textures/test_gem.png" }
   },

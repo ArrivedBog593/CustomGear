@@ -232,67 +232,93 @@ public class TooltipHelper {
                 : Component.literal(String.valueOf(data.harvestLevel));
     }
 
-    /** Appends the "Dropped by" section for items with mob_drops configured. */
+    /**
+     * The "Dropped by" section: each mob_drops entry in list order, its mobs
+     * as "Cow 0-1 (25%)" (the amount a drop gives, then its chance, clamped as
+     * MobDropHandler clamps them), and a note under the entry when Looting
+     * raises either.
+     */
     public static void appendMobDrops(ItemData data, List<Component> tooltip) {
         if (!detailsShown()) return;
         if (data == null || data.mobDrops == null) return;
-        ItemData.MobDropsData d = data.mobDrops;
-        if (d.entities == null || d.entities.isEmpty()) return; // drop disabled
 
-        // Filter first, so the "…and N more" count never includes entries that
-        // were never candidates for display.
-        List<String> visible = new ArrayList<>();
-        for (String e : d.entities) {
-            if (e == null || e.isBlank()) continue;
-            visible.add(e);
-        }
-        if (visible.isEmpty()) return;
+        boolean header = false;
+        for (ItemData.MobDropsData d : data.mobDrops) {
+            List<String> visible = visibleEntities(d);
+            if (visible.isEmpty()) continue; // drop disabled
 
-        // "Cow 0-2 (25%)": the amount a successful roll gives, then the chance
-        // of rolling at all. Clamped the way MobDropHandler clamps it, so the
-        // tooltip never promises what the drop cannot give.
-        int min = Math.max(0, d.min);
-        int max = Math.max(min, d.max);
-        String amount = min == max ? String.valueOf(min) : min + "-" + max;
-        String detail = " " + amount + " (" + formatChance(d.chance) + ")";
-        tooltip.add(Component.translatable("tooltip.customgear.dropped_by")
-                .withStyle(ChatFormatting.GOLD));
-
-        int shown = Math.min(3, visible.size());
-        for (int i = 0; i < shown; i++) {
-            String e = visible.get(i);
-            Component name;
-            if (e.equals("all")) {
-                name = Component.translatable("tooltip.customgear.dropped_by.any_mob");
-            } else if (e.startsWith("#")) {
-                name = Component.literal(e); // tag shown as-is
-            } else if (e.endsWith(":*")) {
-                name = Component.translatable("tooltip.customgear.dropped_by.mod_mobs",
-                        e.substring(0, e.length() - 2));
-            } else {
-                ResourceLocation rl = ResourceLocation.tryParse(e);
-                name = (rl != null)
-                        ? BuiltInRegistries.ENTITY_TYPE.getOptional(rl)
-                        .map(EntityType::getDescription)
-                        .orElse(Component.literal(e))
-                        : Component.literal(e);
+            if (!header) {
+                tooltip.add(Component.translatable("tooltip.customgear.dropped_by")
+                        .withStyle(ChatFormatting.GOLD));
+                header = true;
             }
-            tooltip.add(Component.literal("• ").append(name)
-                    .append(Component.literal(detail))
-                    .withStyle(ChatFormatting.GRAY));
+
+            int min = Math.max(0, d.min);
+            int max = Math.max(min, d.max);
+            String amount = min == max ? String.valueOf(min) : min + "-" + max;
+            String detail = " " + amount + " (" + formatChance(d.chance) + ")";
+
+            int shown = Math.min(3, visible.size());
+            for (int i = 0; i < shown; i++) {
+                tooltip.add(Component.literal("• ").append(entityName(visible.get(i)))
+                        .append(Component.literal(detail))
+                        .withStyle(ChatFormatting.GRAY));
+            }
+            if (visible.size() > shown) {
+                tooltip.add(Component.translatable("tooltip.customgear.dropped_by.more",
+                        visible.size() - shown).withStyle(ChatFormatting.DARK_GRAY));
+            }
+            // Each entry has its own Looting mode, so its note sits under it.
+            if (d.isLootingCount()) {
+                tooltip.add(Component.literal("  ").append(
+                        Component.translatable("tooltip.customgear.dropped_by.looting_count"))
+                        .withStyle(ChatFormatting.DARK_GRAY));
+            } else if (d.isLootingChance()) {
+                tooltip.add(Component.literal("  ").append(
+                        Component.translatable("tooltip.customgear.dropped_by.looting_chance"))
+                        .withStyle(ChatFormatting.DARK_GRAY));
+            }
         }
-        if (visible.size() > shown) {
-            tooltip.add(Component.translatable("tooltip.customgear.dropped_by.more",
-                    visible.size() - shown).withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    private static List<String> visibleEntities(ItemData.MobDropsData d) {
+        List<String> visible = new ArrayList<>();
+        if (d == null || d.entities == null) return visible;
+        for (String e : d.entities) {
+            if (e != null && !e.isBlank()) visible.add(e);
         }
-        // The Looting note applies to every mob listed, however many there are.
-        if (d.isLootingCount()) {
-            tooltip.add(Component.translatable("tooltip.customgear.dropped_by.looting_count")
-                    .withStyle(ChatFormatting.DARK_GRAY));
-        } else if (d.isLootingChance()) {
-            tooltip.add(Component.translatable("tooltip.customgear.dropped_by.looting_chance")
-                    .withStyle(ChatFormatting.DARK_GRAY));
+        return visible;
+    }
+
+    /**
+     * How one "entities" key reads: a mob's own name, "All <mod> mobs", "Any
+     * mob", or a tag's name. Vanilla ships no names for entity tags, so the
+     * mod's lang files carry them as tag.entity_type.<namespace>.<path> (the
+     * key NeoForge uses for its c: tags); a tag nobody named reads as its path
+     * made readable, as damage types do: #mymod:big_bosses is "Big bosses".
+     */
+    private static Component entityName(String key) {
+        if (key.equals("all")) {
+            return Component.translatable("tooltip.customgear.dropped_by.any_mob");
         }
+        if (key.startsWith("#")) {
+            ResourceLocation tag = ResourceLocation.tryParse(key.substring(1));
+            return tag == null
+                    ? Component.literal(key)
+                    : Component.translatableWithFallback(
+                            "tag.entity_type." + tag.getNamespace() + "." + tag.getPath().replace('/', '.'),
+                            prettify(tag.getPath()));
+        }
+        if (key.endsWith(":*")) {
+            return Component.translatable("tooltip.customgear.dropped_by.mod_mobs",
+                    key.substring(0, key.length() - 2));
+        }
+        ResourceLocation rl = ResourceLocation.tryParse(key);
+        return rl == null
+                ? Component.literal(key)
+                : BuiltInRegistries.ENTITY_TYPE.getOptional(rl)
+                        .map(EntityType::getDescription)
+                        .orElse(Component.literal(key));
     }
 
     /** "Resistances:" section for armor with damage_resistances. */
@@ -385,25 +411,12 @@ public class TooltipHelper {
         }
     }
 
-    /** Entity names come translated from the registry; tags/wildcards as-is. */
+    /** As entityName, plus "player:Name", which only resistances accept. */
     private static Component attackerName(String key) {
-        if (key.equals("all")) {
-            return Component.translatable("tooltip.customgear.dropped_by.any_mob");
-        }
-        if (key.endsWith(":*")) {
-            return Component.translatable("tooltip.customgear.dropped_by.mod_mobs",
-                    key.substring(0, key.length() - 2));
-        }
-        if (key.startsWith("#")) return Component.literal(key);
         if (key.startsWith("player:")) {
             return Component.literal(key.substring(7));
         }
-        ResourceLocation rl = ResourceLocation.tryParse(key);
-        return rl != null
-                ? BuiltInRegistries.ENTITY_TYPE.getOptional(rl)
-                .map(EntityType::getDescription)
-                .orElse(Component.literal(key))
-                : Component.literal(key);
+        return entityName(key);
     }
 
     /** "Conditional resistances:" section — one line per rule, capped like the rest. */
@@ -568,9 +581,9 @@ public class TooltipHelper {
 
         if (data.onEatEffects != null && !data.onEatEffects.isEmpty()) return true;
 
-        if (data.mobDrops != null && data.mobDrops.entities != null) {
-            for (String e : data.mobDrops.entities) {
-                if (e != null && !e.isBlank()) return true;
+        if (data.mobDrops != null) {
+            for (ItemData.MobDropsData d : data.mobDrops) {
+                if (!visibleEntities(d).isEmpty()) return true;
             }
         }
         return false;
