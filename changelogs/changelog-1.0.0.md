@@ -9,10 +9,13 @@
 - **NeoForge and Fabric.** The same features and the same content files on both loaders, Minecraft 1.21.1
 - **Content types**: armor sets, weapons (swords, bows, crossbows, shields), tools, food, items, blocks, fluids and containers (barrels, chests, shulkers, backpacks)
 - **Wearable backpacks** in Curios slots on NeoForge and Trinkets slots on Fabric, through `accessory_slots`. Slots can be written the Curios way (`back`) or the Trinkets way (`chest/back`); the ones both mods ship are translated for the other
+- **Fluids made to measure**: an exact reach from 2 to 32 blocks (8 like water, 4 like lava), flow speed in seconds, optional infinite sources like water, optional tint with `allow_tint`, contact effects and lava-like burning. A fluid drawn with lava's texture gets the lava bucket by default
+- **Containers that act like vanilla's**: they break with the tool and at the speed of their vanilla counterpart, and chests join exactly as vanilla's do, crouching against another's side included. A backpack is drawn open while its screen is open (`item_open`); by default it uses vanilla's bundle, tied shut and open
 - **Recipes, tags, mob drops and damage resistances**, all from JSON, with recipes shown in JEI
 - **Content packs**: ship everything as a single `.zip` in `.minecraft/customgear/packs/`
 - **Multiplayer verification** of content files at login, and `/customgear reload` to apply changes without restarting
 - **Config files**: `config/customgear-common.toml` and `config/customgear-client.toml`
+- **Documentation in English and Spanish**, with a page on how every value is calculated (break time, damage, armor, arrows, food, fluids) and vanilla reference tables to compare yours against. Every time in the JSON files is in seconds
 
 ---
 
@@ -30,9 +33,12 @@
 - **NeoForge y Fabric.** Las mismas funciones y los mismos archivos de contenido en ambos loaders, Minecraft 1.21.1
 - **Tipos de contenido**: sets de armadura, armas (espadas, arcos, ballestas, escudos), herramientas, comida, ítems, bloques, fluidos y contenedores (barriles, cofres, shulkers, mochilas)
 - **Mochilas que se pueden llevar puestas** en espacios de Curios en NeoForge y de Trinkets en Fabric, mediante `accessory_slots`. Los espacios se pueden escribir a la manera de Curios (`back`) o de Trinkets (`chest/back`); los que traen ambos mods se traducen para el otro
+- **Fluidos a medida**: alcance exacto de 2 a 32 bloques (8 como el agua, 4 como la lava), velocidad de flujo en segundos, fuentes infinitas opcionales como el agua, tinte opcional con `allow_tint`, efectos al contacto y quemaduras como la lava. Un fluido con la textura de la lava usa la cubeta de lava por defecto
+- **Contenedores como los de vanilla**: se rompen con la herramienta y a la velocidad de su equivalente vanilla, y los cofres se unen igual que los vanilla, también agachado contra el lateral de otro. La mochila se dibuja abierta mientras su pantalla está abierta (`item_open`); por defecto usa el saco de vanilla, atado y abierto
 - **Recetas, tags, drops de mobs y resistencias al daño**, todo desde JSON, con las recetas visibles en JEI
 - **Packs de contenido**: distribuye todo como un único `.zip` en `.minecraft/customgear/packs/`
 - **Verificación en multijugador** de los archivos de contenido al conectarse, y `/customgear reload` para aplicar cambios sin reiniciar
 - **Archivos de configuración**: `config/customgear-common.toml` y `config/customgear-client.toml`
+- **Documentación en inglés y español**, con una página de cómo se calcula cada valor (tiempo de rotura, daño, armadura, flechas, comida, fluidos) y tablas de referencia vanilla para comparar los tuyos. Todos los tiempos de los archivos JSON van en segundos
 
 </details>
