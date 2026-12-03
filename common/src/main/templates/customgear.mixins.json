@@ -4,8 +4,10 @@
   "package": "arrivedbog593.customgear.mixin",
   "compatibilityLevel": "JAVA_${java_version}",
   "mixins": [
+    "GroundPathNavigationMixin",
     "ItemStackMixin",
-    "LivingEntityInvoker"
+    "LivingEntityInvoker",
+    "WaterAvoidingRandomStrollGoalMixin"
   ],
   "client": [],
   "server": [],

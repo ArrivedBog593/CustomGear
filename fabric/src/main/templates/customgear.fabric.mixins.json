@@ -12,6 +12,7 @@
     "LivingEntityMixin",
     "PackRepositoryMixin",
     "ReloadableServerResourcesMixin",
+    "SwimMixin",
     "WalkNodeEvaluatorMixin"
   ],
   "client": [

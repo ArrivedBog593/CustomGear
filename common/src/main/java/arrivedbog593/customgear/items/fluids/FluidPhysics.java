@@ -239,6 +239,30 @@ public final class FluidPhysics {
         entity.setDeltaMovement(motion.add(flow));
     }
 
+    /**
+     * Whether the entity touches any of this mod's fluids, judged by its box
+     * as vanilla judges being in water. Nothing is pushed: mob AI asks this
+     * where it asks isInWater or isInLava.
+     */
+    public static boolean isInModFluid(Entity entity) {
+        if (entity.touchingUnloadedChunk()) return false;
+        Level level = entity.level();
+        AABB box = entity.getBoundingBox().deflate(0.001);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = Mth.floor(box.minX); x < Mth.ceil(box.maxX); x++) {
+            for (int y = Mth.floor(box.minY); y < Mth.ceil(box.maxY); y++) {
+                for (int z = Mth.floor(box.minZ); z < Mth.ceil(box.maxZ); z++) {
+                    pos.set(x, y, z);
+                    FluidState state = level.getFluidState(pos);
+                    if (state.getType() instanceof CustomFluid && y + state.getHeight(level, pos) >= box.minY) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     /** The mod fluid covering the entity's eyes, as vanilla's updateFluidOnEyes judges water. */
     public static CustomFluid fluidAtEyes(Entity entity) {
         Level level = entity.level();
