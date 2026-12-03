@@ -15,7 +15,9 @@ sustituye lo que hubiera.
 | `blocks/test_machine.json` | bloque direccional, texturas por cara, una receta que pide tags (`#c:ingots/iron`, `#c:gems/test`) |
 | `blocks/test_sand.json` | bloque con gravedad, cortapiedras |
 | `fluids/test_fluid.json` | `fluid`, tinte (`allow_tint` + `color`), luz, `spread_distance` mayor que el del agua (12), `flow_delay`, `infinite_source`, efectos al contacto, nombres de la cubeta, tag de fluido |
-| `fluids/test_lava.json` | `fluid` tipo lava: `burns_entities` con `burn_duration`, `flow_delay` lento, alcance corto, luz máxima, las texturas de la lava (sin tinte), cubeta resistente al fuego, sin fuente infinita |
+| `fluids/test_lava.json` | `"behavior": "lava"`: quema (`burn_duration`), se mueve y amortigua caídas como la lava, no ahoga, sonidos de cubeta de lava, `flow_delay` lento, alcance corto, luz máxima, las texturas de la lava (sin tinte), cubeta resistente al fuego, sin fuente infinita |
+| `fluids/test_spring.json` | manantial curativo: `can_drown` false, `fall_damage` 10 (diez bloques de profundidad anulan cualquier caída), regeneración y visión nocturna, teñido de rosa |
+| `fluids/test_sludge.json` | `movement` sink, `pushes_entities` false, `extinguishes_fire` false, `fall_damage` none, teñido de marrón |
 | `fluids/test_water_reach.json` | `spread_distance` 8, el alcance del agua, teñido de amarillo: para compararlo con los demás |
 | `fluids/test_max_reach.json` | `spread_distance` 32, el máximo, teñido de magenta. Deja en el log el aviso esperado "covers about 1985 blocks" |
 | `gear/test_tools.json` | `tool_set`, efecto al sostener, `till_radius` de la azada |
@@ -41,7 +43,9 @@ sustituye lo que hubiera.
 - `test_ore` solo se suelta con un pico de hierro o mejor; `test_sand` cae; `test_machine` mira hacia el jugador.
 - El fluido se coloca, cubre 12 bloques en línea recta en suelo plano contando su fuente (`test_lava`: 4), brilla, se ve verde, envenena y ralentiza; dos fuentes crean una tercera. En Fabric todavía no se puede nadar en él.
 - En suelo plano, en línea recta y contando la fuente: `test_water_reach` cubre 8 bloques, como el agua puesta a su lado; `test_max_reach` cubre 32.
-- El magma cubre 4 bloques despacio, da luz 15, se ve como la lava, te prende fuego 8 segundos con debilidad y fatiga minera, y nunca crea una fuente nueva. Su cubeta sobrevive a la lava.
+- El magma cubre 4 bloques despacio, da luz 15, se ve como la lava, te prende fuego 8 segundos con debilidad y fatiga minera, y nunca crea una fuente nueva. Dentro te mueves como en la lava (lento, subes saltando, sin postura de nado), nunca te ahogas, y una piscina de un bloque no te salva de una caída alta. Su cubeta sobrevive a la lava y suena como la de lava.
+- El manantial curativo nunca te ahoga y te cura; cayendo desde muy alto, una piscina de 10 de profundidad te salva siempre, una de 9 casi siempre, y una de 5 te deja más o menos una cuarta parte de la caída.
+- En el lodo te hundes, aunque mantengas el salto, y sales andando por la orilla; no empuja, no apaga el fuego, y caer en él duele igual que caer al suelo, por profundo que sea.
 - La armadura da visión nocturna, salto y, con las cuatro piezas, Resistencia; el daño del cactus se reduce.
 - La armadura 3D muestra cuernos y hombreras hechas de bloques de diamante.
 - Los contenedores se abren, ordenan y buscan; dos cofres se unen; un shulker conserva sus ítems al romperse.

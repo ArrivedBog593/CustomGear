@@ -1,0 +1,24 @@
+{
+  "id": "test_spring",
+  "type": "fluid",
+  "names": {
+    "en_us": "Test Healing Spring",
+    "es_es": "Manantial Curativo de Prueba",
+    "es_mx": "Manantial Curativo de Prueba"
+  },
+  "bucket_names": {
+    "en_us": "{fluid_name} Bucket",
+    "es_es": "Cubo de {fluid_name}",
+    "es_mx": "Cubeta de {fluid_name}"
+  },
+  "light_level": 6,
+  "allow_tint": true,
+  "color": "0xFFFF8FD0",
+  "can_drown": false,
+  "fall_damage": 10,
+  "contact_effect_interval": 1.0,
+  "contact_effects": [
+    { "effect": "minecraft:regeneration", "amplifier": 0, "duration": 3 },
+    { "effect": "minecraft:night_vision", "amplifier": 0, "duration": 12 }
+  ]
+}

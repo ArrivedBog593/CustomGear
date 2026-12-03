@@ -6,11 +6,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Applies and removes gear-driven effects (held effects, set bonuses,
@@ -28,9 +31,10 @@ import java.util.List;
  * How the refreshed-duration scheme works (beacon-style):
  * <ul>
  *   <li>Effects are applied with {@link #EFFECT_DURATION_TICKS} (240 = 12s)
- *       and re-applied every second by the tick handlers. Remaining duration
- *       therefore stays in [220, 240] — always above the 200-tick threshold
- *       where the HUD starts blinking icons, so the icon looks steady.</li>
+ *       and topped up every second by the tick handlers ({@link #topUp}).
+ *       Remaining duration therefore stays between 220 and 240 plus one of
+ *       the effect's intervals — always above the 200-tick threshold where
+ *       the HUD starts blinking icons and night vision flickers.</li>
  *   <li>Vanilla addEffect only UPGRADES: it never replaces an active effect
  *       with a higher amplifier, or same amplifier and longer duration. A
  *       real potion (minutes long) therefore always wins over our refresh,
@@ -67,17 +71,73 @@ public class EffectUtils {
             Holder<MobEffect> effectHolder = resolve(effectData.effect);
             if (effectHolder == null) continue;
 
-            // addEffect only upgrades (higher amplifier, or same amplifier and
-            // longer duration), so this refresh can never downgrade or shorten
-            // a real potion the player has active.
-            player.addEffect(new MobEffectInstance(
-                    effectHolder,
-                    EFFECT_DURATION_TICKS,
-                    effectData.amplifier,
-                    true,  // ambient
-                    false  // no particles
-            ));
+            // Called every second, so the duration never falls below 220
+            // ticks: no blinking icon, no flickering night vision.
+            topUp(player, effectHolder, effectData.amplifier, EFFECT_DURATION_TICKS,
+                    EFFECT_DURATION_TICKS, true, false);
         }
+    }
+
+    // ── Refreshing without breaking an effect's rhythm ──────────────────────
+
+    /**
+     * Brings an effect back up to {@code targetTicks} once it has fallen to
+     * {@code refillAt} or below.
+     * <p>
+     * Poison, wither and regeneration act when the remaining duration is a
+     * multiple of their interval (poison 25 ticks, wither 40, regeneration
+     * 50, halved per amplifier level). Resetting the duration to the same
+     * value every time can skip every multiple: refreshed each second to 240,
+     * Regeneration I only ever sees 221-240 and never heals. So the duration
+     * is raised by whole intervals instead, which keeps the count landing on
+     * the same multiples it would without a refresh.
+     * <p>
+     * addEffect only upgrades (higher amplifier, or same amplifier and longer
+     * duration), so a real potion the entity has active is never shortened.
+     */
+    public static void topUp(LivingEntity entity, Holder<MobEffect> effect, int amplifier,
+                             int targetTicks, int refillAt, boolean ambient, boolean particles) {
+        MobEffectInstance existing = entity.getEffect(effect);
+        if (existing != null && existing.getAmplifier() == amplifier) {
+            if (existing.isInfiniteDuration()) return;
+            int remaining = existing.getDuration();
+            if (remaining > refillAt) return;
+            int period = tickPeriod(effect, amplifier);
+            int raise = period * Math.ceilDiv(targetTicks - remaining, period);
+            if (raise <= 0) return;
+            entity.addEffect(new MobEffectInstance(effect, remaining + raise, amplifier,
+                    ambient, particles));
+            return;
+        }
+        entity.addEffect(new MobEffectInstance(effect, targetTicks, amplifier, ambient, particles));
+    }
+
+    private record PeriodKey(Holder<MobEffect> effect, int amplifier) {}
+
+    private static final Map<PeriodKey, Integer> PERIODS = new ConcurrentHashMap<>();
+
+    /** Longest interval looked for; past it the effect is treated as having none. */
+    private static final int MAX_PERIOD = 1200;
+
+    /**
+     * How many ticks an effect's "act on this tick?" answer takes to repeat:
+     * 25 for Poison I, 50 for Regeneration I, 1 for an effect that acts every
+     * tick or never. Found by asking the effect itself, so another mod's
+     * effect with its own interval is kept in step too.
+     */
+    public static int tickPeriod(Holder<MobEffect> effect, int amplifier) {
+        return PERIODS.computeIfAbsent(new PeriodKey(effect, amplifier), key -> {
+            MobEffect type = key.effect().value();
+            for (int period = 1; period <= MAX_PERIOD; period++) {
+                boolean repeats = true;
+                for (int duration = 1; duration <= MAX_PERIOD && repeats; duration++) {
+                    repeats = type.shouldApplyEffectTickThisTick(duration, key.amplifier())
+                            == type.shouldApplyEffectTickThisTick(duration + period, key.amplifier());
+                }
+                if (repeats) return period;
+            }
+            return 1;
+        });
     }
 
     /**
@@ -100,9 +160,11 @@ public class EffectUtils {
             MobEffectInstance existing = player.getEffect(effectHolder);
             if (existing == null) continue;
 
+            // topUp can leave up to one interval above EFFECT_DURATION_TICKS.
             boolean looksLikeOurs =
                     existing.getAmplifier() == effectData.amplifier
                             && existing.getDuration() <= EFFECT_DURATION_TICKS
+                                    + tickPeriod(effectHolder, effectData.amplifier)
                             && existing.getDuration() != -1;
 
             if (looksLikeOurs) {

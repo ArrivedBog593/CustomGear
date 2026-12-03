@@ -6,6 +6,7 @@ import arrivedbog593.customgear.commands.CustomGearCommandHandler;
 import arrivedbog593.customgear.events.*;
 import arrivedbog593.customgear.items.containers.CustomContainerBlock;
 import arrivedbog593.customgear.items.containers.CustomContainerBlockEntity;
+import arrivedbog593.customgear.items.fluids.FluidPhysics;
 import arrivedbog593.customgear.neoforge.client.NeoForgeClient;
 import arrivedbog593.customgear.platform.registration.RegistryEntry;
 import arrivedbog593.customgear.registry.ContainerRegistry;
@@ -26,6 +27,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -71,6 +73,11 @@ public class CustomGearNeoForge {
         game.addListener(LivingIncomingDamageEvent.class, event ->
                 event.setAmount(DamageResistanceHandler.modifyIncomingDamage(
                         event.getEntity(), event.getSource(), event.getAmount())));
+        // A fall that reaches the floor of a mod fluid within one tick, which
+        // the FluidType never saw inside (see FluidPhysics).
+        game.addListener(LivingFallEvent.class, event ->
+                event.setDistance(FluidPhysics.fallDistanceOnLanding(
+                        event.getEntity(), event.getDistance())));
 
         // recipe_patch: AddReloadListenerEvent hands over the new RecipeManager
         // before it is filled; TagsUpdatedEvent (SERVER_DATA_LOAD) fires once

@@ -1,8 +1,10 @@
 package arrivedbog593.customgear.data;
 
+import com.google.gson.JsonElement;
 import com.google.gson.annotations.SerializedName;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 public class FluidData {
 
@@ -108,10 +110,47 @@ public class FluidData {
 
     /**
      * If true, the fluid sets entities on fire when they touch it, like lava.
-     * Default: false
+     * Default: the behavior's (true for "lava"). Read through {@link #behavior()}.
      */
     @SerializedName("burns_entities")
-    public boolean burnsEntities = false;
+    public Boolean burnsEntities;
+
+    // ── How entities fare inside (see FluidBehavior) ──────────────────────────
+
+    /** Preset for the fields below: "water" (default) or "lava". */
+    public String behavior;
+
+    /** "swim", "lava" or "sink". Default: the behavior's. */
+    public String movement;
+
+    /** Whether entities under the surface lose air. Default: the behavior's. */
+    @SerializedName("can_drown")
+    public Boolean canDrown;
+
+    /** Whether the current carries entities. Default: true. */
+    @SerializedName("pushes_entities")
+    public Boolean pushesEntities;
+
+    /** Whether it puts out burning entities. Default: the behavior's. */
+    @SerializedName("extinguishes_fire")
+    public Boolean extinguishesFire;
+
+    /** "water", "lava", "none" or a depth in blocks. Default: the behavior's. */
+    @SerializedName("fall_damage")
+    public JsonElement fallDamage;
+
+    /** Resolved by UniversalParser, which reports what it cannot read. */
+    private transient FluidBehavior resolvedBehavior;
+
+    /** The fields above, resolved once; warnings go to {@code warn}. */
+    public FluidBehavior resolveBehavior(Consumer<String> warn) {
+        resolvedBehavior = FluidBehavior.resolve(this, warn);
+        return resolvedBehavior;
+    }
+
+    public FluidBehavior behavior() {
+        return resolvedBehavior != null ? resolvedBehavior : resolveBehavior(message -> {});
+    }
 
     // ── Contact effects ───────────────────────────────────────────────────────
 
@@ -132,7 +171,7 @@ public class FluidData {
 
     /**
      * Seconds the entity burns after touching the fluid.
-     * Only used if burns_entities is true. Default: 5
+     * Only used if the fluid burns. Default: 5
      */
     @SerializedName("burn_duration")
     public float burnDuration = 5;

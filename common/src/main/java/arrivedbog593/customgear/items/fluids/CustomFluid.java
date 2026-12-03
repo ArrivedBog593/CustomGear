@@ -1,8 +1,12 @@
 package arrivedbog593.customgear.items.fluids;
 
+import arrivedbog593.customgear.data.FluidBehavior;
 import arrivedbog593.customgear.data.FluidData;
+import arrivedbog593.customgear.registry.FluidRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
@@ -26,6 +30,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
@@ -255,11 +260,45 @@ public abstract class CustomFluid extends FlowingFluid {
         return properties.bucket != null ? properties.bucket.get() : Items.AIR;
     }
 
+    /** Filling a bucket sounds like water or lava, by the behavior; vanilla's default is silence. */
+    @Override
+    public @NotNull Optional<SoundEvent> getPickupSound() {
+        return Optional.of(isLavaLike() ? SoundEvents.BUCKET_FILL_LAVA : SoundEvents.BUCKET_FILL);
+    }
+
+    /** Whether the "behavior" preset is lava, as /customgear reload last read it. */
+    public boolean isLavaLike() {
+        return FluidRegistry.liveData(properties.data).behavior().preset() == FluidBehavior.Preset.LAVA;
+    }
+
+    /**
+     * Another fluid never takes this one's place, not even falling onto it.
+     * Water's rule (a different fluid from above replaces it) only works in
+     * vanilla because water and lava always react into stone; between fluids
+     * with no reaction it just erases one of them. They stop at each other
+     * instead.
+     */
     @Override
     protected boolean canBeReplacedWith(@NotNull FluidState state, @NotNull BlockGetter level,
                                         @NotNull BlockPos pos, @NotNull Fluid fluid,
                                         @NotNull Direction direction) {
-        return direction == Direction.DOWN && !isSame(fluid);
+        return false;
+    }
+
+    /**
+     * The other half of the rule above: this fluid does not flow into another
+     * one either. Water, for one, would let it in from above.
+     */
+    @Override
+    protected boolean canSpreadTo(@NotNull BlockGetter level, @NotNull BlockPos fromPos,
+                                  @NotNull BlockState fromBlockState, @NotNull Direction direction,
+                                  @NotNull BlockPos toPos, @NotNull BlockState toBlockState,
+                                  @NotNull FluidState toFluidState, @NotNull Fluid fluid) {
+        if (!toFluidState.isEmpty() && !isSame(toFluidState.getType())) {
+            return false;
+        }
+        return super.canSpreadTo(level, fromPos, fromBlockState, direction,
+                toPos, toBlockState, toFluidState, fluid);
     }
 
     @Override

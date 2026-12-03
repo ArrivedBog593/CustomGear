@@ -353,6 +353,11 @@ public class UniversalParser {
             }
         }
 
+        // A value it cannot read falls back to the behavior's, so the fluid
+        // still loads.
+        data.resolveBehavior(message -> LOGGER.warn("[CustomGear] Fluid '{}': {}: {}",
+                data.id, message, path.getFileName()));
+
         // Out of range is clamped by CustomFluid; the warning says so. A wide
         // reach is allowed but costly: on flat ground a source fills a diamond
         // of 2R² + 2R + 1 blocks (R = spread_distance - 1), each updating.

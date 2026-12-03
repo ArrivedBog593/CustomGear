@@ -15,7 +15,9 @@ was there.
 | `blocks/test_machine.json` | directional block, per-face textures, a recipe that asks for tags (`#c:ingots/iron`, `#c:gems/test`) |
 | `blocks/test_sand.json` | falling block, stonecutting |
 | `fluids/test_fluid.json` | `fluid`, tint (`allow_tint` + `color`), light, `spread_distance` past water's (12), `flow_delay`, `infinite_source`, contact effects, bucket names, fluid tag |
-| `fluids/test_lava.json` | lava-like `fluid`: `burns_entities` with `burn_duration`, slow `flow_delay`, short spread, full light, lava's own textures (untinted), fire-resistant bucket, no infinite source |
+| `fluids/test_lava.json` | `"behavior": "lava"`: burns (`burn_duration`), moves and cushions falls like lava, no drowning, lava's bucket sounds, slow `flow_delay`, short spread, full light, lava's own textures (untinted), fire-resistant bucket, no infinite source |
+| `fluids/test_spring.json` | healing spring: `can_drown` false, `fall_damage` 10 (ten blocks of depth cancel any fall), regeneration and night vision, tinted pink |
+| `fluids/test_sludge.json` | `movement` sink, `pushes_entities` false, `extinguishes_fire` false, `fall_damage` none, tinted brown |
 | `fluids/test_water_reach.json` | `spread_distance` 8, water's reach, tinted yellow: to compare against the others |
 | `fluids/test_max_reach.json` | `spread_distance` 32, the maximum, tinted magenta. Logs the expected "covers about 1985 blocks" warning |
 | `gear/test_tools.json` | `tool_set`, held effect, hoe `till_radius` |
@@ -41,7 +43,9 @@ was there.
 - `test_ore` drops only to an iron pickaxe or better; `test_sand` falls; `test_machine` faces the player.
 - The fluid places, covers 12 blocks in a straight line on flat ground, counting its source (`test_lava`: 4), glows, tints green, poisons and slows; two sources make a third. On Fabric, swimming in it does not work yet.
 - On flat ground, in a straight line and counting the source: `test_water_reach` covers 8 blocks, like water placed beside it; `test_max_reach` covers 32.
-- The magma covers 4 blocks slowly, lights level 15, looks like lava, sets you on fire for 8 seconds with weakness and mining fatigue, and never makes a new source. Its bucket survives lava.
+- The magma covers 4 blocks slowly, lights level 15, looks like lava, sets you on fire for 8 seconds with weakness and mining fatigue, and never makes a new source. Inside it you move as in lava (slow, rising with jump, no swimming pose), never drown, and a one-block-deep pool does not save you from a high fall. Its bucket survives lava and sounds like lava's.
+- The healing spring never drowns you and heals you; falling from high into it, a pool 10 deep always saves you, one 9 deep almost always, and one 5 deep leaves about a quarter of the fall.
+- In the sludge you sink, even holding jump, and walk out at the shore; it does not push, does not put out fire, and a fall into it hurts as much as onto the ground, however deep.
 - The armor gives night vision, jump boost and, with all four pieces, Resistance; cactus damage is reduced.
 - The 3D armor shows horns and shoulder pads made of diamond blocks.
 - Containers open, sort and search; two chests join; a shulker keeps its items when broken.

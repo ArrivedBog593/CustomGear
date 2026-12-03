@@ -1,13 +1,14 @@
 package arrivedbog593.customgear.items.fluids;
 
+import arrivedbog593.customgear.data.FluidBehavior;
 import arrivedbog593.customgear.data.FluidData;
 import arrivedbog593.customgear.registry.FluidRegistry;
+import arrivedbog593.customgear.util.EffectUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -41,11 +42,14 @@ import java.util.Optional;
  * FluidData is looked up per call through FLUID_MAP (never cached here), so
  * /customgear reload changes to contact effects apply immediately.
  * <p>
- * DoT note: effects are only (re)applied when the current instance is close
- * to expiring. Re-adding every tick would reset the duration and prevent
- * poison/wither from ever crossing their internal damage thresholds
- * (multiples of 25/40 remaining ticks) — the bug we already fixed once in
- * the old handler; the fix carries over here.
+ * Effects: while the entity stays inside, each one is kept between its
+ * duration and its duration minus contact_effect_interval, so a duration
+ * above 10 seconds never reaches the point where vanilla blinks the icon and
+ * flickers night vision. The top-up keeps the count in step with the
+ * effect's rhythm (EffectUtils.topUp): resetting it to the same value would
+ * keep poison, wither and regeneration from ever crossing the multiples of
+ * 25/40/50 remaining ticks they act on. Once the entity leaves, the effect
+ * runs out over its duration.
  */
 public class CustomLiquidBlock extends LiquidBlock {
 
@@ -94,14 +98,14 @@ public class CustomLiquidBlock extends LiquidBlock {
 
     private static void applyContactBehavior(FluidData data, Entity entity) {
         // ── Fire: affects EVERY entity type, like lava ──────────────────────
-        if (data.burnsEntities) {
+        FluidBehavior behavior = data.behavior();
+        if (behavior.burnsEntities()) {
             if (!entity.fireImmune()) {
                 // max(): don't shorten an existing longer burn
                 entity.setRemainingFireTicks(
                         Math.max(entity.getRemainingFireTicks(), Math.round(data.burnDuration * 20)));
             }
-        } else {
-            // Non-burning fluids extinguish, like water (feature since 1.2.5)
+        } else if (behavior.extinguishesFire()) {
             entity.clearFire();
         }
 
@@ -127,18 +131,11 @@ public class CustomLiquidBlock extends LiquidBlock {
                 return;
             }
 
-            // Only refresh when close to expiring — lets the duration decay
-            // through poison/wither damage thresholds in between (see class doc)
-            MobEffectInstance existing = entity.getEffect(holder.get());
-            if (existing != null
-                    && existing.getAmplifier() == effectData.amplifier
-                    && existing.getDuration() > intervalTicks + 10) {
-                return;
-            }
-
+            // Back up to the full duration each time it has dropped by one
+            // interval, in step with the effect's own rhythm (see class doc).
             int durationTicks = Math.round(effectData.duration * 20);
-            entity.addEffect(new MobEffectInstance(
-                    holder.get(), durationTicks, effectData.amplifier, false, true));
+            EffectUtils.topUp(entity, holder.get(), effectData.amplifier,
+                    durationTicks, durationTicks - intervalTicks, false, true);
         } catch (Exception e) {
             LOGGER.warn("[CustomGear] Invalid contact effect ID '{}': {}",
                     effectData.effect, e.getMessage());

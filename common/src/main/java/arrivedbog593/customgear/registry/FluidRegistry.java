@@ -170,6 +170,14 @@ public class FluidRegistry {
     }
 
     /**
+     * The data a registered fluid has now: the one /customgear reload last
+     * read, or the one it registered with if the reload dropped its file.
+     */
+    public static FluidData liveData(FluidData registered) {
+        return FLUID_MAP.getOrDefault(Constants.id(registered.id), registered);
+    }
+
+    /**
      * Updates fluid data during reload. Allows changing texture references without restart.
      */
     public static void updateFluidData(List<FluidData> fluidList) {

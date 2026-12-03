@@ -1,0 +1,22 @@
+{
+  "id": "test_sludge",
+  "type": "fluid",
+  "names": {
+    "en_us": "Test Sludge",
+    "es_es": "Lodo de Prueba",
+    "es_mx": "Lodo de Prueba"
+  },
+  "bucket_names": {
+    "en_us": "{fluid_name} Bucket",
+    "es_es": "Cubo de {fluid_name}",
+    "es_mx": "Cubeta de {fluid_name}"
+  },
+  "allow_tint": true,
+  "color": "0xFF6B4A2B",
+  "flow_delay": 1.0,
+  "spread_distance": 5,
+  "movement": "sink",
+  "pushes_entities": false,
+  "extinguishes_fire": false,
+  "fall_damage": "none"
+}

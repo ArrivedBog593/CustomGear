@@ -40,7 +40,7 @@ public class GenericCache<T> {
      * Bump this whenever the structure of any cached data class changes.
      * The cache file will be regenerated automatically on the next load.
      */
-    public static final int CURRENT_SCHEMA_VERSION = 3;
+    public static final int CURRENT_SCHEMA_VERSION = 4;
 
     private final Map<String, CacheEntry<T>> entries;
     private final Path cacheFilePath;
