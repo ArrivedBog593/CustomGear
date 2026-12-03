@@ -1,7 +1,7 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "arrivedbog593.customgear.mixin",
+  "package": "com.github.arrivedbog593.customgear.mixin",
   "compatibilityLevel": "JAVA_${java_version}",
   "mixins": [
     "GroundPathNavigationMixin",
