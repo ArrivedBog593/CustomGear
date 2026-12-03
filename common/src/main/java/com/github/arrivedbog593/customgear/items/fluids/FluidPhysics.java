@@ -245,6 +245,21 @@ public final class FluidPhysics {
      * where it asks isInWater or isInLava.
      */
     public static boolean isInModFluid(Entity entity) {
+        return isInModFluid(entity, state -> true);
+    }
+
+    /** isInModFluid, only for fluids entities swim in: mob AI treats those as water. */
+    public static boolean isInSwimmableFluid(Entity entity) {
+        return isInModFluid(entity, FluidPhysics::isSwimmable);
+    }
+
+    /** Whether the state is a mod fluid with the "swim" movement. */
+    public static boolean isSwimmable(FluidState state) {
+        return state.getType() instanceof CustomFluid fluid
+                && behaviorOf(fluid).movement() == FluidBehavior.Movement.SWIM;
+    }
+
+    private static boolean isInModFluid(Entity entity, Predicate<FluidState> which) {
         if (entity.touchingUnloadedChunk()) return false;
         Level level = entity.level();
         AABB box = entity.getBoundingBox().deflate(0.001);
@@ -254,7 +269,8 @@ public final class FluidPhysics {
                 for (int z = Mth.floor(box.minZ); z < Mth.ceil(box.maxZ); z++) {
                     pos.set(x, y, z);
                     FluidState state = level.getFluidState(pos);
-                    if (state.getType() instanceof CustomFluid && y + state.getHeight(level, pos) >= box.minY) {
+                    if (state.getType() instanceof CustomFluid && which.test(state)
+                            && y + state.getHeight(level, pos) >= box.minY) {
                         return true;
                     }
                 }
