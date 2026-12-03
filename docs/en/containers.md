@@ -239,12 +239,17 @@ they always have.
 Each type takes different keys, and giving one the wrong keys is an error rather
 than a silent fallback:
 
-| Type       | Keys                                | What each is                                                  |
-|------------|-------------------------------------|---------------------------------------------------------------|
-| `barrel`   | `top`, `bottom`, `side`, `top_open` | Block faces, like any block. `top_open` is the lid while open |
-| `chest`    | `single`, `left`, `right`           | 64×64 unwraps, one per half                                   |
-| `shulker`  | `single`                            | A 64×64 unwrap                                                |
-| `backpack` | `item`, `item_open`                 | 16×16 item textures. `item_open` replaces `item` while the backpack is open |
+| Type       | Keys                                            | What each is                                                  |
+|------------|-------------------------------------------------|---------------------------------------------------------------|
+| `barrel`   | `top`, `bottom`, `side`, `top_open`, `particle` | Block faces, like any block. `top_open` is the lid while open |
+| `chest`    | `single`, `left`, `right`, `particle`           | 64×64 unwraps, one per half                                   |
+| `shulker`  | `single`, `particle`                            | A 64×64 unwrap                                                |
+| `backpack` | `item`, `item_open`                             | 16×16 item textures. `item_open` replaces `item` while the backpack is open |
+
+`particle` is the texture the container breaks into, as on any
+[block](blocks.md#break-particles). Without it a barrel uses its `side`, and a
+chest or shulker a 16×16 piece of the lid cut from its own `single` texture, or
+vanilla's oak planks or shulker box when it declares none.
 
 A chest's halves are **not** the single texture cropped: they are 15 pixels wide
 instead of 14 and laid out differently. A chest that can join into a double and

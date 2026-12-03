@@ -46,6 +46,7 @@ esta es la parte que conviene leer dos veces:
 | Contenido                | Una referencia nombra… | Se escribe                                  |
 |--------------------------|------------------------|---------------------------------------------|
 | Caras de bloque          | una textura            | `minecraft:block/stone`                     |
+| Partículas al romper     | una textura            | `minecraft:block/gold_block`                |
 | Piezas de armadura       | una textura            | `minecraft:item/diamond_helmet`             |
 | Capas de armadura        | una textura            | `othermod:models/armor/su_armadura_layer_1` |
 | Objetos y comida         | una textura            | `minecraft:item/apple`                      |
@@ -89,6 +90,7 @@ olvidas de sus metadatos.
 | `texture.refs.all`   | Texto  | (Bloques simples) Una textura para las seis caras                                                                                                                                                  |
 | `texture.faces`      | Objeto | (Solo bloques) Configuración por cara. Claves: `top`, `bottom`, `north`, `south`, `east`, `west`, `side`, `top_open`                                                                               |
 | `texture.faces.side` | Texto  | Atajo: se aplica a `north`, `south`, `east`, `west` cuando no se declaran individualmente                                                                                                          |
+| `texture.refs.particle` | Texto  | (Bloques y contenedores) La textura en la que se rompe el bloque. Ver [Bloques](blocks.md#partículas-al-romper)                                                                |
 
 > **`refs` frente a `faces`:** `refs` sirve para todo — una textura única con la
 > clave `all`, o texturas por cara con las claves de cara. `faces` es un alias

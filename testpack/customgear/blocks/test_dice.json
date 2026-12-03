@@ -1,0 +1,25 @@
+{
+  "id": "test_dice",
+  "type": "block",
+  "directional": true,
+  "names": {
+    "en_us": "Test Die",
+    "es_es": "Dado de Prueba",
+    "es_mx": "Dado de Prueba"
+  },
+  "destroy_time": 1.0,
+  "required_tool": "axe",
+  "sound": "wood",
+  "map_color": "snow",
+  "texture": {
+    "refs": {
+      "top": "textures/test_dice_1.png",
+      "bottom": "textures/test_dice_6.png",
+      "north": "textures/test_dice_2.png",
+      "south": "textures/test_dice_5.png",
+      "east": "textures/test_dice_3.png",
+      "west": "textures/test_dice_4.png",
+      "particle": "textures/test_dice_particle.png"
+    }
+  }
+}

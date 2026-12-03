@@ -46,6 +46,7 @@ this is the part worth reading twice:
 | Content             | A reference names… | Written as                                  |
 |---------------------|--------------------|---------------------------------------------|
 | Block faces         | a texture          | `minecraft:block/stone`                     |
+| Break particles     | a texture          | `minecraft:block/gold_block`                |
 | Armor pieces        | a texture          | `minecraft:item/diamond_helmet`             |
 | Armor layers        | a texture          | `othermod:models/armor/their_armor_layer_1` |
 | Items and food      | a texture          | `minecraft:item/apple`                      |
@@ -88,6 +89,7 @@ and forget its metadata.
 | `texture.refs.all`   | String | (Simple blocks) One texture for all six faces                                                                                                                             |
 | `texture.faces`      | Object | (Blocks only) Per-face configuration. Keys: `top`, `bottom`, `north`, `south`, `east`, `west`, `side`, `top_open`                                                         |
 | `texture.faces.side` | String | Shortcut: applies to `north`, `south`, `east`, `west` when they are not declared individually                                                                             |
+| `texture.refs.particle` | String | (Blocks and containers) The texture the block breaks into. See [Blocks](blocks.md#break-particles)                                                      |
 
 > **`refs` vs `faces`:** `refs` handles everything — a single texture with the
 > `all` key, or per-face textures with the face keys. `faces` is a legacy alias

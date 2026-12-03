@@ -14,6 +14,7 @@ sustituye lo que hubiera.
 | `blocks/test_ore.json` | `block`, luz, `harvest_level` (pico de hierro o mejor para soltarse), sonido, color de mapa, tags, se funde en `test_gem` |
 | `blocks/test_machine.json` | bloque direccional, texturas por cara, una receta que pide tags (`#c:ingots/iron`, `#c:gems/test`) |
 | `blocks/test_sand.json` | bloque con gravedad, cortapiedras |
+| `blocks/test_dice.json` | un PNG propio en cada cara (un dado: 1 arriba, 2 al frente, las caras opuestas suman 7) y su propio PNG de `particle`, un damero rojo y negro que no tiene ninguna cara |
 | `fluids/test_fluid.json` | `fluid`, tinte (`allow_tint` + `color`), luz, `spread_distance` mayor que el del agua (12), `flow_delay`, `infinite_source`, efectos al contacto, nombres de la cubeta, tag de fluido |
 | `fluids/test_lava.json` | `"behavior": "lava"`: quema (`burn_duration`), se mueve y amortigua caídas como la lava, no ahoga, sonidos de cubeta de lava, `flow_delay` lento, alcance corto, luz máxima, las texturas de la lava (sin tinte), cubeta resistente al fuego, sin fuente infinita |
 | `fluids/test_spring.json` | manantial curativo: `can_drown` false, `fall_damage` 10 (diez bloques de profundidad anulan cualquier caída), regeneración y visión nocturna, teñido de rosa |
@@ -26,7 +27,7 @@ sustituye lo que hubiera.
 | `gear/test_armor.json` | `armor_set`, capas de armadura, efectos por pieza, bono de conjunto, las tres capas de resistencia, una sustitución por pieza, `trimmable` |
 | `gear/test_gecko_armor.json` | armadura 3D de GeckoLib (`geo/test_gecko_armor.geo.json`, una textura vanilla) con capas planas como reserva |
 | `gear/test_invisible_armor.json` | `armor_layers: "transparent"`: puesta, la armadura no dibuja nada; no acepta adornos (el valor por defecto) |
-| `containers/test_barrel.json` | barril, textura de tapa abierta |
+| `containers/test_barrel.json` | barril, textura de tapa abierta, `particle` como referencia (bloque de oro) |
 | `containers/test_chest.json` | cofre, cofres dobles, texturas single/left/right |
 | `containers/test_shulker.json` | shulker, `columns`, conserva el contenido, `required_tool` por defecto (pico) |
 | `containers/test_backpack.json` | mochila, `item` + `item_open` (el saco atado, abierto mientras su pantalla lo está), `accessory_slots` en las dos formas (`back` → Trinkets `chest/back`; `chest/necklace` → Curios `necklace`; `charm` es solo de Curios) |
@@ -42,6 +43,7 @@ sustituye lo que hubiera.
 - El log no tiene errores ni avisos de `[CustomGear]`, salvo el aviso esperado de `spread_distance` de `test_max_reach`. La receta passthrough de Create lleva una condición `mod_loaded`, así que el loader la descarta sin escribir nada en el log.
 - `/customgear recipes` sobre una tolva muestra la receta reemplazada; las manzanas doradas no tienen receta de crafteo; las sillas de montar y las etiquetas se pueden craftear.
 - `test_ore` solo se suelta con un pico de hierro o mejor; `test_sand` cae; `test_machine` mira hacia el jugador.
+- El dado muestra el 1 arriba y el 2 hacia ti al colocarlo, y se rompe en trocitos de damero rojo y negro; el barril se rompe en trocitos de oro.
 - El fluido se coloca, cubre 12 bloques en línea recta en suelo plano contando su fuente (`test_lava`: 4), brilla, se ve verde, envenena y ralentiza; dos fuentes crean una tercera. Se nada en él como en el agua, en los dos loaders.
 - En suelo plano, en línea recta y contando la fuente: `test_water_reach` cubre 8 bloques, como el agua puesta a su lado; `test_max_reach` cubre 32.
 - El magma cubre 4 bloques despacio, da luz 15, se ve como la lava, te prende fuego 8 segundos con debilidad y fatiga minera, y nunca crea una fuente nueva. Dentro te mueves como en la lava (lento, subes saltando, sin postura de nado), nunca te ahogas, y una piscina de un bloque no te salva de una caída alta. Su cubeta sobrevive a la lava y suena como la de lava.

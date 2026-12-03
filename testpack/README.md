@@ -14,6 +14,7 @@ was there.
 | `blocks/test_ore.json` | `block`, light, `harvest_level` (iron pickaxe or better to drop), sound, map colour, tags, smelted into `test_gem` |
 | `blocks/test_machine.json` | directional block, per-face textures, a recipe that asks for tags (`#c:ingots/iron`, `#c:gems/test`) |
 | `blocks/test_sand.json` | falling block, stonecutting |
+| `blocks/test_dice.json` | a PNG of its own on every face (a die: 1 on top, 2 at the front, opposite faces add up to 7) and its own `particle` PNG, a red and black checker no face has |
 | `fluids/test_fluid.json` | `fluid`, tint (`allow_tint` + `color`), light, `spread_distance` past water's (12), `flow_delay`, `infinite_source`, contact effects, bucket names, fluid tag |
 | `fluids/test_lava.json` | `"behavior": "lava"`: burns (`burn_duration`), moves and cushions falls like lava, no drowning, lava's bucket sounds, slow `flow_delay`, short spread, full light, lava's own textures (untinted), fire-resistant bucket, no infinite source |
 | `fluids/test_spring.json` | healing spring: `can_drown` false, `fall_damage` 10 (ten blocks of depth cancel any fall), regeneration and night vision, tinted pink |
@@ -26,7 +27,7 @@ was there.
 | `gear/test_armor.json` | `armor_set`, armor layers, piece effects, set bonus, all three resistance layers, a per-piece override, `trimmable` |
 | `gear/test_gecko_armor.json` | GeckoLib 3D armor (`geo/test_gecko_armor.geo.json`, a vanilla texture) with flat layers as the fallback |
 | `gear/test_invisible_armor.json` | `armor_layers: "transparent"`: worn, the armor draws nothing; not trimmable (the default) |
-| `containers/test_barrel.json` | barrel, open-lid texture |
+| `containers/test_barrel.json` | barrel, open-lid texture, `particle` as a reference (gold block) |
 | `containers/test_chest.json` | chest, double chests, single/left/right textures |
 | `containers/test_shulker.json` | shulker, `columns`, keeps its contents, default `required_tool` (pickaxe) |
 | `containers/test_backpack.json` | backpack, `item` + `item_open` (the tied bundle, open while its screen is), `accessory_slots` in both forms (`back` → Trinkets `chest/back`; `chest/necklace` → Curios `necklace`; `charm` is Curios-only) |
@@ -42,6 +43,7 @@ was there.
 - The log has no `[CustomGear]` errors or warnings, except the expected `spread_distance` warning for `test_max_reach`. The Create passthrough recipe carries a `mod_loaded` condition, so the loader drops it without logging anything.
 - `/customgear recipes` on a hopper shows the replaced recipe; golden apples have no crafting recipe; saddles and name tags can be crafted.
 - `test_ore` drops only to an iron pickaxe or better; `test_sand` falls; `test_machine` faces the player.
+- The die shows 1 on top and 2 facing you when placed, and breaks into red and black checkered bits; the barrel breaks into gold bits.
 - The fluid places, covers 12 blocks in a straight line on flat ground, counting its source (`test_lava`: 4), glows, tints green, poisons and slows; two sources make a third. You swim in it as in water, on both loaders.
 - On flat ground, in a straight line and counting the source: `test_water_reach` covers 8 blocks, like water placed beside it; `test_max_reach` covers 32.
 - The magma covers 4 blocks slowly, lights level 15, looks like lava, sets you on fire for 8 seconds with weakness and mining fatigue, and never makes a new source. Inside it you move as in lava (slow, rising with jump, no swimming pose), never drown, and a one-block-deep pool does not save you from a high fall. Its bucket survives lava and sounds like lava's.

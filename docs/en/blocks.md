@@ -74,6 +74,38 @@ Use `"side"` as a shortcut to apply the same texture to all 4 horizontal faces.
 
 The `"north"` face is the front face — it points toward the player when the block is placed.
 
+## Break Particles
+
+The bits a block breaks into, and the dust kicked up when something walks or
+lands on it, come from a single texture. Without being told, a block picks one
+of its own:
+
+| Block                  | Particle                                                          |
+|------------------------|-------------------------------------------------------------------|
+| One texture (`all`)    | That texture                                                      |
+| Per-face               | The `north` face: the front of a directional block, as a furnace |
+| Barrel                 | Its `side`                                                        |
+| Chest, shulker         | A piece of its own texture (see [Containers](containers.md))      |
+
+When that piece is the wrong one, say a machine whose front is a screen, name
+it with `particle` in `refs`. It takes the same values as a face: a reference
+or a PNG of your own.
+
+```json
+{
+  "texture": {
+    "refs": {
+      "side":     "minecraft:block/smooth_stone",
+      "north":    "textures/machine_screen.png",
+      "particle": "minecraft:block/smooth_stone"
+    }
+  }
+}
+```
+
+`particle` is never a face, so it works with any of the forms above, and on its
+own it does not turn a single-texture block into a per-face one.
+
 ## Falling Block — Example
 
 ```json
@@ -110,6 +142,7 @@ The `"north"` face is the front face — it points toward the player when the bl
 | `texture.refs.block`   | String  | —       | (Simple blocks) Resource location used for all 6 faces                                                                                                                                 |
 | `texture.faces`        | Object  | —       | Per-face texture configuration. Keys: `top`, `bottom`, `north`, `south`, `east`, `west`, `side`                                                                                        |
 | `texture.faces.side`   | String  | —       | Shortcut: applies to `north`, `south`, `east`, `west` if not individually defined                                                                                                      |
+| `texture.refs.particle` | String | —       | The texture the block breaks into. See [Break Particles](#break-particles)                                                                                                            |
 
 > With `harvest_level` ≥ 1, the block behaves like vanilla ore: the wrong tool or a lower tier is slow AND drops nothing. With level 0 (or omitted), `required_tool` only grants mining speed — the block drops with anything, like sand. Works with modded tools that follow vanilla tiers. Note: switching `harvest_level` between 0 and ≥1 requires a restart (the drop requirement is baked at startup); adjusting it between 1–4, or changing `required_tool`, applies with `/customgear reload`.
 

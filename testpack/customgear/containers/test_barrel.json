@@ -18,7 +18,8 @@
       "top": "minecraft:block/barrel_top",
       "top_open": "minecraft:block/barrel_top_open",
       "bottom": "minecraft:block/barrel_bottom",
-      "side": "minecraft:block/stripped_dark_oak_log"
+      "side": "minecraft:block/stripped_dark_oak_log",
+      "particle": "minecraft:block/gold_block"
     }
   },
   "recipe": {

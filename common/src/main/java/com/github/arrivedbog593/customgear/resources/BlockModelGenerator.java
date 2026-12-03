@@ -63,32 +63,64 @@ public final class BlockModelGenerator {
         // and no 'mode' painted, while the same block WITHOUT 'faces' fell to
         // stone even with a perfectly good refs.all. Nobody chose that.
         String all = data.texture != null ? data.texture.allRef() : null;
+        // Null keeps cube_all's own particle: the texture on every face.
+        String particle = particle(pack, data, null);
         if (all == null) {
-            generateBlockWithRef(pack, data.id, DEFAULT_BLOCK);
+            generateBlockWithRef(pack, data.id, DEFAULT_BLOCK, particle);
             return;
         }
 
         switch (TextureRef.kindOf(all)) {
-            case REFERENCE -> generateBlockWithRef(pack, data.id, all);
+            case REFERENCE -> generateBlockWithRef(pack, data.id, all, particle);
             case FILE -> {
                 java.util.Optional<Path> texPath = TextureLoader.resolveUserResource(all);
                 if (texPath.isPresent()) {
                     pack.addTextureWithMeta(blockTextureLoc(data.id), texPath.get());
-                    generateBlockModel(pack, data.id);
-                    generateBlockState(pack, data.id);
-                    generateBlockItemModel(pack, data.id);
+                    generateBlockWithRef(pack, data.id, NAMESPACE + ":block/" + data.id, particle);
                 } else {
                     LOGGER.error("[CustomGear] Block '{}': texture file not found in the config "
                             + "folder or any pack zip: {}", data.id, all);
-                    generateBlockWithRef(pack, data.id, DEFAULT_BLOCK);
+                    generateBlockWithRef(pack, data.id, DEFAULT_BLOCK, particle);
                 }
             }
             case INVALID -> {
                 TextureRef.reportInvalid("Block '" + data.id + "'", "all", all);
-                generateBlockWithRef(pack, data.id, DEFAULT_BLOCK);
+                generateBlockWithRef(pack, data.id, DEFAULT_BLOCK, particle);
             }
-            default -> generateBlockWithRef(pack, data.id, DEFAULT_BLOCK);
+            default -> generateBlockWithRef(pack, data.id, DEFAULT_BLOCK, particle);
         }
+    }
+
+    /**
+     * The texture a block breaks into, from texture.particle, or the fallback
+     * when it declares none or an unusable one. Resolved like a face: a
+     * reference is used as written, a file is copied into the pack.
+     *
+     * @param fallback the sprite to use without one; null leaves the model's
+     *                 parent to choose
+     */
+    private static String particle(PackSink pack, BlockData data, String fallback) {
+        String value = data.texture != null ? data.texture.particleRef() : null;
+        if (value == null) return fallback;
+
+        return switch (TextureRef.kindOf(value)) {
+            case REFERENCE -> value;
+            case FILE -> {
+                String texId = data.id + "_particle";
+                java.util.Optional<Path> texPath = TextureLoader.resolveUserResource(value);
+                if (texPath.isPresent()) {
+                    pack.addTextureWithMeta(blockTextureLoc(texId), texPath.get());
+                    yield NAMESPACE + ":block/" + texId;
+                }
+                LOGGER.error("[CustomGear] Block '{}': particle file not found in the config "
+                        + "folder or any pack zip: {}", data.id, value);
+                yield fallback;
+            }
+            case INVALID -> {
+                TextureRef.reportInvalid("Block '" + data.id + "'", "particle", value);
+                yield fallback;
+            }
+        };
     }
 
     public static void generateBucketModel(PackSink pack, FluidData data) {
@@ -222,7 +254,10 @@ public final class BlockModelGenerator {
         String east   = face(pack, id, "east",   f.east,   f.side, data.id);
         String west   = face(pack, id, "west",   f.west,   f.side, data.id);
 
-        generateCubeModel(pack, id, top, bottom, north, south, east, west);
+        // Without one, the north face: the front of a directional block, which
+        // is what vanilla's furnace and the like break into too.
+        String particle = particle(pack, data, north);
+        generateCubeModel(pack, id, particle, top, bottom, north, south, east, west);
 
         if (data.directional) {
             generateDirectionalBlockState(pack, id);
@@ -269,7 +304,7 @@ public final class BlockModelGenerator {
      * Generates a cube model with different textures per face.
      * Uses minecraft:block/cube parent which allows per-face texture assignment.
      */
-    public static void generateCubeModel(PackSink pack, String blockId,
+    public static void generateCubeModel(PackSink pack, String blockId, String particle,
                                          String top, String bottom,
                                          String north, String south,
                                          String east, String west) {
@@ -286,19 +321,7 @@ public final class BlockModelGenerator {
                 "west":  "%s"
               }
             }
-            """.formatted(north, top, bottom, north, south, east, west);
-        pack.addRaw(blockModelLoc(blockId), json.getBytes(StandardCharsets.UTF_8));
-    }
-
-    public static void generateBlockModel(PackSink pack, String blockId) {
-        String json = """
-            {
-              "parent": "minecraft:block/cube_all",
-              "textures": {
-                "all": "%s:block/%s"
-              }
-            }
-            """.formatted(NAMESPACE, blockId);
+            """.formatted(particle, top, bottom, north, south, east, west);
         pack.addRaw(blockModelLoc(blockId), json.getBytes(StandardCharsets.UTF_8));
     }
 
@@ -347,14 +370,20 @@ public final class BlockModelGenerator {
     }
 
     public static void generateBlockWithRef(PackSink pack, String blockId, String ref) {
+        generateBlockWithRef(pack, blockId, ref, null);
+    }
+
+    /** cube_all with this texture; a non-null particle replaces the one it implies (the same texture). */
+    public static void generateBlockWithRef(PackSink pack, String blockId, String ref, String particle) {
+        String particleLine = particle != null ? ",\n    \"particle\": \"" + particle + "\"" : "";
         String blockJson = """
             {
               "parent": "minecraft:block/cube_all",
               "textures": {
-                "all": "%s"
+                "all": "%s"%s
               }
             }
-            """.formatted(ref);
+            """.formatted(ref, particleLine);
         pack.addRaw(blockModelLoc(blockId), blockJson.getBytes(StandardCharsets.UTF_8));
         generateBlockState(pack, blockId);
         generateBlockItemModel(pack, blockId);
@@ -403,11 +432,11 @@ public final class BlockModelGenerator {
         pack.addRaw(blockStateLoc(id), json.getBytes(StandardCharsets.UTF_8));
 
         // Particles when the chest breaks come from this model, so it points at
-        // a real texture even though its geometry is never drawn: a piece of
-        // the chest's own, or vanilla's oak planks when it declares none.
-        pack.addRaw(blockModelLoc(id), particleModel(
+        // a real texture even though its geometry is never drawn: its own
+        // particle, else a piece of its texture, else vanilla's oak planks.
+        pack.addRaw(blockModelLoc(id), particleModel(particle(pack, data,
                 ContainerTextures.particleSource(data) != null
-                        ? particleSprite(id) : "minecraft:block/oak_planks"));
+                        ? particleSprite(id) : "minecraft:block/oak_planks")));
 
         // builtin/entity hands rendering over to the BEWLR. Parenting to the
         // block model instead would draw the invisible placeholder above.
@@ -470,6 +499,8 @@ public final class BlockModelGenerator {
             if (ContainerData.KIND_SHULKER.equals(kind)) x = 16;
             else if (ContainerData.KIND_CHEST.equals(kind)) x = 14;
             else continue;
+            // One that names its own particle never uses the cut-out piece.
+            if (c.texture != null && c.texture.particleRef() != null) continue;
             String source = ContainerTextures.particleSource(c);
             if (source == null) continue;
             sources.add("""
@@ -491,8 +522,8 @@ public final class BlockModelGenerator {
         BlockData.BlockFaces f = data.texture != null ? data.texture.resolveFaces() : null;
 
         if (f != null && (f.north != null || f.south != null || f.east != null || f.west != null)) {
-            LOGGER.warn("[CustomGear] Container '{}' is a barrel: only 'top', 'bottom', 'side' "
-                    + "and 'top_open' are used. The per-direction faces are ignored.", id);
+            LOGGER.warn("[CustomGear] Container '{}' is a barrel: only 'top', 'bottom', 'side', "
+                    + "'top_open' and 'particle' are used. The per-direction faces are ignored.", id);
         }
 
         String top    = barrelTexture(pack, id, "top",    f == null ? null : f.top,
@@ -512,8 +543,10 @@ public final class BlockModelGenerator {
         String topOpen = barrelTexture(pack, id, "top_open", f == null ? null : f.topOpen,
                 topOpenFallback);
 
-        generateBarrelModel(pack, id,           top,     bottom, side);
-        generateBarrelModel(pack, id + "_open", topOpen, bottom, side);
+        // Without one, cube_bottom_top's own: the side, as vanilla's barrel.
+        String particle = particle(pack, data, side);
+        generateBarrelModel(pack, id,           particle, top,     bottom, side);
+        generateBarrelModel(pack, id + "_open", particle, topOpen, bottom, side);
         generateBarrelBlockState(pack, id);
         generateBlockItemModel(pack, id);
     }
@@ -547,18 +580,19 @@ public final class BlockModelGenerator {
         };
     }
 
-    public static void generateBarrelModel(PackSink pack, String modelId,
+    public static void generateBarrelModel(PackSink pack, String modelId, String particle,
                                            String top, String bottom, String side) {
         String json = """
             {
               "parent": "minecraft:block/cube_bottom_top",
               "textures": {
+                "particle": "%s",
                 "top":    "%s",
                 "bottom": "%s",
                 "side":   "%s"
               }
             }
-            """.formatted(top, bottom, side);
+            """.formatted(particle, top, bottom, side);
         pack.addRaw(blockModelLoc(modelId), json.getBytes(StandardCharsets.UTF_8));
     }
 
@@ -616,11 +650,11 @@ public final class BlockModelGenerator {
         sb.append("\n  }\n}\n");
         pack.addRaw(blockStateLoc(id), sb.toString().getBytes(StandardCharsets.UTF_8));
 
-        // A piece of the shulker's own texture, so a lime shulker breaks into
-        // lime bits rather than the purple of vanilla's undyed box.
-        pack.addRaw(blockModelLoc(id), particleModel(
+        // Its own particle, else a piece of the shulker's texture, so a lime
+        // shulker breaks into lime bits rather than vanilla's undyed purple.
+        pack.addRaw(blockModelLoc(id), particleModel(particle(pack, data,
                 ContainerTextures.particleSource(data) != null
-                        ? particleSprite(id) : "minecraft:block/shulker_box"));
+                        ? particleSprite(id) : "minecraft:block/shulker_box")));
         // builtin/entity hands rendering over to the BEWLR. Parenting to the
         // block model instead would draw the invisible placeholder above.
         String itemModel = """

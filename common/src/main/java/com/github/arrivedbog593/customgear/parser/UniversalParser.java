@@ -699,11 +699,12 @@ public class UniversalParser {
 
         Set<String> valid = switch (data.container.kind()) {
             case ContainerData.KIND_BARREL ->
-                    Set.of("top", "bottom", "side", "north", "south", "east", "west", "top_open");
+                    Set.of("top", "bottom", "side", "north", "south", "east", "west", "top_open",
+                            "particle");
             case ContainerData.KIND_CHEST ->
-                    Set.of("single", "left", "right");
+                    Set.of("single", "left", "right", "particle");
             case ContainerData.KIND_SHULKER ->
-                    Set.of("single");
+                    Set.of("single", "particle");
             case ContainerData.KIND_BACKPACK ->
                     Set.of("item", "item_open");
             default -> Set.of();

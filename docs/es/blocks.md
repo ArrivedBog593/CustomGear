@@ -74,6 +74,38 @@ Usa `"side"` como atajo para aplicar la misma textura a las 4 caras horizontales
 
 La cara `"north"` es la cara frontal — apunta hacia el jugador al colocar el bloque.
 
+## Partículas al romper
+
+Los trocitos en los que se rompe un bloque, y el polvo que levanta algo al
+caminar o caer sobre él, salen de una sola textura. Si no se le indica, el
+bloque elige una de las suyas:
+
+| Bloque                 | Partícula                                                              |
+|------------------------|------------------------------------------------------------------------|
+| Una textura (`all`)    | Esa textura                                                            |
+| Por caras              | La cara `north`: el frente de un bloque direccional, como un horno    |
+| Barril                 | Su `side`                                                              |
+| Cofre, shulker         | Un trozo de su propia textura (ver [Contenedores](containers.md))      |
+
+Cuando ese trozo no es el adecuado, por ejemplo una máquina cuyo frente es una
+pantalla, indícalo con `particle` en `refs`. Admite lo mismo que una cara: una
+referencia o un PNG propio.
+
+```json
+{
+  "texture": {
+    "refs": {
+      "side":     "minecraft:block/smooth_stone",
+      "north":    "textures/pantalla_maquina.png",
+      "particle": "minecraft:block/smooth_stone"
+    }
+  }
+}
+```
+
+`particle` nunca es una cara, así que funciona con cualquiera de las formas de
+arriba, y por sí sola no convierte un bloque de una textura en uno por caras.
+
 ## Falling Block — Example
 
 ```json
@@ -110,6 +142,7 @@ La cara `"north"` es la cara frontal — apunta hacia el jugador al colocar el b
 | `texture.refs.block`   | String  | —           | (Bloques simples) Resource location aplicada a las 6 caras                                                                                                                                                                        |
 | `texture.faces`        | Objeto  | —           | Textura por cara. Claves: `top`, `bottom`, `north`, `south`, `east`, `west`, `side`                                                                                                                                               |
 | `texture.faces.side`   | String  | —           | Atajo: aplica a `north`, `south`, `east`, `west` si no están definidas individualmente                                                                                                                                            |
+| `texture.refs.particle` | String | —           | La textura en la que se rompe el bloque. Ver [Partículas al romper](#partículas-al-romper)                                                                                                                                        |
 
 > Con `harvest_level` ≥ 1, el bloque se comporta como las menas de vanilla: la herramienta equivocada o de nivel menor es lenta Y no suelta nada. Con nivel 0 (u omitido), `required_tool` solo da velocidad de minado — el bloque se obtiene con cualquier cosa, como la arena. Funciona con herramientas de otros mods que sigan los niveles de vanilla. Nota: cambiar `harvest_level` entre 0 y ≥1 requiere reiniciar (el requisito de drops se fija al arrancar); ajustarlo entre 1–4, o cambiar `required_tool`, aplica con `/customgear reload`.
 

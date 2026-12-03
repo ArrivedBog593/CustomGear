@@ -143,6 +143,18 @@ public class BlockData {
             return f;
         }
 
+        /**
+         * The texture the block breaks into, or null to keep the default: the
+         * single texture, the north face (the front of a directional block),
+         * a barrel's side, a piece of a chest's or shulker's own texture.
+         * Read from faces.particle, then refs.particle; it is never a face, so
+         * it does not make refs a per-face declaration.
+         */
+        public String particleRef() {
+            if (faces != null && faces.particle != null) return faces.particle;
+            return refs != null ? refs.get("particle") : null;
+        }
+
         /** The single texture for a whole-cube block, under either key. */
         public String allRef() {
             if (refs == null) return null;
@@ -167,5 +179,11 @@ public class BlockData {
          */
         @SerializedName("top_open")
         public String topOpen;
+        /**
+         * The texture the block breaks into (and shows when walked or landed
+         * on). Not a face: also accepted as refs.particle. See
+         * BlockTextureData.particleRef.
+         */
+        public String particle;
     }
 }

@@ -245,12 +245,18 @@ como siempre.
 Cada tipo acepta claves distintas, y darle a uno las claves equivocadas es un
 error en vez de una textura por defecto en silencio:
 
-| Tipo       | Claves                              | Qué es cada una                                                       |
-|------------|-------------------------------------|-----------------------------------------------------------------------|
-| `barrel`   | `top`, `bottom`, `side`, `top_open` | Caras de bloque, como cualquier bloque. `top_open` es la tapa abierta |
-| `chest`    | `single`, `left`, `right`           | Desplegados de 64×64, uno por mitad                                   |
-| `shulker`  | `single`                            | Un desplegado de 64×64                                                |
-| `backpack` | `item`, `item_open`                 | Texturas de objeto de 16×16. `item_open` sustituye a `item` mientras la mochila está abierta |
+| Tipo       | Claves                                          | Qué es cada una                                                       |
+|------------|-------------------------------------------------|-----------------------------------------------------------------------|
+| `barrel`   | `top`, `bottom`, `side`, `top_open`, `particle` | Caras de bloque, como cualquier bloque. `top_open` es la tapa abierta |
+| `chest`    | `single`, `left`, `right`, `particle`           | Desplegados de 64×64, uno por mitad                                   |
+| `shulker`  | `single`, `particle`                            | Un desplegado de 64×64                                                |
+| `backpack` | `item`, `item_open`                             | Texturas de objeto de 16×16. `item_open` sustituye a `item` mientras la mochila está abierta |
+
+`particle` es la textura en la que se rompe el contenedor, igual que en un
+[bloque](blocks.md#partículas-al-romper). Sin ella, un barril usa su `side`, y un
+cofre o un shulker usan un trozo de 16×16 de la tapa de su propia textura
+(`single`), o los tablones de roble o la caja de shulker de vanilla si no declaran
+ninguna.
 
 Las mitades de un cofre **no** son la textura simple recortada: miden 15 píxeles
 de ancho en vez de 14 y tienen otro desplegado. Un cofre que puede unirse en
