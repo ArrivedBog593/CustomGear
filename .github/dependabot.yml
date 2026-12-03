@@ -1,6 +1,6 @@
-# Keeps the workflow actions and the Gradle wrapper current on their own.
-# Without this, action versions silently rot until a runtime deprecation
-# breaks a release.
+# Keeps the workflow actions, the Gradle wrapper and the two loader plugins
+# current on their own. Without this, versions silently rot until a runtime
+# deprecation breaks a release.
 #
 # Dependabot reads this file from the default branch only, and without
 # target-branch it only updates the default branch. Every branch has its own
@@ -8,10 +8,20 @@
 # ecosystem): add them when a branch is created, remove them when one is
 # dropped.
 #
-# The gradle ecosystem is limited to the wrapper. Left open it would also
-# bump the plugins and libraries in the build scripts (Loom, ModDevGradle,
-# sponge-mixin), which must match each branch's Minecraft version and
-# loaders. The versions in gradle.properties it does not read at all.
+# The gradle ecosystem is limited to the wrapper and the two plugins in the
+# root build.gradle: ModDevGradle and Loom. Neither is tied to a Minecraft
+# version (NeoForge's own version is set in gradle.properties), so their
+# minor and patch releases are safe to propose; a major one can drop old
+# Minecraft versions or need a newer Gradle, so those are left to a person.
+# On a branch whose Minecraft is not obfuscated (26.x), the plugin is
+# net.fabricmc.fabric-loom instead of fabric-loom-remap: name that one in
+# its entry. Other libraries in the build scripts (sponge-mixin) must match
+# the loaders and stay closed, and the versions in gradle.properties
+# Dependabot does not read at all.
+#
+# A plugin pull request is built by the Build workflow like any push, which
+# catches a plugin that no longer compiles or remaps. It does not start the
+# game: run runClient on both loaders before merging one.
 version: 2
 updates:
   - package-ecosystem: "github-actions"
@@ -34,4 +44,19 @@ updates:
       prefix: "chore"
     allow:
       - dependency-name: "gradle-wrapper"
-
+      # A plugin shows up as its id or as its marker
+      # (<id>:<id>.gradle.plugin); the wildcard takes both.
+      - dependency-name: "net.neoforged.moddev*"
+      - dependency-name: "net.fabricmc.fabric-loom-remap*"
+    ignore:
+      - dependency-name: "net.neoforged.moddev*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "net.fabricmc.fabric-loom-remap*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # Both plugins in one pull request, to test them together; the
+      # wrapper keeps its own.
+      loader-plugins:
+        patterns:
+          - "net.neoforged.moddev*"
+          - "net.fabricmc.fabric-loom-remap*"
