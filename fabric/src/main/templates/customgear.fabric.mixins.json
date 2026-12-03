@@ -15,7 +15,9 @@
     "WalkNodeEvaluatorMixin"
   ],
   "client": [
-    "client.LocalPlayerFluidMixin"
+    "client.ItemInHandRendererMixin",
+    "client.LocalPlayerFluidMixin",
+    "client.PlayerRendererMixin"
   ],
   "server": [],
   "injectors": {
