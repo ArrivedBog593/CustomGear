@@ -9,7 +9,7 @@
   "container": {
     "type": "backpack",
     "slots": 9,
-    "accessory_slots": ["head/face", "bracelet"]
+    "accessory_slots": ["head/face", "bracelet", "hands"]
   },
   "texture": {
     "refs": {
