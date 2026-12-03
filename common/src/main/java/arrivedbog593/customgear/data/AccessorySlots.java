@@ -2,6 +2,7 @@ package arrivedbog593.customgear.data;
 
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -26,15 +27,19 @@ public final class AccessorySlots {
             "legs/belt", "feet/shoes", "feet/aglet",
             "hand/glove", "hand/ring", "offhand/glove", "offhand/ring");
 
-    /** Curios slot → the Trinkets slot that means the same. bracelet, charm and curio have none. */
-    private static final Map<String, String> CURIOS_TO_TRINKETS = Map.of(
-            "back", "chest/back",
-            "belt", "legs/belt",
-            "body", "chest/cape",
-            "hands", "hand/glove",
-            "head", "head/hat",
-            "necklace", "chest/necklace",
-            "ring", "hand/ring");
+    /**
+     * Curios slot → the Trinkets slots that mean the same. bracelet, charm and
+     * curio have none. Curios' hands and ring belong to neither hand, so they
+     * stand for Trinkets' slot on each.
+     */
+    private static final Map<String, List<String>> CURIOS_TO_TRINKETS = Map.of(
+            "back", List.of("chest/back"),
+            "belt", List.of("legs/belt"),
+            "body", List.of("chest/cape"),
+            "hands", List.of("hand/glove", "offhand/glove"),
+            "head", List.of("head/hat"),
+            "necklace", List.of("chest/necklace"),
+            "ring", List.of("hand/ring", "offhand/ring"));
 
     /** Trinkets slot → the Curios slot that means the same. face, shoes and aglet have none. */
     private static final Map<String, String> TRINKETS_TO_CURIOS = Map.of(
@@ -67,9 +72,13 @@ public final class AccessorySlots {
         return isTrinketsForm(slot) ? TRINKETS_TO_CURIOS.get(slot) : slot;
     }
 
-    /** The Trinkets slot (group/slot) for this entry, or null when Trinkets has nothing that matches. */
-    public static @Nullable String toTrinkets(String slot) {
-        return isTrinketsForm(slot) ? slot : CURIOS_TO_TRINKETS.get(slot);
+    /**
+     * The Trinkets slots (group/slot) for this entry: the entry itself in
+     * Trinkets form, one per hand for Curios' hands and ring, and empty when
+     * Trinkets has nothing that matches.
+     */
+    public static List<String> toTrinkets(String slot) {
+        return isTrinketsForm(slot) ? List.of(slot) : CURIOS_TO_TRINKETS.getOrDefault(slot, List.of());
     }
 
     /** Whether one of the two mods ships this slot itself. */

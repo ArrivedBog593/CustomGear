@@ -658,7 +658,7 @@ public class UniversalParser {
                                     + "if the container never appears in a slot.",
                             data.id, slot, String.join(", ", new TreeSet<>(AccessorySlots.CURIOS_SLOTS)),
                             String.join(", ", new TreeSet<>(AccessorySlots.TRINKETS_SLOTS)));
-                } else if (AccessorySlots.toCurios(slot) == null || AccessorySlots.toTrinkets(slot) == null) {
+                } else if (AccessorySlots.toCurios(slot) == null || AccessorySlots.toTrinkets(slot).isEmpty()) {
                     // Known to one mod only: fine, but that loader alone will offer it.
                     LOGGER.info("[CustomGear] Container '{}': slot '{}' has no equivalent in {}, so "
                                     + "it can only be worn on {}.", data.id, slot,

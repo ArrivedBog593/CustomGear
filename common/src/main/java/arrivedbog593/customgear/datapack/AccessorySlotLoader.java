@@ -80,8 +80,7 @@ public final class AccessorySlotLoader {
                             "customgear:" + data.id, true);
                 }
 
-                String trinkets = AccessorySlots.toTrinkets(slot);
-                if (trinkets != null) {
+                for (String trinkets : AccessorySlots.toTrinkets(slot)) {
                     trinketsSlots.add(trinkets);
                     tags.add("item", ResourceLocation.fromNamespaceAndPath("trinkets", trinkets),
                             "customgear:" + data.id, true);

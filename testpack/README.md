@@ -30,6 +30,7 @@ was there.
 | `containers/test_chest.json` | chest, double chests, single/left/right textures |
 | `containers/test_shulker.json` | shulker, `columns`, keeps its contents, default `required_tool` (pickaxe) |
 | `containers/test_backpack.json` | backpack, `item` + `item_open` (the tied bundle, open while its screen is), `accessory_slots` in both forms (`back` → Trinkets `chest/back`; `chest/necklace` → Curios `necklace`; `charm` is Curios-only) |
+| `containers/test_satchel.json` | a second backpack, 9 slots, with one slot each mod lacks: Trinkets `head/face` (worn on the face on Fabric) and Curios `bracelet` (worn on the bracelet on NeoForge); with the two backpacks on different slots, each Trinkets tooltip names its own slots |
 | `patches/test_tag_patches.json` | `tag_patch` on damage types, which `test_armor` resists |
 | `patches/test_item_tag_patch.json` | `tag_patch` on items: amethyst joins `#c:gems/test` |
 | `patches/test_recipe_patch.json` | `recipe_patch`: add (plus a Create passthrough that must be skipped without Create), remove, remove_output, replace |
@@ -49,6 +50,6 @@ was there.
 - The armor gives night vision, jump boost and, with all four pieces, Resistance; cactus damage is reduced.
 - The 3D armor shows horns and shoulder pads made of diamond blocks.
 - Containers open, sort and search; two chests join; a shulker keeps its items when broken.
-- The backpack opens with B and can be worn: Curios on NeoForge (back, necklace, charm), Trinkets on Fabric (back, necklace).
+- The backpack opens with B and can be worn: Curios on NeoForge (back, necklace, charm), Trinkets on Fabric (back, necklace). The satchel is worn only on the face on Fabric and only on the bracelet on NeoForge.
 - Undead drop test gems when killed by a player, half the time; a zombie villager or a villager always drops exactly 5, because its exact id beats the undead tag. Cows and pigs sometimes drop the stew, their young never.
 - `/customgear reload` works and keeps everything above.

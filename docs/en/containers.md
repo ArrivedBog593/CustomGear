@@ -161,24 +161,52 @@ Curios on NeoForge, Trinkets on Fabric.
 ```
 
 Write a slot the Curios way, one word (`back`), or the Trinkets way, group and
-slot (`chest/back`). The slots both mods ship are translated for the other one,
-so the same file works on both loaders:
+slot (`chest/back`). Where the other mod has a slot that means the same, the
+name is translated for it, so the same file works on both loaders. Where it has
+none, the slot only exists with the mod that ships it: on the other loader that
+entry does nothing, and the log says so when the pack loads. A backpack that
+lists one slot of each kind, such as `["head/face", "bracelet"]`, is worn on
+the face on Fabric and on the bracelet on NeoForge.
 
-| Curios     | Trinkets         |
-|------------|------------------|
-| `back`     | `chest/back`     |
-| `belt`     | `legs/belt`      |
-| `body`     | `chest/cape`     |
-| `hands`    | `hand/glove`     |
-| `head`     | `head/hat`       |
-| `necklace` | `chest/necklace` |
-| `ring`     | `hand/ring`      |
+These are all the slots Curios ships (NeoForge):
 
-Curios' `bracelet`, `charm` and `curio`, and Trinkets' `head/face`,
-`feet/shoes` and `feet/aglet`, have no counterpart: the backpack can only be
-worn there with the mod that has them, and the log says so. Other names may
-exist if another mod adds them, so an unrecognized one is warned about rather
-than rejected.
+| Curios     | Meant for                  | On Trinkets (Fabric)             |
+|------------|----------------------------|----------------------------------|
+| `back`     | backpacks, wings           | `chest/back`                     |
+| `belt`     | belts                      | `legs/belt`                      |
+| `body`     | capes, cloaks              | `chest/cape`                     |
+| `bracelet` | bracelets                  | none                             |
+| `charm`    | charms, trinkets           | none                             |
+| `curio`    | anything, a generic slot   | none                             |
+| `hands`    | gloves                     | `hand/glove` and `offhand/glove` |
+| `head`     | hats, crowns               | `head/hat`                       |
+| `necklace` | necklaces, amulets         | `chest/necklace`                 |
+| `ring`     | rings                      | `hand/ring` and `offhand/ring`   |
+
+These are all the slots Trinkets ships (Fabric), as group/slot:
+
+| Trinkets         | Meant for                      | On Curios (NeoForge) |
+|------------------|--------------------------------|----------------------|
+| `head/hat`       | hats, crowns                   | `head`               |
+| `head/face`      | masks, glasses                 | none                 |
+| `chest/back`     | backpacks, wings               | `back`               |
+| `chest/cape`     | capes, cloaks                  | `body`               |
+| `chest/necklace` | necklaces, amulets             | `necklace`           |
+| `legs/belt`      | belts                          | `belt`               |
+| `feet/shoes`     | shoes                          | none                 |
+| `feet/aglet`     | shoe accessories               | none                 |
+| `hand/glove`     | gloves, main hand              | `hands`              |
+| `hand/ring`      | rings, main hand               | `ring`               |
+| `offhand/glove`  | gloves, off hand               | `hands`              |
+| `offhand/ring`   | rings, off hand                | `ring`               |
+
+Curios' `hands` and `ring` belong to neither hand, while Trinkets has a glove
+and a ring slot on each. So `hands` fits both glove slots on Fabric, and either
+glove slot fits `hands` on NeoForge; the same goes for `ring`.
+
+Other mods can add more slots to either one. A name that is in neither table is
+used as written for the mod whose form it is in, and the log warns about it
+rather than rejecting it, in case it is a misspelling.
 
 The slots you declare are also **assigned to the player**, so they exist
 without needing another mod to provide them. Only the declared ones — installing

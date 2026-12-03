@@ -1,0 +1,25 @@
+{
+  "id": "test_satchel",
+  "type": "container",
+  "names": {
+    "en_us": "Test Satchel",
+    "es_es": "Zurrón de Prueba",
+    "es_mx": "Morral de Prueba"
+  },
+  "container": {
+    "type": "backpack",
+    "slots": 9,
+    "accessory_slots": ["head/face", "bracelet"]
+  },
+  "texture": {
+    "refs": {
+      "item": "minecraft:item/rabbit_hide",
+      "item_open": "minecraft:item/leather"
+    }
+  },
+  "recipe": {
+    "type": "shaped",
+    "pattern": ["HSH", "H H", "HHH"],
+    "key": { "H": "minecraft:rabbit_hide", "S": "minecraft:string" }
+  }
+}

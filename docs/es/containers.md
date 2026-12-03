@@ -164,24 +164,54 @@ mochila: Curios en NeoForge, Trinkets en Fabric.
 ```
 
 Un espacio se escribe a la manera de Curios, una palabra (`back`), o a la de
-Trinkets, grupo y espacio (`chest/back`). Los espacios que traen ambos mods se
-traducen para el otro, así que el mismo archivo funciona en los dos loaders:
+Trinkets, grupo y espacio (`chest/back`). Si el otro mod tiene un espacio que
+significa lo mismo, el nombre se traduce para él, así que el mismo archivo
+funciona en los dos loaders. Si no lo tiene, el espacio solo existe con el mod
+que lo trae: en el otro loader esa entrada no hace nada, y el log lo indica al
+cargar el pack. Una mochila que lista un espacio de cada tipo, como
+`["head/face", "bracelet"]`, se lleva en la cara en Fabric y en la pulsera en
+NeoForge.
 
-| Curios     | Trinkets         |
-|------------|------------------|
-| `back`     | `chest/back`     |
-| `belt`     | `legs/belt`      |
-| `body`     | `chest/cape`     |
-| `hands`    | `hand/glove`     |
-| `head`     | `head/hat`       |
-| `necklace` | `chest/necklace` |
-| `ring`     | `hand/ring`      |
+Estos son todos los espacios que trae Curios (NeoForge):
 
-`bracelet`, `charm` y `curio` de Curios, y `head/face`, `feet/shoes` y
-`feet/aglet` de Trinkets, no tienen equivalente: la mochila solo puede llevarse
-ahí con el mod que los tiene, y el log lo indica. Pueden existir otros nombres
-si otro mod los añade, así que uno desconocido genera una advertencia en vez de
-rechazarse.
+| Curios     | Pensado para               | En Trinkets (Fabric)             |
+|------------|----------------------------|----------------------------------|
+| `back`     | mochilas, alas             | `chest/back`                     |
+| `belt`     | cinturones                 | `legs/belt`                      |
+| `body`     | capas                      | `chest/cape`                     |
+| `bracelet` | pulseras                   | ninguno                          |
+| `charm`    | amuletos, talismanes       | ninguno                          |
+| `curio`    | cualquier cosa, genérico   | ninguno                          |
+| `hands`    | guantes                    | `hand/glove` y `offhand/glove`   |
+| `head`     | sombreros, coronas         | `head/hat`                       |
+| `necklace` | collares                   | `chest/necklace`                 |
+| `ring`     | anillos                    | `hand/ring` y `offhand/ring`     |
+
+Estos son todos los espacios que trae Trinkets (Fabric), como grupo/espacio:
+
+| Trinkets         | Pensado para                   | En Curios (NeoForge) |
+|------------------|--------------------------------|----------------------|
+| `head/hat`       | sombreros, coronas             | `head`               |
+| `head/face`      | máscaras, gafas                | ninguno              |
+| `chest/back`     | mochilas, alas                 | `back`               |
+| `chest/cape`     | capas                          | `body`               |
+| `chest/necklace` | collares                       | `necklace`           |
+| `legs/belt`      | cinturones                     | `belt`               |
+| `feet/shoes`     | calzado                        | ninguno              |
+| `feet/aglet`     | accesorios del calzado         | ninguno              |
+| `hand/glove`     | guantes, mano principal        | `hands`              |
+| `hand/ring`      | anillos, mano principal        | `ring`               |
+| `offhand/glove`  | guantes, mano secundaria       | `hands`              |
+| `offhand/ring`   | anillos, mano secundaria       | `ring`               |
+
+`hands` y `ring` de Curios no son de ninguna mano en concreto, mientras que
+Trinkets tiene un espacio de guante y otro de anillo en cada mano. Por eso
+`hands` cabe en los dos espacios de guante en Fabric, y cualquiera de los dos
+cabe en `hands` en NeoForge; con `ring` pasa lo mismo.
+
+Otros mods pueden añadir más espacios a cualquiera de los dos. Un nombre que no
+está en ninguna de las dos tablas se usa tal como está escrito para el mod de
+su forma, y el log avisa en vez de rechazarlo, por si es una errata.
 
 Los espacios que declaras también se **asignan al jugador**, así que existen
 sin que otro mod tenga que aportarlos. Solo los declarados — instalar este mod
