@@ -4,12 +4,19 @@
   "package": "arrivedbog593.customgear.fabric.mixin",
   "compatibilityLevel": "JAVA_${java_version}",
   "mixins": [
+    "BucketItemMixin",
     "BuiltInPackSourceAccessor",
+    "EntityFluidMixin",
+    "FloatGoalMixin",
+    "LivingEntityFluidMixin",
     "LivingEntityMixin",
     "PackRepositoryMixin",
-    "ReloadableServerResourcesMixin"
+    "ReloadableServerResourcesMixin",
+    "WalkNodeEvaluatorMixin"
   ],
-  "client": [],
+  "client": [
+    "client.LocalPlayerFluidMixin"
+  ],
   "server": [],
   "injectors": {
     "defaultRequire": 1

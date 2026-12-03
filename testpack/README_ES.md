@@ -41,7 +41,7 @@ sustituye lo que hubiera.
 - El log no tiene errores ni avisos de `[CustomGear]`, salvo el aviso esperado de `spread_distance` de `test_max_reach`. La receta passthrough de Create lleva una condición `mod_loaded`, así que el loader la descarta sin escribir nada en el log.
 - `/customgear recipes` sobre una tolva muestra la receta reemplazada; las manzanas doradas no tienen receta de crafteo; las sillas de montar y las etiquetas se pueden craftear.
 - `test_ore` solo se suelta con un pico de hierro o mejor; `test_sand` cae; `test_machine` mira hacia el jugador.
-- El fluido se coloca, cubre 12 bloques en línea recta en suelo plano contando su fuente (`test_lava`: 4), brilla, se ve verde, envenena y ralentiza; dos fuentes crean una tercera. En Fabric todavía no se puede nadar en él.
+- El fluido se coloca, cubre 12 bloques en línea recta en suelo plano contando su fuente (`test_lava`: 4), brilla, se ve verde, envenena y ralentiza; dos fuentes crean una tercera. Se nada en él como en el agua, en los dos loaders.
 - En suelo plano, en línea recta y contando la fuente: `test_water_reach` cubre 8 bloques, como el agua puesta a su lado; `test_max_reach` cubre 32.
 - El magma cubre 4 bloques despacio, da luz 15, se ve como la lava, te prende fuego 8 segundos con debilidad y fatiga minera, y nunca crea una fuente nueva. Dentro te mueves como en la lava (lento, subes saltando, sin postura de nado), nunca te ahogas, y una piscina de un bloque no te salva de una caída alta. Su cubeta sobrevive a la lava y suena como la de lava.
 - El manantial curativo nunca te ahoga y te cura; cayendo desde muy alto, una piscina de 10 de profundidad te salva siempre, una de 9 casi siempre, y una de 5 te deja más o menos una cuarta parte de la caída.

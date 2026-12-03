@@ -4,8 +4,9 @@ import arrivedbog593.customgear.items.fluids.CustomFluid;
 
 /**
  * What a fluid needs from the loader. NeoForge gives every fluid a FluidType
- * (its name, light, swimming and rendering); Fabric needs nothing beyond the
- * vanilla fluid.
+ * (its name, light, how entities fare inside, rendering). Fabric registers
+ * the vanilla fluid as it is; how entities fare inside comes from its mixins
+ * (EntityFluidMixin and the rest), which call the same FluidPhysics.
  */
 public interface IFluidHelper {
 

@@ -41,7 +41,7 @@ was there.
 - The log has no `[CustomGear]` errors or warnings, except the expected `spread_distance` warning for `test_max_reach`. The Create passthrough recipe carries a `mod_loaded` condition, so the loader drops it without logging anything.
 - `/customgear recipes` on a hopper shows the replaced recipe; golden apples have no crafting recipe; saddles and name tags can be crafted.
 - `test_ore` drops only to an iron pickaxe or better; `test_sand` falls; `test_machine` faces the player.
-- The fluid places, covers 12 blocks in a straight line on flat ground, counting its source (`test_lava`: 4), glows, tints green, poisons and slows; two sources make a third. On Fabric, swimming in it does not work yet.
+- The fluid places, covers 12 blocks in a straight line on flat ground, counting its source (`test_lava`: 4), glows, tints green, poisons and slows; two sources make a third. You swim in it as in water, on both loaders.
 - On flat ground, in a straight line and counting the source: `test_water_reach` covers 8 blocks, like water placed beside it; `test_max_reach` covers 32.
 - The magma covers 4 blocks slowly, lights level 15, looks like lava, sets you on fire for 8 seconds with weakness and mining fatigue, and never makes a new source. Inside it you move as in lava (slow, rising with jump, no swimming pose), never drown, and a one-block-deep pool does not save you from a high fall. Its bucket survives lava and sounds like lava's.
 - The healing spring never drowns you and heals you; falling from high into it, a pool 10 deep always saves you, one 9 deep almost always, and one 5 deep leaves about a quarter of the fall.

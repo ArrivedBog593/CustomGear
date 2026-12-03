@@ -71,6 +71,11 @@ public abstract class CustomFluid extends FlowingFluid {
         return properties;
     }
 
+    /** The source variant, which stands for the whole fluid (source and flowing). */
+    public CustomFluid source() {
+        return (CustomFluid) properties.source.get();
+    }
+
     @Override
     public @NotNull Fluid getFlowing() {
         return properties.flowing.get();

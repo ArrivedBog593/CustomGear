@@ -4,14 +4,20 @@ import arrivedbog593.customgear.data.FluidBehavior;
 import arrivedbog593.customgear.registry.FluidRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.Predicate;
@@ -97,6 +103,152 @@ public final class FluidPhysics {
                 && entity.isFree(motion.x, motion.y + 0.6F - entity.getY() + startY, motion.z)) {
             entity.setDeltaMovement(motion.x, 0.3F, motion.z);
         }
+    }
+
+    /**
+     * "swim" (and "sink", after {@link #pullDown}): vanilla's movement in
+     * water (LivingEntity.travel), for a loader that only moves entities this
+     * way in the water tag. NeoForge runs its own copy of it.
+     *
+     * @param gravity        the gravity travel worked out, slow falling included
+     * @param waterSlowDown  the entity's LivingEntity.getWaterSlowDown()
+     */
+    public static void moveLikeWater(LivingEntity entity, Vec3 travelVector, double gravity,
+                                     float waterSlowDown) {
+        boolean falling = entity.getDeltaMovement().y <= 0.0;
+        double startY = entity.getY();
+        float slowDown = entity.isSprinting() ? 0.9F : waterSlowDown;
+        float speed = 0.02F;
+        float efficiency = (float) entity.getAttributeValue(Attributes.WATER_MOVEMENT_EFFICIENCY);
+        if (!entity.onGround()) {
+            efficiency *= 0.5F;
+        }
+        if (efficiency > 0.0F) {
+            slowDown += (0.54600006F - slowDown) * efficiency;
+            speed += (entity.getSpeed() - speed) * efficiency;
+        }
+        if (entity.hasEffect(MobEffects.DOLPHINS_GRACE)) {
+            slowDown = 0.96F;
+        }
+        entity.moveRelative(speed, travelVector);
+        entity.move(MoverType.SELF, entity.getDeltaMovement());
+        Vec3 motion = entity.getDeltaMovement();
+        if (entity.horizontalCollision && entity.onClimbable()) {
+            motion = new Vec3(motion.x, 0.2, motion.z);
+        }
+        entity.setDeltaMovement(motion.multiply(slowDown, 0.8F, slowDown));
+        Vec3 adjusted = entity.getFluidFallingAdjustedMovement(gravity, falling, entity.getDeltaMovement());
+        entity.setDeltaMovement(adjusted);
+        if (entity.horizontalCollision
+                && entity.isFree(adjusted.x, adjusted.y + 0.6F - entity.getY() + startY, adjusted.z)) {
+            entity.setDeltaMovement(adjusted.x, 0.3F, adjusted.z);
+        }
+    }
+
+    // ── Being inside (for a loader without NeoForge's FluidType) ─────────────
+
+    /** The behavior a fluid of this mod has now, after the last reload. */
+    public static FluidBehavior behaviorOf(CustomFluid fluid) {
+        return FluidRegistry.liveData(fluid.properties().data).behavior();
+    }
+
+    /**
+     * The mod fluid an entity is in and how deep, the deepest if it touches
+     * more than one.
+     */
+    public record Immersion(CustomFluid fluid, double height) {}
+
+    /**
+     * Vanilla's Entity.updateFluidHeightAndDoFluidPushing for the fluids of
+     * this mod: finds how deep the entity stands in each one it touches and,
+     * for those that push, adds their current, each at its own strength.
+     *
+     * @return the fluid it is deepest in, or null if it touches none
+     */
+    public static Immersion scanAndPush(Entity entity) {
+        if (entity.touchingUnloadedChunk()) return null;
+        Level level = entity.level();
+        AABB box = entity.getBoundingBox().deflate(0.001);
+        int minX = Mth.floor(box.minX);
+        int maxX = Mth.ceil(box.maxX);
+        int minY = Mth.floor(box.minY);
+        int maxY = Mth.ceil(box.maxY);
+        int minZ = Mth.floor(box.minZ);
+        int maxZ = Mth.ceil(box.maxZ);
+        boolean pushed = entity.isPushedByFluid();
+
+        Map<CustomFluid, Current> touched = new LinkedHashMap<>(2);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = minX; x < maxX; x++) {
+            for (int y = minY; y < maxY; y++) {
+                for (int z = minZ; z < maxZ; z++) {
+                    pos.set(x, y, z);
+                    FluidState state = level.getFluidState(pos);
+                    if (!(state.getType() instanceof CustomFluid fluid)) continue;
+                    double top = y + state.getHeight(level, pos);
+                    if (top < box.minY) continue;
+                    Current current = touched.computeIfAbsent(fluid.source(), key -> new Current());
+                    current.height = Math.max(top - box.minY, current.height);
+                    if (pushed) {
+                        Vec3 flow = state.getFlow(level, pos);
+                        if (current.height < 0.4) {
+                            flow = flow.scale(current.height);
+                        }
+                        current.flow = current.flow.add(flow);
+                        current.count++;
+                    }
+                }
+            }
+        }
+
+        Immersion deepest = null;
+        for (Map.Entry<CustomFluid, Current> entry : touched.entrySet()) {
+            Current current = entry.getValue();
+            FluidBehavior behavior = behaviorOf(entry.getKey());
+            if (behavior.pushesEntities()) {
+                push(entity, current, pushStrength(behavior, entity));
+            }
+            if (deepest == null || current.height > deepest.height()) {
+                deepest = new Immersion(entry.getKey(), current.height);
+            }
+        }
+        return deepest;
+    }
+
+    private static final class Current {
+        double height;
+        Vec3 flow = Vec3.ZERO;
+        int count;
+    }
+
+    /** The second half of vanilla's updateFluidHeightAndDoFluidPushing. */
+    private static void push(Entity entity, Current current, double strength) {
+        Vec3 flow = current.flow;
+        if (flow.length() <= 0.0) return;
+        if (current.count > 0) {
+            flow = flow.scale(1.0 / current.count);
+        }
+        if (!(entity instanceof Player)) {
+            flow = flow.normalize();
+        }
+        Vec3 motion = entity.getDeltaMovement();
+        flow = flow.scale(strength);
+        if (Math.abs(motion.x) < 0.003 && Math.abs(motion.z) < 0.003 && flow.length() < 0.0045000000000000005) {
+            flow = flow.normalize().scale(0.0045000000000000005);
+        }
+        entity.setDeltaMovement(motion.add(flow));
+    }
+
+    /** The mod fluid covering the entity's eyes, as vanilla's updateFluidOnEyes judges water. */
+    public static CustomFluid fluidAtEyes(Entity entity) {
+        Level level = entity.level();
+        double eyeY = entity.getEyeY();
+        BlockPos pos = BlockPos.containing(entity.getX(), eyeY, entity.getZ());
+        FluidState state = level.getFluidState(pos);
+        if (state.getType() instanceof CustomFluid fluid && pos.getY() + state.getHeight(level, pos) > eyeY) {
+            return fluid.source();
+        }
+        return null;
     }
 
     // ── Fall damage ──────────────────────────────────────────────────────────

@@ -32,6 +32,7 @@ dependencies {
 
     // JEI: shows the generated recipes. Never compiled against.
     modLocalRuntime "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
+    modLocalRuntime "net.mezzdev.config:mezz_config-${minecraft_version}-fabric:${mezz_config_version}"
 
     // Mod Menu: opens the config screen, as NeoForge's Config button does
     // (ModMenuIntegration). Optional for players.
