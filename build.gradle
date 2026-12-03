@@ -9,7 +9,7 @@ plugins {
     // Versions: https://maven.fabricmc.net/net/fabricmc/fabric-loom-remap/net.fabricmc.fabric-loom-remap.gradle.plugin/maven-metadata.xml
     id 'net.fabricmc.fabric-loom-remap' version '1.19.4' apply false
     // Versions: https://projects.neoforged.net/neoforged/moddevgradle
-    id 'net.neoforged.moddev' version '2.0.148' apply false
+    id 'net.neoforged.moddev' version '2.0.149' apply false
 }
 
 // ./gradlew installTestPack: replaces the content folder of every client dev
