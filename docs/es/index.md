@@ -16,7 +16,7 @@
 | [Bloques](blocks.md)                          | Texturas por cara, direccionales, gravedad, requisitos de minado       |
 | [Fluidos](fluids.md)                          | Color, propagación, efectos al contacto, quemado                       |
 | [Contenedores](containers.md)                 | Barriles, cofres, shulkers y mochilas                                  |
-| [Espacios de accesorio](accessory-slots.md)   | Espacios de Curios y Trinkets para ítems y mochilas, cuántos           |
+| [Espacios de accesorio](accessory-slots.md)   | Espacios de Curios, Trinkets y Accessories para ítems y mochilas       |
 | [Texturas y modelos](textures-and-models.md)  | Valores de textura, capas de armadura, modelos 3D con GeckoLib        |
 | [Recetas](recipes.md)                         | Todos los tipos de receta, tags como ingredientes, passthrough         |
 | [Ejemplos de recetas](recipe-examples.md)     | Patches con máquinas de Create, Mekanism y Botania                     |
@@ -83,8 +83,8 @@
 - NeoForge 21.1.x, o Fabric Loader 0.16+ con Fabric API
 - JEI (opcional, recomendado) — las recetas son completamente visibles
 - GeckoLib (opcional) — requerido solo para modelos de armadura en 3D
-- Curios (NeoForge) o Trinkets (Fabric) (opcional) — las mochilas pueden llevarse en un espacio de accesorio
+- Curios (NeoForge), Trinkets (Fabric) o Accessories (ambos) (opcional) — los amuletos, anillos y mochilas pueden llevarse en un espacio de accesorio
 - Los encantamientos de otros mods funcionan automáticamente en ítems encantables
-- Los modelos de cualquier mod instalado pueden referenciarse con el modo `reference`
+- Las texturas y los modelos de cualquier mod instalado se pueden usar en `texture.refs`
 - Los ingredientes de cualquier mod instalado pueden usarse en recetas
 - Multijugador: el servidor y los clientes deben usar la misma versión del mod y archivos de contenido coincidentes (verificado automáticamente al conectar)

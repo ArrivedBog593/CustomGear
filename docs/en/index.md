@@ -16,7 +16,7 @@
 | [Blocks](blocks.md)                         | Per-face textures, directional, gravity, mining requirements   |
 | [Fluids](fluids.md)                         | Color, spread, contact effects, burning                        |
 | [Containers](containers.md)                 | Barrels, chests, shulkers and backpacks                        |
-| [Accessory Slots](accessory-slots.md)       | Curios and Trinkets slots for items and backpacks, how many     |
+| [Accessory Slots](accessory-slots.md)       | Curios, Trinkets and Accessories slots for items and backpacks  |
 | [Textures & Models](textures-and-models.md) | Texture values, armor layers, 3D models with GeckoLib          |
 | [Recipes](recipes.md)                       | Every recipe type, tags as ingredients, passthrough            |
 | [Recipe Examples](recipe-examples.md)       | Patches with Create, Mekanism and Botania machines             |
@@ -83,8 +83,8 @@ New here? [Getting Started](getting-started.md) walks through your first item.
 - NeoForge 21.1.x, or Fabric Loader 0.16+ with Fabric API
 - JEI (optional, recommended) — recipes are fully visible
 - GeckoLib (optional) — required only for 3D armor models
-- Curios (NeoForge) or Trinkets (Fabric) (optional) — backpacks can be worn in an accessory slot
+- Curios (NeoForge), Trinkets (Fabric) or Accessories (both) (optional) — amulets, rings and backpacks can be worn in an accessory slot
 - Modded enchantments work automatically on enchantable items
-- Models from any installed mod can be referenced with `reference` mode
+- Textures and models from any installed mod can be used in `texture.refs`
 - Ingredients from any installed mod can be used in recipes
 - Multiplayer: server and clients must run the same mod version and matching content files (verified automatically at login)

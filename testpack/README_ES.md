@@ -43,7 +43,7 @@ juntos) y solo cubre lo nuevo de 1.1.0. Ver su README.
 | `containers/test_barrel.json` | barril, textura de tapa abierta, `particle` como referencia (bloque de oro) |
 | `containers/test_chest.json` | cofre, cofres dobles, texturas single/left/right |
 | `containers/test_shulker.json` | shulker, `columns`, conserva el contenido, `required_tool` por defecto (pico) |
-| `containers/test_backpack.json` | mochila, `item` + `item_open` (el saco atado, abierto mientras su pantalla lo está), `accessory_slots` en las dos formas (`back` → Trinkets `chest/back`; `chest/necklace` → Curios `necklace`; `charm` es solo de Curios) |
+| `containers/test_backpack.json` | mochila, `item` + `item_open` (el saco atado, abierto mientras su pantalla lo está), `accessory_slots` en las dos formas (`back` → Trinkets `chest/back`; `chest/necklace` → Curios `necklace`; `charm`, que este mod crea en Trinkets como `charm/charm`) |
 | `containers/test_satchel.json` | una segunda mochila, 9 huecos, con un espacio que le falta a cada mod, que este mod crea allí: Trinkets `head/face` (un espacio `face` nuevo en Curios, NeoForge) y Curios `bracelet` (`hand/wrist` nuevo en Trinkets, Fabric), más `hands`, que Curios tiene una vez y Trinkets una por mano (solo `hand/glove`, porque pide uno); con las dos mochilas en espacios distintos, el tooltip de Trinkets de cada una nombra sus espacios |
 | `patches/test_tag_patches.json` | `tag_patch` sobre tipos de daño, que `test_armor` resiste |
 | `patches/test_item_tag_patch.json` | `tag_patch` sobre ítems: la amatista entra en `#c:gems/test` |
@@ -65,6 +65,6 @@ juntos) y solo cubre lo nuevo de 1.1.0. Ver su README.
 - La armadura da visión nocturna, salto y, con las cuatro piezas, Resistencia; el daño del cactus se reduce.
 - La armadura 3D muestra cuernos y hombreras hechas de bloques de diamante.
 - Los contenedores se abren, ordenan y buscan; dos cofres se unen; un shulker conserva sus ítems al romperse.
-- La mochila se abre con B y se puede llevar puesta: Curios en NeoForge (back, necklace, charm), Trinkets en Fabric (back, necklace). El zurrón se pone en la cara y en cualquiera de los dos guantes en Fabric, y en la pulsera y las manos en NeoForge.
+- La mochila se abre con B y se puede llevar puesta: Curios en NeoForge (back, necklace, charm), Trinkets en Fabric (back, necklace, charm). El zurrón se pone en la cara y en cualquiera de los dos guantes en Fabric, y en la pulsera y las manos en NeoForge.
 - Los no-muertos sueltan gemas de prueba cuando los mata un jugador, la mitad de las veces; un aldeano zombi o un aldeano suelta siempre exactamente 5, porque su id exacto gana al tag de no-muertos. Las vacas y los cerdos a veces sueltan el guiso, sus crías nunca.
 - `/customgear reload` funciona y conserva todo lo anterior.
