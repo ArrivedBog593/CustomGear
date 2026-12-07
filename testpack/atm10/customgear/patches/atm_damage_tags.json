@@ -1,0 +1,12 @@
+{
+  "type": "tag_patch",
+  "comment": "Damage from machines of several mods under one tag, so atm_exo_frame resists all of it with one entry.",
+  "registry": "damage_type",
+  "tag": "customgear:atm_machinery",
+  "values": [
+    "create:crush", "create:mechanical_drill", "create:mechanical_saw", "create:mechanical_roller", "create:run_over",
+    "immersiveengineering:sawmill", "immersiveengineering:crushed", "immersiveengineering:sawblade",
+    "railcraft:crusher", "railcraft:bore",
+    "industrialforegoing:mob_slaughter", "mob_grinding_utils:spikes", "spikyspikes:spike", "supplementaries:bamboo_spikes"
+  ]
+}

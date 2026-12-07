@@ -1,0 +1,7 @@
+{
+  "type": "tag_patch",
+  "comment": "Occultism's hostile spirits under one entity tag: atm_exo_frame resists them and atm_sky_gem drops from them.",
+  "registry": "entity_type",
+  "tag": "customgear:atm_spirits",
+  "values": ["occultism:afrit_wild", "occultism:marid_unbound", "occultism:foliot", "occultism:djinni", "occultism:possessed_bee"]
+}

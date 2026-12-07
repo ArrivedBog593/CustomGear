@@ -1,0 +1,62 @@
+{
+  "type": "recipe_patch",
+  "comment": "Recipes for other mods' items, made in a third mod's machine. Each passthrough only loads when the mod of its type is installed.",
+  "add": {
+    "ars_nouveau:source_gem": [
+      {
+        "type": "passthrough",
+        "json": {
+          "type": "immersiveengineering:crusher",
+          "energy": 3200,
+          "input": { "item": "customgear:atm_sky_gem" },
+          "result": { "count": 3, "id": "ars_nouveau:source_gem" }
+        }
+      },
+      {
+        "type": "passthrough",
+        "requires": ["ars_nouveau"],
+        "json": {
+          "type": "create:crushing",
+          "ingredients": [ { "item": "minecraft:amethyst_cluster" } ],
+          "processing_time": 200,
+          "results": [
+            { "count": 2, "id": "ars_nouveau:source_gem" },
+            { "chance": 0.25, "count": 1, "id": "customgear:atm_sky_gem" }
+          ]
+        }
+      }
+    ],
+    "minecraft:lapis_lazuli": {
+      "type": "passthrough",
+      "json": {
+        "type": "mekanism:enriching",
+        "input": { "count": 1, "item": "customgear:atm_sky_gem" },
+        "output": { "count": 4, "id": "minecraft:lapis_lazuli" }
+      }
+    },
+    "customgear:atm_sky_gem": {
+      "type": "passthrough",
+      "json": {
+        "type": "oritech:pulverizer",
+        "ingredients": [ { "item": "minecraft:amethyst_block" } ],
+        "results": [ { "count": 2, "id": "customgear:atm_sky_gem" } ],
+        "time": 100
+      }
+    },
+    "minecraft:experience_bottle": {
+      "type": "passthrough",
+      "json": {
+        "type": "farmersdelight:cutting",
+        "ingredients": [ { "item": "customgear:atm_vitality_crystal" } ],
+        "result": [
+          { "item": { "count": 4, "id": "minecraft:experience_bottle" } },
+          { "chance": 0.5, "item": { "count": 1, "id": "customgear:atm_sky_gem" } }
+        ],
+        "tool": [
+          { "type": "farmersdelight:item_ability", "action": "pickaxe_dig" },
+          { "tag": "minecraft:pickaxes" }
+        ]
+      }
+    }
+  }
+}

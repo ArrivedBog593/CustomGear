@@ -1,0 +1,62 @@
+{
+  "id": "atm_exo_frame",
+  "type": "armor_set",
+  "piece_names": {
+    "en_us": {
+      "helmet": "Exo-Frame Helmet", "chestplate": "Exo-Frame Chestplate",
+      "leggings": "Exo-Frame Leggings", "boots": "Exo-Frame Boots"
+    },
+    "es_es": {
+      "helmet": "Casco de Exoesqueleto", "chestplate": "Peto de Exoesqueleto",
+      "leggings": "Grebas de Exoesqueleto", "boots": "Botas de Exoesqueleto"
+    },
+    "es_mx": {
+      "helmet": "Casco de Exoesqueleto", "chestplate": "Pechera de Exoesqueleto",
+      "leggings": "Pantalones de Exoesqueleto", "boots": "Botas de Exoesqueleto"
+    }
+  },
+  "pieces": {
+    "helmet": { "durability": 520, "defense": 3, "toughness": 2.0, "knockback_resistance": 0.05 },
+    "chestplate": { "durability": 760, "defense": 8, "toughness": 2.0, "knockback_resistance": 0.05 },
+    "leggings": { "durability": 710, "defense": 6, "toughness": 2.0, "knockback_resistance": 0.05 },
+    "boots": {
+      "durability": 610, "defense": 3, "toughness": 2.0, "knockback_resistance": 0.05,
+      "damage_resistances": { "#minecraft:is_fall": 0.4 }
+    }
+  },
+  "damage_resistances": {
+    "#customgear:atm_machinery": 0.25
+  },
+  "attacker_resistances": {
+    "#customgear:atm_spirits": 0.1
+  },
+  "enchantable": true,
+  "enchantability": 12,
+  "set_bonus": {
+    "required_pieces": 4,
+    "effects": [ { "effect": "occultism:step_height", "amplifier": 0 } ]
+  },
+  "texture": {
+    "refs": {
+      "helmet": "oritech:item/exo_helmet",
+      "chestplate": "oritech:item/exo_chestplate",
+      "leggings": "oritech:item/exo_leggings",
+      "boots": "oritech:item/exo_boots"
+    },
+    "armor_layers": {
+      "layer_1": "transparent",
+      "layer_2": "transparent"
+    },
+    "armor_3d": {
+      "model": "oritech:geo/entity/armor/exo_armor.geo.json",
+      "texture": "oritech:textures/entity/armor/exo_armor.png",
+      "animation": "oritech:animations/entity/armor/exo_armor.animation.json"
+    }
+  },
+  "recipes": {
+    "helmet": { "type": "shaped", "pattern": ["SGS", "S S"], "key": { "S": "#c:ingots/steel", "G": "#c:gems/sky" } },
+    "chestplate": { "type": "shaped", "pattern": ["S S", "SGS", "SSS"], "key": { "S": "#c:ingots/steel", "G": "#c:gems/sky" } },
+    "leggings": { "type": "shaped", "pattern": ["SGS", "S S", "S S"], "key": { "S": "#c:ingots/steel", "G": "#c:gems/sky" } },
+    "boots": { "type": "shaped", "pattern": ["S S", "SGS"], "key": { "S": "#c:ingots/steel", "G": "#c:gems/sky" } }
+  }
+}

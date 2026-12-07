@@ -106,8 +106,8 @@ añadirlo no cambia nada, hay que quitarlo:
 Cuando el mismo ID se añade y se quita, **gana la eliminación** — añadir puede
 venir de una regla general, quitar siempre es deliberado. Un aviso nombra el ID.
 
-> Los cambios de tags necesitan `/reload` después de `/customgear reload`. El
-> gestor de tags solo revincula en una recarga de datapacks.
+> `/customgear reload` aplica los cambios de tags: si cambió un tag, recarga
+> él mismo los datapacks. Ver [Comandos](commands.md).
 
 ## Tags comunes
 

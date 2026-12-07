@@ -1,0 +1,29 @@
+{
+  "id": "atm_source_pie",
+  "type": "food",
+  "names": {
+    "en_us": "Source Pie",
+    "es_es": "Tarta de Fuente",
+    "es_mx": "Pay de Fuente"
+  },
+  "nutrition": 8,
+  "saturation": 0.6,
+  "always_edible": true,
+  "on_eat_effects": [
+    { "effect": "ars_nouveau:mana_regen", "amplifier": 1, "duration": 60, "probability": 1.0 },
+    { "effect": "farmersdelight:comfort", "amplifier": 0, "duration": 120, "probability": 1.0 },
+    { "effect": "ars_nouveau:recovery", "amplifier": 0, "duration": 30, "probability": 0.5 }
+  ],
+  "texture": {
+    "refs": { "item": "farmersdelight:item/chocolate_pie_slice" }
+  },
+  "recipe": {
+    "type": "shapeless",
+    "ingredients": [
+      "farmersdelight:pie_crust",
+      "ars_nouveau:source_gem",
+      "minecraft:sweet_berries",
+      "minecraft:sweet_berries"
+    ]
+  }
+}

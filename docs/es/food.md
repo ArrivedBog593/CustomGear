@@ -49,6 +49,7 @@ También se soporta comida instantánea (`eat_duration: 0`) y comida lenta (`eat
 | `nutrition`                    | Int     | 0           | Puntos de hambre restaurados. Pan=5, Carne cocida=8, Manzana de oro=4                     |
 | `saturation`                   | Float   | 0.6         | Modificador de saturación. Pan=0.6, Carne=0.8, Manzana de oro=1.2                         |
 | `always_edible`                | Boolean | false       | Se puede comer aunque la barra de hambre esté llena                                       |
+| `max_stack_size`               | Int     | 64          | Cuántos caben en un stack, de 1 a 99. 1 por defecto en comida con espacios de accesorio o efectos al llevarla. Ver [Ítems y accesorios](items.md#tamaño-del-stack) |
 | `fast_food`                    | Boolean | false       | Se consume más rápido como el alga seca (0.8 s)                                        |
 | `eat_duration`                 | Float   | -1          | Tiempo de consumo en segundos. 0=instantáneo, 1.6=velocidad vanilla normal, 10=muy lento. |
 | `on_eat_effects`               | List    | —           | Efectos aplicados al consumir                                                             |

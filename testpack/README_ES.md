@@ -4,13 +4,25 @@
 
 Un ejemplo de todo lo que hace el mod, con texturas vanilla y un solo PNG
 propio, para que funcione en una instancia de desarrollo sin nada más.
-`./gradlew installTestPack` copia `customgear/` en el cliente de los dos loaders y
-sustituye lo que hubiera.
+`./gradlew installTestPack` copia `customgear/` en el cliente y el servidor de los
+dos loaders y sustituye lo que hubiera (se conservan el `dump/` del servidor y la
+caché).
+
+`atm10/` es un segundo pack, para un modpack real (All the Mods 10 – To the Sky):
+texturas, efectos, tipos de daño y máquinas de otros mods. Ver su README.
+`bmc3/` hace lo mismo en Fabric (Better MC BMC3), centrado en los accesorios a
+través del mod Accessories. Ver su README. `bmc5/` es su equivalente en
+NeoForge (Better MC BMC5: Curios, Accessories y su capa de compatibilidad
+juntos) y solo cubre lo nuevo de 1.1.0. Ver su README.
 
 | Archivo | Cubre |
 |---|---|
 | `items/test_gem.json` | `item`, una textura desde archivo, tags, `fire_resistant`, dos entradas de `mob_drops` (no-muertos, y una excepción por id exacto para los aldeanos; muerte por jugador, saqueo por cantidad), sin forma con `result_count`, horno, alto horno |
-| `items/test_food.json` | `food`, efectos al comer con probabilidad, `eat_duration`, `always_edible`, drops de mobs (saqueo por probabilidad), ahumador, fogata |
+| `items/test_food.json` | `food`, efectos al comer con probabilidad, `eat_duration`, `max_stack_size` 16, `always_edible`, drops de mobs (saqueo por probabilidad), ahumador, fogata |
+| `items/test_amulet.json` | `accessory_slots` (`necklace`): Visión nocturna al llevarlo encima (`inventory_effects`), y Salto II solo puesto (`worn_effects`) |
+| `items/test_ring.json` | `accessory_slots` (`ring`, tamaño 4: 2 por mano en Trinkets): Regeneración I al llevarlo encima o puesto |
+| `items/test_charm.json` | sin espacios, Regeneración II al llevarlo encima: con `test_ring` gana el nivel más alto (II), sin él el anillo vuelve a dar I |
+| `items/test_anklet.json` | `accessory_slots` escrito al estilo Accessories (`anklet`, `shoes`, más `curio`): Curios no trae ninguno de los dos primeros, así que este mod crea allí `anklet` y `feet` (NeoForge); en Fabric son `feet/aglet` y `feet/shoes` de Trinkets, y `curio` crea el genérico `trinket/trinket`, donde también entran `test_amulet` y `test_ring`. Velocidad al llevarla puesta |
 | `blocks/test_ore.json` | `block`, luz, `harvest_level` (pico de hierro o mejor para soltarse), sonido, color de mapa, tags, se funde en `test_gem` |
 | `blocks/test_machine.json` | bloque direccional, texturas por cara, una receta que pide tags (`#c:ingots/iron`, `#c:gems/test`) |
 | `blocks/test_sand.json` | bloque con gravedad, cortapiedras |
@@ -24,6 +36,7 @@ sustituye lo que hubiera.
 | `gear/test_tools.json` | `tool_set`, efecto al sostener, `till_radius` de la azada |
 | `gear/test_weapons.json` | `weapon_set`: espada (herrería), arco, ballesta, escudo |
 | `gear/test_dagger.json` | una `sword` individual, `damage_multiplier` |
+| `gear/test_buckler.json` | un `shield` individual con textura propia (frente azul acero, borde y rombo dorados, dorso oscuro, asa de cuero) y `shield_particle` como referencia (bloque de lapislázuli). El escudo del `weapon_set` mantiene `minecraft:item/shield`, que debe seguir pintando el escudo de vanilla sin aviso |
 | `gear/test_armor.json` | `armor_set`, capas de armadura, efectos por pieza, bono de conjunto, las tres capas de resistencia, una sustitución por pieza, `trimmable` |
 | `gear/test_gecko_armor.json` | armadura 3D de GeckoLib (`geo/test_gecko_armor.geo.json`, una textura vanilla) con capas planas como reserva |
 | `gear/test_invisible_armor.json` | `armor_layers: "transparent"`: puesta, la armadura no dibuja nada; no acepta adornos (el valor por defecto) |
@@ -31,7 +44,7 @@ sustituye lo que hubiera.
 | `containers/test_chest.json` | cofre, cofres dobles, texturas single/left/right |
 | `containers/test_shulker.json` | shulker, `columns`, conserva el contenido, `required_tool` por defecto (pico) |
 | `containers/test_backpack.json` | mochila, `item` + `item_open` (el saco atado, abierto mientras su pantalla lo está), `accessory_slots` en las dos formas (`back` → Trinkets `chest/back`; `chest/necklace` → Curios `necklace`; `charm` es solo de Curios) |
-| `containers/test_satchel.json` | una segunda mochila, 9 huecos, con un espacio que le falta a cada mod: Trinkets `head/face` (en la cara en Fabric) y Curios `bracelet` (en la pulsera en NeoForge), más `hands`, que Curios tiene una vez y Trinkets una por mano (`hand/glove` y `offhand/glove`); con las dos mochilas en espacios distintos, el tooltip de Trinkets de cada una nombra sus espacios |
+| `containers/test_satchel.json` | una segunda mochila, 9 huecos, con un espacio que le falta a cada mod, que este mod crea allí: Trinkets `head/face` (un espacio `face` nuevo en Curios, NeoForge) y Curios `bracelet` (`hand/wrist` nuevo en Trinkets, Fabric), más `hands`, que Curios tiene una vez y Trinkets una por mano (solo `hand/glove`, porque pide uno); con las dos mochilas en espacios distintos, el tooltip de Trinkets de cada una nombra sus espacios |
 | `patches/test_tag_patches.json` | `tag_patch` sobre tipos de daño, que `test_armor` resiste |
 | `patches/test_item_tag_patch.json` | `tag_patch` sobre ítems: la amatista entra en `#c:gems/test` |
 | `patches/test_recipe_patch.json` | `recipe_patch`: añadir (más un passthrough de Create que debe saltarse sin Create), quitar, remove_output, reemplazar |

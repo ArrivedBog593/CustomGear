@@ -4,7 +4,7 @@
 |------------------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `id`             | String  | Unique identifier. Lowercase letters, numbers, and underscores only. 2–64 characters.                                                                                                                     |
 | `type`           | String  | Item type (see Supported Types table)                                                                                                                                                                     |
-| `names`          | Map     | Full item name per language (individual items only — sets use `piece_names`, `tool_names`, or `weapon_names`)                                                                                             |
+| `names`          | Map     | Full item name per language, in any of the game's language codes (`en_us`, `fr_fr`, `ja_jp`...); without the player's, `en_us` is used (individual items only — sets use `piece_names`, `tool_names`, or `weapon_names`)                                                                                             |
 | `enchantable`    | Boolean | Whether the item can be enchanted                                                                                                                                                                         |
 | `enchantability` | Int     | Higher = better enchantments. Iron = 9, Gold = 25, Diamond = 10                                                                                                                                           |
 | `tags`           | List    | Tags this content belongs to, WITHOUT `#` (e.g. `["c:ingots", "c:ingots/ruby"]`). Lets recipes that accept `#that_tag` use it. See [Tags](tags.md). Works on items, food, blocks, fluids and containers (not on sets) |
@@ -16,6 +16,11 @@
 |-------------|--------|-------------------------------------------------------------------------|
 | `effect`    | String | Effect ID in `namespace:effect_name` format (e.g. `minecraft:strength`) |
 | `amplifier` | Int    | Effect level minus 1, from 0 to 255. `0` = Level I, `1` = Level II, etc. The parser rejects anything outside that range, the most the game can save |
+
+Another mod's effects work too (`othermod:some_effect`). If that mod is not
+installed, the effect is skipped and the log says so once; the rest of the
+definition still loads. Vanilla ids are checked when the pack loads, so a typo
+in one is reported straight away.
 
 In the mod's tooltips, levels are written as Roman numerals up to X and as plain
 numbers from 11, where vanilla has no numeral left. Each player can change that

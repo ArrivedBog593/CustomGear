@@ -1,0 +1,40 @@
+{
+  "id": "bmc_gravity_tools",
+  "type": "tool_set",
+  "tool_names": {
+    "en_us": { "pickaxe": "Skyfall Pickaxe", "axe": "Skyfall Axe", "shovel": "Skyfall Shovel", "hoe": "Skyfall Hoe" },
+    "es_es": { "pickaxe": "Pico de Caída Celeste", "axe": "Hacha de Caída Celeste", "shovel": "Pala de Caída Celeste", "hoe": "Azada de Caída Celeste" },
+    "es_mx": { "pickaxe": "Pico de Caída Celeste", "axe": "Hacha de Caída Celeste", "shovel": "Pala de Caída Celeste", "hoe": "Azada de Caída Celeste" }
+  },
+  "tools": {
+    "pickaxe": {
+      "durability": 1500, "attack_damage": 4.0, "attack_speed": 1.2, "mining_speed": 9.0, "harvest_level": 3,
+      "held_effects": [ { "effect": "minecraft:haste", "amplifier": 0 } ]
+    },
+    "axe": { "durability": 1500, "attack_damage": 8.0, "attack_speed": 1.0, "mining_speed": 9.0, "harvest_level": 3 },
+    "shovel": {
+      "durability": 1500, "attack_damage": 4.5, "attack_speed": 1.0, "mining_speed": 9.0, "harvest_level": 3,
+      "held_effects": [ { "effect": "friendsandfoes:reach", "amplifier": 0 } ]
+    },
+    "hoe": {
+      "durability": 1500, "attack_damage": 1.0, "attack_speed": 4.0, "mining_speed": 9.0, "harvest_level": 3,
+      "till_radius": 1
+    }
+  },
+  "enchantable": true,
+  "enchantability": 14,
+  "texture": {
+    "refs": {
+      "pickaxe": "aether:item/gravitite_pickaxe",
+      "axe": "aether:item/gravitite_axe",
+      "shovel": "aether:item/gravitite_shovel",
+      "hoe": "aether:item/gravitite_hoe"
+    }
+  },
+  "recipes": {
+    "pickaxe": { "type": "shaped", "pattern": ["GGG", " S ", " S "], "key": { "G": "#c:gems/bmc_sky", "S": "minecraft:stick" } },
+    "axe": { "type": "shaped", "pattern": ["GG", "GS", " S"], "key": { "G": "#c:gems/bmc_sky", "S": "minecraft:stick" } },
+    "shovel": { "type": "shaped", "pattern": ["G", "S", "S"], "key": { "G": "#c:gems/bmc_sky", "S": "minecraft:stick" } },
+    "hoe": { "type": "shaped", "pattern": ["GG", " S", " S"], "key": { "G": "#c:gems/bmc_sky", "S": "minecraft:stick" } }
+  }
+}

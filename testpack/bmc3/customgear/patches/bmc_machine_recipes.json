@@ -1,0 +1,34 @@
+{
+  "type": "recipe_patch",
+  "comment": "Other mods' items made in a third mod's machine: zanite from Farmer's Delight's cutting board, ambrosium from Better End's alloying furnace.",
+  "add": {
+    "aether:zanite_gemstone": {
+      "type": "passthrough",
+      "json": {
+        "type": "farmersdelight:cutting",
+        "ingredients": [ { "item": "customgear:bmc_sky_shard" } ],
+        "result": [
+          { "item": { "count": 2, "id": "aether:zanite_gemstone" } },
+          { "chance": 0.25, "item": { "count": 1, "id": "aether:ambrosium_shard" } }
+        ],
+        "tool": {
+          "fabric:type": "farmersdelight:item_ability",
+          "action": "pickaxe_dig"
+        }
+      }
+    },
+    "aether:ambrosium_shard": {
+      "type": "passthrough",
+      "json": {
+        "type": "bclib:alloying",
+        "experience": 0.5,
+        "ingredients": [
+          { "item": "minecraft:glowstone_dust" },
+          { "item": "minecraft:honeycomb" }
+        ],
+        "result": { "count": 2, "item": "aether:ambrosium_shard" },
+        "smelttime": 200
+      }
+    }
+  }
+}

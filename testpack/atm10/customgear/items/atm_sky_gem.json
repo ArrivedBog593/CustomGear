@@ -1,0 +1,63 @@
+{
+  "id": "atm_sky_gem",
+  "type": "item",
+  "names": {
+    "en_us": "Sky Gem",
+    "es_es": "Gema del Cielo",
+    "es_mx": "Gema del Cielo"
+  },
+  "tags": ["c:gems", "c:gems/sky"],
+  "mob_drops": [
+    {
+      "entities": ["#minecraft:undead"],
+      "chance": 0.05,
+      "min": 1,
+      "max": 1,
+      "requires_player_kill": true,
+      "looting_mode": "chance"
+    },
+    {
+      "entities": ["#customgear:atm_spirits", "ars_nouveau:*"],
+      "chance": 0.25,
+      "min": 1,
+      "max": 2,
+      "requires_player_kill": true,
+      "looting_mode": "count"
+    }
+  ],
+  "texture": {
+    "refs": { "item": "ars_nouveau:item/source_gem" }
+  },
+  "recipe": [
+    {
+      "type": "passthrough",
+      "json": {
+        "type": "exdeorum:sieve",
+        "ingredient": { "item": "minecraft:dirt" },
+        "mesh": { "item": "exdeorum:string_mesh" },
+        "result": { "count": 1, "id": "customgear:atm_sky_gem" },
+        "result_amount": { "type": "minecraft:binomial", "n": 1.0, "p": 0.05 }
+      }
+    },
+    {
+      "type": "passthrough",
+      "json": {
+        "type": "occultism:spirit_fire",
+        "ingredient": { "item": "minecraft:amethyst_shard" },
+        "result": { "count": 1, "id": "customgear:atm_sky_gem" }
+      }
+    },
+    {
+      "type": "passthrough",
+      "json": {
+        "type": "create:mixing",
+        "heat_requirement": "heated",
+        "ingredients": [
+          { "item": "minecraft:amethyst_shard" },
+          { "item": "minecraft:glowstone_dust" }
+        ],
+        "results": [ { "count": 2, "id": "customgear:atm_sky_gem" } ]
+      }
+    }
+  ]
+}

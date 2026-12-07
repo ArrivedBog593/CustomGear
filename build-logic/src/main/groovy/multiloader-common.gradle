@@ -15,13 +15,10 @@ base {
     archivesName = "${mod_id}-${project.name}"
 }
 
-java {
-    toolchain.languageVersion = JavaLanguageVersion.of(java_version)
-    // Published next to the jar (see publishing below). The loader modules
-    // put common/'s sources in theirs too (multiloader-loader.gradle).
-    withSourcesJar()
-    withJavadocJar()
-}
+// No sources or javadoc jars: the mod is published only as its jar on
+// CurseForge and offers no API to depend on, so they would go nowhere and
+// only slow every build down.
+java.toolchain.languageVersion = JavaLanguageVersion.of(java_version)
 
 // The mcgradleconventions loader attribute: tells which loader each variant
 // and classpath is for, so Gradle never picks another loader's variant of a
@@ -39,7 +36,7 @@ def markLoader = { String configurationName ->
     }
 }
 ext.markLoader = markLoader
-['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements'].each(markLoader)
+['apiElements', 'runtimeElements'].each(markLoader)
 sourceSets.configureEach {
     [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each(markLoader)
 }
@@ -56,7 +53,8 @@ sourceSets.configureEach {
 def versionKeys = ['minecraft_version', 'minecraft_version_range', 'java_version',
                    'neo_version', 'neo_version_range', 'loader_version_range',
                    'fabric_loader_requirement', 'fabric_api_version',
-                   'geckolib_version', 'curios_version', 'trinkets_version', 'jei_version']
+                   'geckolib_version', 'curios_version', 'trinkets_version', 'jei_version',
+                   'accessories_version']
 def metadataProps = new TreeMap<String, String>(providers.gradlePropertiesPrefixedBy('mod_').get())
 versionKeys.each { key ->
     def value = providers.gradleProperty(key).orNull
@@ -210,7 +208,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 // Development-only files that may sit among the resources, kept out of every
-// jar, sources jars included (as in the MDK): Blockbench projects and the
+// jar (as in the MDK): Blockbench projects and the
 // data generators' cache. On the tasks rather than the source set, since the
 // loaders copy common/'s resource folder as a whole.
 def devOnlyResources = ['**/*.bbmodel', '.cache/**', '**/.cache/**']
@@ -221,19 +219,16 @@ tasks.withType(Jar).configureEach {
     exclude(devOnlyResources)
 }
 
-tasks.withType(Javadoc).configureEach {
-    options.encoding = 'UTF-8'
-    // Mixins and Minecraft's own classes are full of what doclint calls
-    // errors (missing @param, @Inject handlers...): a javadoc jar is
-    // published, never a reason to fail the build.
-    options.addStringOption('Xdoclint:none', '-quiet')
-}
-
 // Captured now: with the configuration cache on, the rename closure runs
 // with no project to look mod_id up in.
 def licenseSuffix = "_${mod_id}"
 tasks.withType(Jar).configureEach {
     from(rootProject.file('LICENSE')) {
+        rename { "${it}${licenseSuffix}" }
+    }
+    // Custom Gear only, not in the template: the licenses of the third-party
+    // assets it ships (see the file).
+    from(rootProject.file('THIRD_PARTY_LICENSES')) {
         rename { "${it}${licenseSuffix}" }
     }
 }

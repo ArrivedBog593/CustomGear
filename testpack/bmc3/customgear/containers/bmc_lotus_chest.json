@@ -1,0 +1,24 @@
+{
+  "id": "bmc_lotus_chest",
+  "type": "container",
+  "names": { "en_us": "Lotus Chest", "es_es": "Cofre de Loto", "es_mx": "Cofre de Loto" },
+  "container": {
+    "type": "chest",
+    "slots": 54
+  },
+  "required_tool": "axe",
+  "sound": "wood",
+  "map_color": "wood",
+  "texture": {
+    "refs": {
+      "single": "betterend:entity/chest/end_lotus_chest",
+      "left": "betterend:entity/chest/end_lotus_chest_left",
+      "right": "betterend:entity/chest/end_lotus_chest_right"
+    }
+  },
+  "recipe": {
+    "type": "shaped",
+    "pattern": ["PPP", "PSP", "PPP"],
+    "key": { "P": "#minecraft:planks", "S": "customgear:bmc_sky_shard" }
+  }
+}

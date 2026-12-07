@@ -39,6 +39,8 @@ public final class ModelConstants {
     public static final String DEFAULT_BOW        = "minecraft:item/bow";
     public static final String DEFAULT_CROSSBOW   = "minecraft:item/crossbow";
     public static final String DEFAULT_SHIELD     = "minecraft:item/shield";
+    /** What a shield breaks into without its own: vanilla's shield model's particle. */
+    public static final String DEFAULT_SHIELD_PARTICLE = "minecraft:block/dark_oak_planks";
     /**
      * Default textures for a backpack: vanilla's bundle, closed and tied, and
      * open while its screen is. The names mislead: in 1.21.1 "bundle" is the
@@ -86,6 +88,16 @@ public final class ModelConstants {
     public static ResourceLocation itemTextureLoc(String itemId) {
         return ResourceLocation.fromNamespaceAndPath(
                 NAMESPACE, ITEM_TEXTURE_PATH + itemId + ".png");
+    }
+
+    /**
+     * Where a shield's own texture lands in the dynamic pack. NOT under
+     * entity/shield/: vanilla's shield_patterns atlas stitches that whole
+     * directory, in every namespace, as banner patterns.
+     */
+    public static ResourceLocation shieldTextureLoc(String itemId) {
+        return ResourceLocation.fromNamespaceAndPath(
+                NAMESPACE, "textures/entity/custom_shield/" + itemId + ".png");
     }
 
     public static ResourceLocation blockTextureLoc(String blockId) {

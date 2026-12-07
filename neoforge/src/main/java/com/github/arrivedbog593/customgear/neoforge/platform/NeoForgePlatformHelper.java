@@ -22,6 +22,11 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     }
 
     @Override
+    public boolean hasDynamicBucketModel() {
+        return true;
+    }
+
+    @Override
     public Path getGameDir() {
         return FMLPaths.GAMEDIR.get();
     }

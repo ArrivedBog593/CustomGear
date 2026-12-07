@@ -12,6 +12,17 @@
   "customgear.network.hash_mismatch_warn": "⚠ Tus archivos de Custom Gear difieren de los del servidor. Nombres, tooltips y daño mostrado pueden no coincidir con los valores reales (el combate siempre usa los del servidor). Pídele al dueño el zip actualizado.",
 
   "customgear.command.reload.success": "✓ Items recargados. Presiona F3+T si cambiaste texturas",
+  "customgear.command.reload.success_no_data": "✓ Items recargados, sin recargar los datapacks. Presiona F3+T si cambiaste texturas",
+  "customgear.command.reload.data": "Cambiaron recetas, tags, botín o espacios de accesorio: recargando los datapacks. En un modpack grande el juego puede congelarse unos segundos",
+
+  "curios.identifier.face": "Cara",
+  "curios.identifier.anklet": "Tobillera",
+  "curios.identifier.feet": "Zapatos",
+  "trinkets.slot.hand.wrist": "Muñeca",
+  "trinkets.slot.offhand.wrist": "Muñeca",
+  "trinkets.slot.charm.charm": "Amuleto",
+  "trinkets.slot.trinket.trinket": "Trinket",
+  "accessories.slot.pocket": "Bolsillo",
   "customgear.command.reload.error": "✗ Error al recargar",
   "customgear.command.reload.cooldown": "[CustomGear] Reload en enfriamiento. Espera %ss.",
   "customgear.command.dump.success": "[CustomGear] %s archivos volcados en %s",
@@ -63,8 +74,10 @@
   "customgear.configuration.content_handshake_mode": "Verificación de contenido",
   "customgear.configuration.content_handshake_mode.tooltip": "Qué hacer cuando los archivos JSON de un cliente que se conecta no coinciden con los del servidor.\nENFORCE - desconectarlo con un mensaje explicativo\nWARN - dejarlo entrar, registrarlo y avisarle por chat\nOFF - omitir la comprobación\nSolo cuenta el valor del SERVIDOR.",
 
-  "tooltip.customgear.piece_effects": "Cuando se usa:",
-  "tooltip.customgear.held_effects": "Cuando se sostiene:",
+  "tooltip.customgear.piece_effects": "Al equiparse:",
+  "tooltip.customgear.held_effects": "Al sostenerse:",
+  "tooltip.customgear.inventory_effects": "Al llevarse encima:",
+  "tooltip.customgear.worn_effects": "Al equiparse como accesorio:",
   "tooltip.customgear.set_bonus": "Bono de conjunto (%s piezas):",
 
   "tooltip.customgear.till_radius": "Radio de arado",

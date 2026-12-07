@@ -51,13 +51,19 @@ import java.util.Map;
  *       are skipped: which file wins depends on paths and packaging, so the
  *       hash must cover the winner only. Requires capture() to run after
  *       GlobalIdValidator, on the same ContentRoots.</li>
- *   <li>The .cache subfolder is excluded (matching the parsers' filter), and
- *       packs/ is excluded from the loose walk — its zips are hashed through
- *       their own mounted roots, not as opaque binary files.</li>
+ *   <li>The files are the parsers' own ({@link ParserUtils#isContentFile}):
+ *       the .cache and dump subfolders are excluded, and packs/ is excluded
+ *       from the loose walk — its zips are hashed through their own mounted
+ *       roots, not as opaque binary files.</li>
  *   <li>Only .json files are hashed. Textures and models are deliberately
  *       excluded: the handshake exists to catch STAT desync, and a client
  *       with a different PNG sees a different picture, not different damage.
  *       Enforcing texture equality would kick players over cosmetics.</li>
+ *   <li>For the same reason, the purely visual keys of a definition are
+ *       left out: its names in every language and its texture block (see
+ *       {@link #COSMETIC_KEYS}). A player can translate the server's content
+ *       into their own language, or point it at other textures, and still
+ *       join under ENFORCE.</li>
  * </ul>
  * NOTE: this hashes the SOURCE JSONs (item stats, effects, etc.), which is
  * different from DynamicResourcePack.contentHash() — that one hashes the
@@ -68,6 +74,18 @@ public final class ContentHasher {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("CustomGear");
     private static final Gson GSON = new Gson(); // compact output — no pretty printing
+
+    /**
+     * Top-level keys of a content definition that only change what the
+     * client draws or calls something. Everything under "texture" (item and
+     * block textures, armor layers, the armor_3d model, fluid sprites,
+     * container textures) is read by the client's resources alone; the armor
+     * material it feeds is a direct holder, never registered or synced. A key
+     * NOT listed here is hashed, so a new field errs on the side of matching.
+     */
+    private static final java.util.Set<String> COSMETIC_KEYS = java.util.Set.of(
+            "names", "piece_names", "tool_names", "weapon_names", "bucket_names",
+            "texture");
 
     /**
      * Hash of the content as it was when last (re)loaded by THIS game instance.
@@ -103,7 +121,8 @@ public final class ContentHasher {
 
     /**
      * Walks one root and adds the canonical form of every valid .json to
-     * {@code out}. Excludes .cache (parser parity) and packs/ (zips are
+     * {@code out}. Reads the same files as the parsers
+     * ({@link ParserUtils#isContentFile}: no .cache, dump or packs/; zips are
      * hashed via their own mounted roots, not as binary files).
      * <p>
      * Symlinked files are skipped the same way the parsers skip them: a file
@@ -123,9 +142,7 @@ public final class ContentHasher {
         }
 
         try (var stream = Files.walk(root)) {
-            stream.filter(p -> p.toString().endsWith(".json")
-                            && !root.relativize(p).startsWith(".cache")
-                            && !root.relativize(p).startsWith("packs"))
+            stream.filter(p -> ParserUtils.isContentFile(root, p))
                     .forEach(path -> {
                         if (realFs && !ParserUtils.isSafeChild(path, canonicalRoot)) {
                             LOGGER.warn("[CustomGear] ContentHasher skipping file outside "
@@ -138,6 +155,9 @@ public final class ContentHasher {
                         try {
                             String raw = Files.readString(path, StandardCharsets.UTF_8);
                             JsonElement parsed = JsonParser.parseString(raw);
+                            if (parsed.isJsonObject()) {
+                                COSMETIC_KEYS.forEach(parsed.getAsJsonObject()::remove);
+                            }
                             out.add(GSON.toJson(canonicalize(parsed)));
                         } catch (Exception e) {
                             // Malformed JSON — the parsers skip it on both sides,

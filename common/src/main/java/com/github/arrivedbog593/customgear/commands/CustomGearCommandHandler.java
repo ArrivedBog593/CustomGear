@@ -5,10 +5,13 @@ import com.github.arrivedbog593.customgear.data.BlockData;
 import com.github.arrivedbog593.customgear.data.ContainerContentData;
 import com.github.arrivedbog593.customgear.data.GearData;
 import com.github.arrivedbog593.customgear.datapack.*;
+import com.github.arrivedbog593.customgear.events.AccessorySizeHandler;
 import com.github.arrivedbog593.customgear.events.RecipePatchHandler;
 import com.github.arrivedbog593.customgear.parser.GearParser;
 import com.github.arrivedbog593.customgear.parser.UniversalParser;
 import com.github.arrivedbog593.customgear.registry.*;
+import com.github.arrivedbog593.customgear.client.FluidBucketColors;
+import com.github.arrivedbog593.customgear.client.ShieldTextures;
 import com.github.arrivedbog593.customgear.resources.ContainerTextures;
 import com.github.arrivedbog593.customgear.resources.DiskPackSink;
 import com.github.arrivedbog593.customgear.resources.TextureLoader;
@@ -42,6 +45,8 @@ public class CustomGearCommandHandler {
 
     private static final long RELOAD_COOLDOWN_MS = 5_000L;
     private static final AtomicLong lastReloadTime = new AtomicLong(0L);
+    /** Only to compare two lists of recipe patches; never written anywhere. */
+    private static final com.google.gson.Gson PATCH_GSON = new com.google.gson.Gson();
 
     /** Called by each loader when the server builds its command tree. */
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher,
@@ -69,6 +74,12 @@ public class CustomGearCommandHandler {
                                 Path customgear = CustomGear.configFolder();
 
                                 GlobalIdValidator.Result validated;
+                                // What a datapack reload would read, before and after
+                                // regenerating: when it is the same, that reload (seconds
+                                // of frozen game in a large modpack) is skipped.
+                                String dataBefore = DYNAMIC_PACK.dataHash();
+                                String patchesBefore = PATCH_GSON.toJson(RecipePatchHandler.current());
+                                boolean dataChanged;
 
                                 try (ContentRoots roots = ContentRoots.open(customgear)) {
                                     // 1. Reload all JSONs (loose folder + every zip in packs/)
@@ -110,11 +121,13 @@ public class CustomGearCommandHandler {
                                     RecipePatchLoader.loadAll(DYNAMIC_PACK, universalResult.recipePatches);
                                     RecipePatchHandler.setPatches(universalResult.recipePatches);
 
-                                    // 3.6. Tag files: one shared builder, emitted once at 5.9
+                                    // 3.6. Tag files: one shared builder, emitted once at 5.9.
+                                    // Same order as CustomGear.init(): the builder keeps
+                                    // insertion order, and a different order would make an
+                                    // unchanged pack look changed to dataHash().
                                     TagFileBuilder tagFiles = new TagFileBuilder();
                                     BlockTagLoader.loadAll(tagFiles, allBlocks);
                                     GearTagLoader.loadAll(tagFiles, validated.gear);
-                                    AccessorySlotLoader.loadAll(DYNAMIC_PACK, tagFiles, validated.containers);
 
                                     // 3.7. Generate loot tables (server data)
                                     BlockLootLoader.loadAll(DYNAMIC_PACK, allBlocks);
@@ -123,7 +136,8 @@ public class CustomGearCommandHandler {
                                     ItemTagLoader.loadAll(tagFiles, validated.items, allBlocks, validated.fluids, backpacks);
 
                                     // 3.85. Foreign content declared into tags — same builder
-                                    TagPatchLoader.loadAll(tagFiles, universalResult.tagPatches);
+                                    TagPatchLoader.loadAll(tagFiles, universalResult.tagPatches, true);
+                                    AccessorySlotLoader.loadAll(DYNAMIC_PACK, tagFiles, validated.containers, validated.items);
 
 
                                     // 3.9. Emit every tag file — must come after ALL tag sources
@@ -135,6 +149,9 @@ public class CustomGearCommandHandler {
                                     BlockRegistry.updateBlockData(validated.blocks);
                                     ContainerRegistry.updateContainerData(validated.containers);
                                     ContainerTextures.clearCache();
+                                    // Only touches a map: safe on a dedicated server.
+                                    ShieldTextures.clearCache();
+                                    FluidBucketColors.clearCache();
 
                                     // 5. Atomic swap of the GEAR_MAP
                                     updateGearRegistryAtomic(validated.gear);
@@ -143,26 +160,43 @@ public class CustomGearCommandHandler {
                                     // validate against the reloaded content (zips included)
                                     roots.excludeEntries(validated.dropped);
                                     ContentHasher.capture(roots);
+
+                                    dataChanged = !dataBefore.equals(DYNAMIC_PACK.dataHash())
+                                            || !patchesBefore.equals(PATCH_GSON.toJson(universalResult.recipePatches));
                                 }
 
-                                // 6. Trigger the vanilla data pack reload so the
-                                // regenerated recipes take effect immediately.
-                                //
-                                // Rescan first: reloadPacks works from the repository's
-                                // current view of the packs, and DYNAMIC_PACK was
-                                // repopulated after that view was built. Without this the
-                                // reload reads the previous contents, which is why a second
-                                // /customgear reload appeared to be needed for anything that
-                                // is read once at load — the accessory slot assignment being
-                                // the case that surfaced it.
-                                source.getServer().getPackRepository().reload();
-                                ReloadCommand.reloadPacks(
-                                        source.getServer().getPackRepository().getSelectedIds(),
-                                        source);
+                                if (dataChanged) {
+                                    // Said before the reload: in a large modpack the game
+                                    // stops for seconds and Windows may call it "not
+                                    // responding", which looks like a hang otherwise.
+                                    source.sendSuccess(
+                                            () -> Component.translatable("customgear.command.reload.data"),
+                                            true);
+
+                                    // 6. Trigger the vanilla data pack reload so recipes,
+                                    // tags, loot tables and accessory slots take effect.
+                                    //
+                                    // Rescan first: reloadPacks works from the repository's
+                                    // current view of the packs, and DYNAMIC_PACK was
+                                    // repopulated after that view was built. Without this the
+                                    // reload reads the previous contents.
+                                    source.getServer().getPackRepository().reload();
+                                    ReloadCommand.reloadPacks(
+                                            source.getServer().getPackRepository().getSelectedIds(),
+                                            source);
+                                }
+
+                                // 6.5. Accessories slot sizes are not data (see
+                                // AccessorySlotLoader), so a change to one alone
+                                // reloads nothing above: apply it to everyone here.
+                                source.getServer().getPlayerList().getPlayers()
+                                        .forEach(AccessorySizeHandler::apply);
 
                                 // 7. Notify user
                                 source.sendSuccess(
-                                        () -> Component.translatable("customgear.command.reload.success"),
+                                        () -> Component.translatable(dataChanged
+                                                ? "customgear.command.reload.success"
+                                                : "customgear.command.reload.success_no_data"),
                                         true
                                 );
 
@@ -231,10 +265,10 @@ public class CustomGearCommandHandler {
                                     TagFileBuilder tagFiles = new TagFileBuilder();
                                     BlockTagLoader.loadAll(tagFiles, allBlocks);
                                     GearTagLoader.loadAll(tagFiles, validated.gear);
-                                    AccessorySlotLoader.loadAll(sink, tagFiles, validated.containers);
+                                    AccessorySlotLoader.loadAll(sink, tagFiles, validated.containers, validated.items);
                                     ItemTagLoader.loadAll(tagFiles, validated.items,
                                             allBlocks, validated.fluids, backpacks);
-                                    TagPatchLoader.loadAll(tagFiles, universalResult.tagPatches);
+                                    TagPatchLoader.loadAll(tagFiles, universalResult.tagPatches, true);
                                     tagFiles.emit(sink);
                                 }
 

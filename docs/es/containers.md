@@ -41,7 +41,7 @@ shulker necesitan un renderer, que es lo que les da su animación.
 | `container.max_columns`              | Número   | `12`            | Techo del ancho automático. Se ignora si declaras `columns`                        |
 | `container.keeps_contents`           | Booleano | según el tipo   | Si al romperlo el contenido se guarda en el objeto que suelta                      |
 | `container.openable_when_obstructed` | Booleano | según el tipo   | Si se abre con un bloque sólido estorbando                                         |
-| `container.accessory_slots`          | Lista    | vacía           | (Solo mochilas) Espacios de accesorio donde se puede llevar (Curios o Trinkets)    |
+| `container.accessory_slots`          | Lista    | vacía           | (Solo mochilas) Espacios de accesorio donde se puede llevar (Curios, Trinkets o Accessories)    |
 | `required_tool`                      | Texto    | según el tipo   | Herramienta que lo rompe más rápido, como en un [bloque](blocks.md): `axe` para barriles y cofres, `pickaxe` para shulkers, como en vanilla. `none` para ninguna. Sin `harvest_level` se suelta igual a mano |
 
 ### Campos de bloque
@@ -137,7 +137,7 @@ La tecla busca en este orden:
 
 1. El slot activo de la barra rápida
 2. La mano izquierda
-3. Los espacios de accesorio equipados (Curios o Trinkets)
+3. Los espacios de accesorio equipados (Curios, Trinkets o Accessories)
 4. El resto del inventario, empezando por la barra
 
 Lo equipado gana sobre lo suelto a propósito — quien lleva un anillo de
@@ -150,8 +150,9 @@ pantalla se cierra sola.
 
 ### Espacios de accesorio
 
-`accessory_slots` lista los espacios de accesorio donde se puede llevar esta
-mochila: Curios en NeoForge, Trinkets en Fabric.
+`accessory_slots`, dentro de `container`, lista los espacios de accesorio donde
+se puede llevar esta mochila (Curios en NeoForge, Trinkets en Fabric,
+Accessories en los dos). Puesta, se sigue abriendo con la tecla.
 
 ```json
 {
@@ -163,66 +164,9 @@ mochila: Curios en NeoForge, Trinkets en Fabric.
 }
 ```
 
-Un espacio se escribe a la manera de Curios, una palabra (`back`), o a la de
-Trinkets, grupo y espacio (`chest/back`). Si el otro mod tiene un espacio que
-significa lo mismo, el nombre se traduce para él, así que el mismo archivo
-funciona en los dos loaders. Si no lo tiene, el espacio solo existe con el mod
-que lo trae: en el otro loader esa entrada no hace nada, y el log lo indica al
-cargar el pack. Una mochila que lista un espacio de cada tipo, como
-`["head/face", "bracelet"]`, se lleva en la cara en Fabric y en la pulsera en
-NeoForge.
-
-Estos son todos los espacios que trae Curios (NeoForge):
-
-| Curios     | Pensado para               | En Trinkets (Fabric)             |
-|------------|----------------------------|----------------------------------|
-| `back`     | mochilas, alas             | `chest/back`                     |
-| `belt`     | cinturones                 | `legs/belt`                      |
-| `body`     | capas                      | `chest/cape`                     |
-| `bracelet` | pulseras                   | ninguno                          |
-| `charm`    | amuletos, talismanes       | ninguno                          |
-| `curio`    | cualquier cosa, genérico   | ninguno                          |
-| `hands`    | guantes                    | `hand/glove` y `offhand/glove`   |
-| `head`     | sombreros, coronas         | `head/hat`                       |
-| `necklace` | collares                   | `chest/necklace`                 |
-| `ring`     | anillos                    | `hand/ring` y `offhand/ring`     |
-
-Estos son todos los espacios que trae Trinkets (Fabric), como grupo/espacio:
-
-| Trinkets         | Pensado para                   | En Curios (NeoForge) |
-|------------------|--------------------------------|----------------------|
-| `head/hat`       | sombreros, coronas             | `head`               |
-| `head/face`      | máscaras, gafas                | ninguno              |
-| `chest/back`     | mochilas, alas                 | `back`               |
-| `chest/cape`     | capas                          | `body`               |
-| `chest/necklace` | collares                       | `necklace`           |
-| `legs/belt`      | cinturones                     | `belt`               |
-| `feet/shoes`     | calzado                        | ninguno              |
-| `feet/aglet`     | accesorios del calzado         | ninguno              |
-| `hand/glove`     | guantes, mano principal        | `hands`              |
-| `hand/ring`      | anillos, mano principal        | `ring`               |
-| `offhand/glove`  | guantes, mano secundaria       | `hands`              |
-| `offhand/ring`   | anillos, mano secundaria       | `ring`               |
-
-`hands` y `ring` de Curios no son de ninguna mano en concreto, mientras que
-Trinkets tiene un espacio de guante y otro de anillo en cada mano. Por eso
-`hands` cabe en los dos espacios de guante en Fabric, y cualquiera de los dos
-cabe en `hands` en NeoForge; con `ring` pasa lo mismo.
-
-Otros mods pueden añadir más espacios a cualquiera de los dos. Un nombre que no
-está en ninguna de las dos tablas se usa tal como está escrito para el mod de
-su forma, y el log avisa en vez de rechazarlo, por si es una errata.
-
-Los espacios que declaras también se **asignan al jugador**, así que existen
-sin que otro mod tenga que aportarlos. Solo los declarados — instalar este mod
-para hacer una espada no te llena el inventario de accesorios de espacios
-vacíos.
-
-> Cambiar `accessory_slots` requiere `/reload` **además de** `/customgear reload`.
-> Curios y Trinkets leen su asignación de espacios fuera de la recarga que
-> dispara este mod. El log avisa cuando el conjunto cambia.
-
-Ambos mods son opcionales: sin ellos `accessory_slots` simplemente no hace nada.
+Los ítems aceptan la misma lista. Los nombres de los espacios, cómo se traducen
+entre los tres mods y cómo pedir más espacios están en
+[Espacios de accesorio](accessory-slots.md).
 
 ## Anidamiento
 

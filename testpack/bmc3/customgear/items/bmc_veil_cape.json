@@ -1,0 +1,19 @@
+{
+  "id": "bmc_veil_cape",
+  "type": "item",
+  "names": {
+    "en_us": "Veil Cape",
+    "es_es": "Capa del Velo",
+    "es_mx": "Capa del Velo"
+  },
+  "accessory_slots": ["chest/cape"],
+  "worn_effects": [ { "effect": "betterend:end_veil", "amplifier": 0 } ],
+  "texture": {
+    "refs": { "item": "aether:item/accessories/valkyrie_cape" }
+  },
+  "recipe": {
+    "type": "shaped",
+    "pattern": ["WSW", "WWW", "W W"],
+    "key": { "W": "#minecraft:wool", "S": "customgear:bmc_sky_shard" }
+  }
+}

@@ -4,7 +4,7 @@
 |------------------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `id`             | String  | Identificador único. Solo letras minúsculas, números y guiones bajos. 2–64 caracteres.                                                                                                                                            |
 | `type`           | String  | Tipo de ítem (ver tabla de Tipos soportados)                                                                                                                                                                                      |
-| `names`          | Map     | Nombre completo por idioma (solo para ítems individuales — los sets usan `piece_names`, `tool_names` o `weapon_names`)                                                                                                            |
+| `names`          | Map     | Nombre completo por idioma, con cualquier código de idioma del juego (`en_us`, `fr_fr`, `ja_jp`...); sin el del jugador, se usa `en_us` (solo para ítems individuales — los sets usan `piece_names`, `tool_names` o `weapon_names`)                                                                                                            |
 | `enchantable`    | Boolean | Si el ítem puede ser encantado                                                                                                                                                                                                    |
 | `enchantability` | Int     | Mayor = mejores encantamientos. Hierro = 9, Oro = 25, Diamante = 10                                                                                                                                                               |
 | `tags`           | List    | Tags a los que pertenece este contenido, SIN `#` (p. ej. `["c:ingots", "c:ingots/ruby"]`). Permite que las recetas que aceptan `#ese_tag` lo usen. Ver [Tags](tags.md). Funciona en ítems, comida, bloques, fluidos y contenedores (no en sets) |
@@ -16,6 +16,11 @@
 |-------------|--------|-------------------------------------------------------------------------------|
 | `effect`    | String | ID del efecto en formato `namespace:nombre_efecto` (ej. `minecraft:strength`) |
 | `amplifier` | Int    | Nivel del efecto menos 1, de 0 a 255. `0` = Nivel I, `1` = Nivel II, etc. El parser rechaza lo que quede fuera de ese rango, el máximo que el juego puede guardar |
+
+Los efectos de otros mods también funcionan (`othermod:some_effect`). Si ese mod
+no está instalado, el efecto se omite y el log lo dice una vez; el resto de la
+definición carga igual. Los ids de vanilla se comprueban al cargar el pack, así
+que una errata en uno se avisa en el momento.
 
 En los tooltips del mod, los niveles se escriben con números romanos hasta el X
 y con números normales a partir del 11, donde vanilla ya no tiene numeral. Cada

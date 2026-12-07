@@ -1,0 +1,13 @@
+{
+  "id": "test_charm",
+  "type": "item",
+  "names": {
+    "en_us": "Test Charm",
+    "es_es": "Talismán de Prueba",
+    "es_mx": "Talismán de Prueba"
+  },
+  "inventory_effects": [ { "effect": "minecraft:regeneration", "amplifier": 1 } ],
+  "texture": {
+    "refs": { "item": "minecraft:item/amethyst_shard" }
+  }
+}

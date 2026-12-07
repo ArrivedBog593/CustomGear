@@ -1,0 +1,29 @@
+{
+  "id": "bmc_blood",
+  "type": "fluid",
+  "names": {
+    "en_us": "Ichor",
+    "es_es": "Icor",
+    "es_mx": "Icor"
+  },
+  "bucket_names": {
+    "en_us": "{fluid_name} Bucket",
+    "es_es": "Cubo de {fluid_name}",
+    "es_mx": "Cubeta de {fluid_name}"
+  },
+  "light_level": 4,
+  "flow_delay": 0.5,
+  "spread_distance": 6,
+  "fall_damage": 6,
+  "contact_effect_interval": 1.0,
+  "contact_effects": [
+    { "effect": "minecraft:hunger", "amplifier": 0, "duration": 5 },
+    { "effect": "supplementaries:flammable", "amplifier": 0, "duration": 10 }
+  ],
+  "texture": {
+    "refs": {
+      "still": "biomesoplenty:block/blood_still",
+      "flowing": "biomesoplenty:block/blood_flow"
+    }
+  }
+}

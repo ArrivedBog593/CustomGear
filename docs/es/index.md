@@ -12,9 +12,11 @@
 | [Armas](weapons.md)                           | Espadas, arcos, ballestas, escudos                                     |
 | [Herramientas](tools.md)                      | Picos, hachas, palas, azadones, niveles de cosecha, arado en área      |
 | [Comida](food.md)                             | Nutrición, velocidad al comer, efectos al consumir                     |
+| [Ítems y accesorios](items.md)                | Ítems simples, amuletos: efectos al llevarlos encima o puestos, espacios de accesorio |
 | [Bloques](blocks.md)                          | Texturas por cara, direccionales, gravedad, requisitos de minado       |
 | [Fluidos](fluids.md)                          | Color, propagación, efectos al contacto, quemado                       |
 | [Contenedores](containers.md)                 | Barriles, cofres, shulkers y mochilas                                  |
+| [Espacios de accesorio](accessory-slots.md)   | Espacios de Curios y Trinkets para ítems y mochilas, cuántos           |
 | [Texturas y modelos](textures-and-models.md)  | Valores de textura, capas de armadura, modelos 3D con GeckoLib        |
 | [Recetas](recipes.md)                         | Todos los tipos de receta, tags como ingredientes, passthrough         |
 | [Ejemplos de recetas](recipe-examples.md)     | Patches con máquinas de Create, Mekanism y Botania                     |
@@ -39,12 +41,13 @@
 - **Armas** — espadas, arcos, ballestas y escudos con daño, durabilidad y velocidad de carga personalizados
 - **Herramientas** — picos, hachas, palas y azadones con velocidad de minado, niveles de cosecha y arado en área
 - **Comida** con nutrición, saturación, velocidad al comer y efectos al consumir
+- **Amuletos y accesorios** — ítems que dan efectos al llevarlos encima o puestos en espacios de Curios, Trinkets o Accessories
 - **Bloques** — incluyendo direccionales y con gravedad, con texturas por cara, luz, sonidos y requisitos de minado
 - **Fluidos** con colores personalizados, efectos de contacto y comportamiento de fuego
 
 ### Efectos y Gameplay
 
-- Efectos al sostener, efectos por pieza y bonos de conjunto completo
+- Efectos al sostener, efectos por pieza, bonos de conjunto completo y efectos de ítems llevados encima o puestos
 - **Drops de mobs** — cualquier ítem puede caer de los mobs con probabilidad, cantidad y filtros de entidad configurables (recargable en caliente: balancea tu economía en vivo)
 - Ítems `fire_resistant` que sobreviven al fuego y la lava, como la netherita — funciona en ítems, comida, gear, bloques y cubetas
 - **Armadura transparente** — armadura con stats y efectos completos que no se dibuja sobre el cuerpo

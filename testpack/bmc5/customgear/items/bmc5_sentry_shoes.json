@@ -1,0 +1,14 @@
+{
+  "id": "bmc5_sentry_shoes",
+  "type": "item",
+  "names": {
+    "en_us": "Sentry Shoes",
+    "es_es": "Zapatos del Centinela",
+    "es_mx": "Zapatos del Centinela"
+  },
+  "accessory_slots": ["feet"],
+  "worn_effects": [ { "effect": "minecraft:speed", "amplifier": 0 } ],
+  "texture": {
+    "refs": { "item": "aether:item/armor/sentry_boots" }
+  }
+}

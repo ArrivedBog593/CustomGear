@@ -1,0 +1,14 @@
+{
+  "id": "bmc5_cloud_cape",
+  "type": "item",
+  "names": {
+    "en_us": "Drifting Cape",
+    "es_es": "Capa a la Deriva",
+    "es_mx": "Capa a la Deriva"
+  },
+  "accessory_slots": ["cape"],
+  "worn_effects": [ { "effect": "minecraft:slow_falling", "amplifier": 0 } ],
+  "texture": {
+    "refs": { "item": "deep_aether:item/cloud_cape" }
+  }
+}

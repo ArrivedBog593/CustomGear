@@ -1,0 +1,28 @@
+{
+  "id": "bmc_remedy_stone",
+  "type": "item",
+  "names": {
+    "en_us": "Remedy Stone",
+    "es_es": "Piedra del Remedio",
+    "es_mx": "Piedra del Remedio"
+  },
+  "accessory_slots": ["charm", "curio"],
+  "inventory_effects": [ { "effect": "aether:remedy", "amplifier": 0 } ],
+  "worn_effects": [ { "effect": "minecraft:regeneration", "amplifier": 0 } ],
+  "texture": {
+    "refs": { "item": "aether:item/accessories/regeneration_stone" }
+  },
+  "recipe": {
+    "type": "passthrough",
+    "json": {
+      "type": "bclib:alloying",
+      "experience": 1.0,
+      "ingredients": [
+        { "item": "customgear:bmc_sky_shard" },
+        { "item": "minecraft:glistering_melon_slice" }
+      ],
+      "result": { "count": 1, "item": "customgear:bmc_remedy_stone" },
+      "smelttime": 300
+    }
+  }
+}

@@ -6,15 +6,18 @@ import com.github.arrivedbog593.customgear.resources.TextureRef;
 import com.github.arrivedbog593.customgear.util.GearLookup;
 import com.github.arrivedbog593.customgear.util.TooltipHelper;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.armortrim.ArmorTrim;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -156,6 +159,7 @@ public class CustomArmorItem extends ArmorItem implements DynamicDurability {
                                 @NotNull List<net.minecraft.network.chat.Component> tooltipComponents,
                                 @NotNull net.minecraft.world.item.TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        int before = tooltipComponents.size();
         GearData data = getGearData();
         TooltipHelper.addPieceEffectsTooltip(tooltipComponents, data, piece);
         TooltipHelper.addSetBonusTooltip(tooltipComponents, data);
@@ -165,5 +169,25 @@ public class CustomArmorItem extends ArmorItem implements DynamicDurability {
         if (!TooltipHelper.detailsShown() && TooltipHelper.hasDetails(data, piece)) {
             TooltipHelper.addDetailsHint(tooltipComponents);
         }
+        // Vanilla writes the trim lines ("Upgrade:", pattern, material)
+        // straight after these, with no gap of its own: one blank line keeps
+        // them from reading as part of the last section. Only when there is
+        // a section to end and a trim that will show.
+        if (tooltipComponents.size() > before && showsTrim(stack, context, tooltipFlag)) {
+            tooltipComponents.add(net.minecraft.network.chat.Component.empty());
+        }
+    }
+
+    /**
+     * Whether the stack's trim adds tooltip lines: it may be hidden
+     * (show_in_tooltip false), and ArmorTrim has no getter for that, so ask it.
+     */
+    private static boolean showsTrim(ItemStack stack, Item.TooltipContext context,
+                                     net.minecraft.world.item.TooltipFlag flag) {
+        ArmorTrim trim = stack.get(DataComponents.TRIM);
+        if (trim == null) return false;
+        List<net.minecraft.network.chat.Component> lines = new ArrayList<>();
+        trim.addToTooltip(context, lines::add, flag);
+        return !lines.isEmpty();
     }
 }

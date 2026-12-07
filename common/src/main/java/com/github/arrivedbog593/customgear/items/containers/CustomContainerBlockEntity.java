@@ -4,6 +4,7 @@ import com.github.arrivedbog593.customgear.data.ContainerContentData;
 import com.github.arrivedbog593.customgear.data.components.ContainerContents;
 import com.github.arrivedbog593.customgear.registry.ComponentRegistry;
 import com.github.arrivedbog593.customgear.registry.ContainerRegistry;
+import com.github.arrivedbog593.customgear.util.LiveNames;
 import com.github.arrivedbog593.customgear.menu.CustomContainerMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -129,8 +130,8 @@ public abstract class CustomContainerBlockEntity extends BaseContainerBlockEntit
 
     @Override
     protected @NotNull Component getDefaultName() {
-        // The lang file generated for the block already carries the user's name.
-        return Component.translatable(getBlockState().getBlock().getDescriptionId());
+        // The block's name from the JSON, as its item shows it.
+        return LiveNames.block(getBlockState().getBlock());
     }
 
     @Override

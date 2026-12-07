@@ -1,5 +1,6 @@
 package com.github.arrivedbog593.customgear.data;
 
+import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +38,58 @@ public class ItemData {
     public Map<String, String> names;
 
     public List<RecipeData> recipe;
+
+    // ── Carried and worn effects ─────────────────────────────────────────────
+
+    /**
+     * Accessory slots the item can be worn in: Curios on NeoForge, Trinkets on
+     * Fabric. Same format and translation as a backpack's (see
+     * ContainerData.accessorySlots and AccessorySlots).
+     */
+    @SerializedName("accessory_slots")
+    @JsonAdapter(AccessorySlotEntry.ListAdapter.class)
+    public List<AccessorySlotEntry> accessorySlots;
+
+    /**
+     * Effects while the item is anywhere in the inventory — or worn in an
+     * accessory slot, which counts as carrying it.
+     */
+    @SerializedName("inventory_effects")
+    public List<GearData.EffectData> inventoryEffects;
+
+    /** Effects only while the item is worn in an accessory slot. */
+    @SerializedName("worn_effects")
+    public List<GearData.EffectData> wornEffects;
+
+    /** The slot names, without their sizes. */
+    public List<String> accessorySlots() {
+        return AccessorySlotEntry.names(accessorySlots);
+    }
+
+    public List<AccessorySlotEntry> accessorySlotEntries() {
+        return accessorySlots == null ? List.of() : accessorySlots;
+    }
+
+    /** Vanilla's ceiling for a stack in 1.21 (the max_stack_size component). */
+    public static final int MAX_STACK_LIMIT = 99;
+
+    /**
+     * How many fit in one stack, 1 to 99. Null takes the default: 1 for an
+     * accessory or an item that gives effects — they are meant to be single
+     * pieces, and a stack of ten amulets is still one amulet's effects — and
+     * vanilla's 64 for everything else. Fixed at startup, like every item
+     * property: changing it needs a restart.
+     */
+    @SerializedName("max_stack_size")
+    public Integer maxStackSize;
+
+    public int effectiveMaxStackSize() {
+        if (maxStackSize != null) return Math.clamp(maxStackSize, 1, MAX_STACK_LIMIT);
+        boolean accessory = !accessorySlots().isEmpty()
+                || (inventoryEffects != null && !inventoryEffects.isEmpty())
+                || (wornEffects != null && !wornEffects.isEmpty());
+        return accessory ? 1 : 64;
+    }
 
     // ── Food fields (only used when type = "food") ────────────────────────────
 

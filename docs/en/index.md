@@ -12,9 +12,11 @@
 | [Weapons](weapons.md)                       | Swords, bows, crossbows, shields                               |
 | [Tools](tools.md)                           | Pickaxes, axes, shovels, hoes, harvest tiers, area-tilling     |
 | [Food](food.md)                             | Nutrition, eating speed, on-eat effects                        |
+| [Items & Accessories](items.md)              | Simple items, amulets: effects while carried or worn, accessory slots |
 | [Blocks](blocks.md)                         | Per-face textures, directional, gravity, mining requirements   |
 | [Fluids](fluids.md)                         | Color, spread, contact effects, burning                        |
 | [Containers](containers.md)                 | Barrels, chests, shulkers and backpacks                        |
+| [Accessory Slots](accessory-slots.md)       | Curios and Trinkets slots for items and backpacks, how many     |
 | [Textures & Models](textures-and-models.md) | Texture values, armor layers, 3D models with GeckoLib          |
 | [Recipes](recipes.md)                       | Every recipe type, tags as ingredients, passthrough            |
 | [Recipe Examples](recipe-examples.md)       | Patches with Create, Mekanism and Botania machines             |
@@ -39,12 +41,13 @@ New here? [Getting Started](getting-started.md) walks through your first item.
 - **Weapons** — swords, bows, crossbows, and shields with custom damage, durability, and charge speed
 - **Tools** — pickaxes, axes, shovels, and hoes with mining speed, harvest tiers, and area-tilling
 - **Food items** with nutrition, saturation, eating speed, and on-eating effects
+- **Amulets and accessories** — items that give effects while carried, or worn in Curios, Trinkets or Accessories slots
 - **Blocks** — including directional and gravity-affected, with per-face textures, light, sounds, and mining requirements
 - **Fluids** with custom colors, contact effects, and burning behavior
 
 ### Effects & Gameplay
 
-- Held effects, piece effects, and full-set bonuses
+- Held effects, piece effects, full-set bonuses, and effects from carried or worn items
 - **Mob drops** — any item can drop from mobs with configurable chance, count, and entity filters (hot-reloadable: balance your economy live)
 - `fire_resistant` items that survive fire and lava, like netherite — works on items, food, gear, blocks, and buckets
 - **Transparent armor** — armor with full stats and effects that draws nothing on the body

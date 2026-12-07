@@ -1,0 +1,15 @@
+{
+  "id": "bmc5_remedy_stone",
+  "type": "item",
+  "names": {
+    "en_us": "Remedy Stone",
+    "es_es": "Piedra del Remedio",
+    "es_mx": "Piedra del Remedio"
+  },
+  "accessory_slots": ["charm", "curio"],
+  "inventory_effects": [ { "effect": "aether:remedy", "amplifier": 0 } ],
+  "worn_effects": [ { "effect": "minecraft:regeneration", "amplifier": 0 } ],
+  "texture": {
+    "refs": { "item": "aether:item/accessories/regeneration_stone" }
+  }
+}

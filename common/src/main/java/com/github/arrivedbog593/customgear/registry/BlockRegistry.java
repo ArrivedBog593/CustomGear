@@ -4,7 +4,6 @@ import com.github.arrivedbog593.customgear.data.BlockData;
 import com.github.arrivedbog593.customgear.items.blocks.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import com.github.arrivedbog593.customgear.platform.registration.RegistryEntry;
@@ -59,19 +58,19 @@ public class BlockRegistry {
             RegistryEntry<CustomDirectionalBlock> blockHolder =
                     BLOCKS.register(data.id, () -> new CustomDirectionalBlock(data));
             BLOCK_ITEMS.register(data.id, () ->
-                    new BlockItem(blockHolder.get(), blockItemProps(data)));
+                    new CustomBlockItem(blockHolder.get(), blockItemProps(data)));
             LOGGER.info("[CustomGear] Directional block registered: {}", data.id);
         } else if (data.gravity) {
             RegistryEntry<CustomFallingBlock> blockHolder =
                     BLOCKS.register(data.id, () -> new CustomFallingBlock(data));
             BLOCK_ITEMS.register(data.id, () ->
-                    new BlockItem(blockHolder.get(), blockItemProps(data)));
+                    new CustomBlockItem(blockHolder.get(), blockItemProps(data)));
             LOGGER.info("[CustomGear] Falling block registered: {}", data.id);
         } else {
             RegistryEntry<CustomBlock> blockHolder =
                     BLOCKS.register(data.id, () -> new CustomBlock(data));
             BLOCK_ITEMS.register(data.id, () ->
-                    new BlockItem(blockHolder.get(), blockItemProps(data)));
+                    new CustomBlockItem(blockHolder.get(), blockItemProps(data)));
             LOGGER.info("[CustomGear] Block registered: {}", data.id);
         }
         ResourceLocation loc = ResourceLocation.fromNamespaceAndPath("customgear", data.id);

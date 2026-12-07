@@ -1,0 +1,64 @@
+{
+  "id": "bmc_diving_suit",
+  "type": "armor_set",
+  "piece_names": {
+    "en_us": {
+      "helmet": "Abyssal Diving Helmet", "chestplate": "Abyssal Diving Suit",
+      "leggings": "Abyssal Diving Leggings", "boots": "Abyssal Diving Boots"
+    },
+    "es_es": {
+      "helmet": "Casco de Buzo Abisal", "chestplate": "Traje de Buzo Abisal",
+      "leggings": "Grebas de Buzo Abisal", "boots": "Botas de Buzo Abisal"
+    },
+    "es_mx": {
+      "helmet": "Casco de Buzo Abisal", "chestplate": "Traje de Buzo Abisal",
+      "leggings": "Pantalones de Buzo Abisal", "boots": "Botas de Buzo Abisal"
+    }
+  },
+  "pieces": {
+    "helmet": {
+      "durability": 400, "defense": 3, "toughness": 1.0, "knockback_resistance": 0.0,
+      "damage_resistances": { "#minecraft:is_drowning": 0.5 }
+    },
+    "chestplate": { "durability": 560, "defense": 7, "toughness": 1.0, "knockback_resistance": 0.0 },
+    "leggings": { "durability": 520, "defense": 5, "toughness": 1.0, "knockback_resistance": 0.0 },
+    "boots": { "durability": 460, "defense": 3, "toughness": 1.0, "knockback_resistance": 0.0 }
+  },
+  "damage_resistances": {
+    "deeperdarker:bite": 0.25,
+    "the_bumblezone:spikes": 0.2,
+    "biomesoplenty:bramble": 0.25
+  },
+  "enchantable": true,
+  "enchantability": 10,
+  "piece_effects": {
+    "helmet": [ { "effect": "minecraft:water_breathing", "amplifier": 0 } ]
+  },
+  "set_bonus": {
+    "required_pieces": 4,
+    "effects": [ { "effect": "minecraft:dolphins_grace", "amplifier": 0 } ]
+  },
+  "texture": {
+    "refs": {
+      "helmet": "hybrid-aquatic:item/diving_helmet",
+      "chestplate": "hybrid-aquatic:item/diving_suit",
+      "leggings": "hybrid-aquatic:item/diving_leggings",
+      "boots": "hybrid-aquatic:item/diving_boots"
+    },
+    "armor_layers": {
+      "layer_1": "transparent",
+      "layer_2": "transparent"
+    },
+    "armor_3d": {
+      "model": "hybrid-aquatic:geo/item/armor/diving_armor.geo.json",
+      "texture": "hybrid-aquatic:textures/item/armor/diving_armor.png",
+      "animation": "hybrid-aquatic:armor/diving_armor.animation.json"
+    }
+  },
+  "recipes": {
+    "helmet": { "type": "shaped", "pattern": ["CSC", "CGC"], "key": { "C": "minecraft:copper_ingot", "S": "customgear:bmc_sky_shard", "G": "minecraft:glass_pane" } },
+    "chestplate": { "type": "shaped", "pattern": ["C C", "CSC", "CCC"], "key": { "C": "minecraft:copper_ingot", "S": "customgear:bmc_sky_shard" } },
+    "leggings": { "type": "shaped", "pattern": ["CSC", "C C", "C C"], "key": { "C": "minecraft:copper_ingot", "S": "customgear:bmc_sky_shard" } },
+    "boots": { "type": "shaped", "pattern": ["C C", "CSC"], "key": { "C": "minecraft:copper_ingot", "S": "customgear:bmc_sky_shard" } }
+  }
+}

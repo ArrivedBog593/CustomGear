@@ -31,6 +31,20 @@ public final class EntityMatcher {
 
     private EntityMatcher() {}
 
+    /**
+     * Whether a key has one of the forms {@link #matches} understands: "all",
+     * "player:Name" or "player:*", "#namespace:tag", "namespace:*" or an
+     * exact "namespace:id". Says nothing about whether the entity exists.
+     */
+    public static boolean isWellFormed(String key) {
+        if (key == null || key.isBlank()) return false;
+        if (key.equals("all")) return true;
+        if (key.startsWith(PLAYER_PREFIX)) return key.length() > PLAYER_PREFIX.length();
+        if (key.startsWith("#")) return ResourceLocation.tryParse(key.substring(1)) != null;
+        if (key.endsWith(":*")) return ResourceLocation.isValidNamespace(key.substring(0, key.length() - 2));
+        return ResourceLocation.tryParse(key) != null;
+    }
+
     /** True if the entity matches the given key. */
     public static boolean matches(String key, Entity entity) {
         if (key == null || key.isBlank() || entity == null) return false;

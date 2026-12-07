@@ -10,6 +10,7 @@
   "saturation": 0.8,
   "always_edible": true,
   "eat_duration": 3,
+  "max_stack_size": 16,
   "on_eat_effects": [
     { "effect": "minecraft:regeneration", "amplifier": 1, "duration": 10, "probability": 1.0 },
     { "effect": "minecraft:speed", "amplifier": 0, "duration": 30, "probability": 0.5 }

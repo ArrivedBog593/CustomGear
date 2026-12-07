@@ -1,7 +1,9 @@
 package com.github.arrivedbog593.customgear.items.blocks;
 
 import com.github.arrivedbog593.customgear.data.BlockData;
+import com.github.arrivedbog593.customgear.util.LiveNames;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
@@ -28,6 +30,12 @@ public class CustomDirectionalBlock extends HorizontalDirectionalBlock {
         // Register the default state with facing=north
         this.registerDefaultState(
                 this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    /** From the JSON, like items: a /customgear reload renames it at once. */
+    @Override
+    public @NotNull MutableComponent getName() {
+        return LiveNames.block(this);
     }
 
     @Override

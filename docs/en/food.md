@@ -49,6 +49,7 @@ Instant food (`eat_duration: 0`) and slow food (`eat_duration: 10` = 10 seconds)
 | `nutrition`                    | Int     | 0       | Hunger points restored. Bread=5, Cooked beef=8, Golden apple=4                                            |
 | `saturation`                   | Float   | 0.6     | Saturation modifier. Bread=0.6, Cooked beef=0.8, Golden apple=1.2                                         |
 | `always_edible`                | Boolean | false   | Can eat even when the hunger bar is full                                                                  |
+| `max_stack_size`               | Int     | 64      | How many fit in one stack, 1 to 99. 1 by default for food with accessory slots or carried effects. See [Items & Accessories](items.md#stack-size) |
 | `fast_food`                    | Boolean | false   | Consumed faster like dried kelp (0.8 s)                                                                |
 | `eat_duration`                 | Float   | -1      | Consumption time in seconds. 0=instant, 1.6=normal vanilla, 10=very slow. Overrides `fast_food` when set. |
 | `on_eat_effects`               | List    | —       | Effects applied on consumption                                                                            |

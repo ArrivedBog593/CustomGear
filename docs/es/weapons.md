@@ -49,7 +49,7 @@
       "sword":    "minecraft:item/netherite_sword",
       "bow":      "minecraft:item/bow",
       "crossbow": "minecraft:item/crossbow",
-      "shield":   "minecraft:item/shield"
+      "shield":   "minecraft:entity/shield_base_nopattern"
     }
   },
   "recipes": {
@@ -135,6 +135,32 @@
   }
 }
 ```
+
+## Escudo individual — Ejemplo completo
+
+```json
+{
+  "id": "mi_escudo",
+  "type": "shield",
+  "names": {
+    "en_us": "My Custom Shield",
+    "es_mx": "Mi Escudo Personalizado"
+  },
+  "durability": 336,
+  "enchantable": true,
+  "enchantability": 15,
+  "texture": {
+    "refs": {
+      "shield":          "textures/mi_escudo.png",
+      "shield_particle": "minecraft:block/iron_block"
+    }
+  }
+}
+```
+
+A diferencia de las otras armas, `shield` nombra una **textura** con la
+plantilla del escudo de vanilla, no un modelo. Ver
+[Escudos](textures-and-models.md#escudos).
 
 ## Campos de armas
 

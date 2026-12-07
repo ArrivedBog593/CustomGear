@@ -8,13 +8,18 @@ import com.github.arrivedbog593.customgear.items.containers.CustomContainerBlock
 import com.github.arrivedbog593.customgear.items.containers.CustomContainerBlockEntity;
 import com.github.arrivedbog593.customgear.items.fluids.FluidPhysics;
 import com.github.arrivedbog593.customgear.neoforge.client.NeoForgeClient;
+import com.github.arrivedbog593.customgear.neoforge.compat.CuriosAccessoryHelper;
 import com.github.arrivedbog593.customgear.platform.registration.RegistryEntry;
 import com.github.arrivedbog593.customgear.registry.ContainerRegistry;
+import com.github.arrivedbog593.customgear.registry.FluidRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.fluids.capability.wrappers.FluidBucketWrapper;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.Block;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -23,6 +28,7 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -57,11 +63,35 @@ public class CustomGearNeoForge {
         IEventBus game = NeoForge.EVENT_BUS;
         game.addListener(RegisterCommandsEvent.class, event ->
                 CustomGearCommandHandler.register(event.getDispatcher(), event.getBuildContext()));
+        // HIGHEST: must run before Curios' own handler (see the method).
+        // getPlayer() is null on a reload, set when a single player joins.
+        game.addListener(EventPriority.HIGHEST, OnDatapackSyncEvent.class, event -> {
+            if (event.getPlayer() == null) {
+                CuriosAccessoryHelper.beforeCuriosDatapackSync(event.getPlayerList().getPlayers());
+            }
+        });
+        // Accessories slot sizes (AccessorySizeHandler). LOWEST: after
+        // Accessories has rebuilt the slots from the new data. The sync for
+        // one player is the one on joining, left to PlayerLoggedInEvent,
+        // which waits for the client; so is the respawn.
+        game.addListener(EventPriority.LOWEST, OnDatapackSyncEvent.class, event -> {
+            if (event.getPlayer() == null) {
+                event.getPlayerList().getPlayers().forEach(AccessorySizeHandler::apply);
+            }
+        });
+        game.addListener(PlayerEvent.PlayerLoggedInEvent.class, event ->
+                AccessorySizeHandler.applySoon(event.getEntity()));
+        game.addListener(PlayerEvent.PlayerRespawnEvent.class, event ->
+                AccessorySizeHandler.applySoon(event.getEntity()));
         game.addListener(PlayerTickEvent.Post.class, event -> {
+            // First: what it removes, the other two put back in the same tick.
+            CarriedEffectHandler.onPlayerTick(event.getEntity());
             SetBonusHandler.onPlayerTick(event.getEntity());
             HeldEffectHandler.onPlayerTick(event.getEntity());
+            AccessorySizeHandler.onPlayerTick(event.getEntity());
         });
         game.addListener(PlayerEvent.PlayerLoggedOutEvent.class, event -> {
+            CarriedEffectHandler.onPlayerLoggedOut(event.getEntity());
             SetBonusHandler.onPlayerLoggedOut(event.getEntity());
             HeldEffectHandler.onPlayerLoggedOut(event.getEntity());
         });
@@ -124,6 +154,15 @@ public class CustomGearNeoForge {
                         ? new InvWrapper(c)
                         : null;
             }, entry.get());
+        }
+
+        // NeoForge gives the fluid handler only to items whose class IS
+        // BucketItem, and the buckets are a subclass (CustomBucketItem, for
+        // their live name). Without it, tanks could not fill or empty them,
+        // and the neoforge:fluid_container model would draw them empty.
+        for (RegistryEntry<Item> entry : FluidRegistry.FLUID_BUCKETS.getEntries()) {
+            event.registerItem(Capabilities.FluidHandler.ITEM,
+                    (stack, ctx) -> new FluidBucketWrapper(stack), entry.get());
         }
     }
 }

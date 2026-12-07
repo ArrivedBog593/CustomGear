@@ -1,0 +1,10 @@
+{
+  "type": "tag_patch",
+  "comment": "Hostile Aether and Deeper and Darker mobs under one entity tag: the Sky Guard resists them and the Sky Shard drops from them.",
+  "registry": "entity_type",
+  "tag": "customgear:bmc_sky_mobs",
+  "values": [
+    "aether:zephyr", "aether:cockatrice", "aether:aechor_plant", "aether:whirlwind",
+    "deeperdarker:sculk_snapper", "deeperdarker:stalker", "deeperdarker:shattered"
+  ]
+}

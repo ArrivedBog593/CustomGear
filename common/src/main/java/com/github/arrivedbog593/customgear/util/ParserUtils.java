@@ -28,6 +28,7 @@ public final class ParserUtils {
     public static final int MAX_AMPLIFIER = 255;
 
     /** Whether an effect amplifier is one the game can keep. */
+    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public static boolean isValidAmplifier(int amplifier) {
         return amplifier >= 0 && amplifier <= MAX_AMPLIFIER;
     }
@@ -91,6 +92,26 @@ public final class ParserUtils {
             LOGGER.warn("[CustomGear] Cannot resolve path, skipping: {} — {}", file, e.getMessage());
             return false;
         }
+    }
+
+    /**
+     * Whether a file under one content root is content: a .json outside the
+     * folders the mod keeps there for itself. The parsers and ContentHasher
+     * both use this, so the hash covers exactly the files that were loaded.
+     * <ul>
+     *   <li>.cache: the parsers' own cache.</li>
+     *   <li>packs: its zips are read as roots of their own.</li>
+     *   <li>dump: what /customgear dump writes. Left in, a server where someone
+     *       ran it hashed its dumps too, and turned every client away under
+     *       ENFORCE (seen in the dev server, 2026-12-06).</li>
+     * </ul>
+     */
+    public static boolean isContentFile(Path root, Path file) {
+        if (!file.toString().endsWith(".json")) return false;
+        Path relative = root.relativize(file);
+        return !relative.startsWith(".cache")
+                && !relative.startsWith("packs")
+                && !relative.startsWith("dump");
     }
 
     /**

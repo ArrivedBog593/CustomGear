@@ -1,0 +1,31 @@
+{
+  "id": "bmc_sky_forge",
+  "type": "block",
+  "directional": true,
+  "names": {
+    "en_us": "Sky Forge Casing",
+    "es_es": "Carcasa de la Forja Celeste",
+    "es_mx": "Carcasa de la Forja Celeste"
+  },
+  "destroy_time": 4.0,
+  "explosion_resistance": 10.0,
+  "light_level": 10,
+  "map_color": "stone",
+  "required_tool": "pickaxe",
+  "harvest_level": 2,
+  "sound": "stone",
+  "texture": {
+    "refs": {
+      "top": "aether:block/utility/freezer_top",
+      "bottom": "aether:block/construction/holystone_bricks",
+      "side": "aether:block/construction/holystone_bricks",
+      "north": "aether:block/utility/freezer_side",
+      "particle": "aether:block/construction/zanite_block"
+    }
+  },
+  "recipe": {
+    "type": "shaped",
+    "pattern": ["HHH", "HSH", "HHH"],
+    "key": { "H": "aether:holystone", "S": "#c:gems/bmc_sky" }
+  }
+}

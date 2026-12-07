@@ -1,0 +1,14 @@
+{
+  "id": "test_anklet",
+  "type": "item",
+  "names": {
+    "en_us": "Test Anklet",
+    "es_es": "Tobillera de Prueba",
+    "es_mx": "Tobillera de Prueba"
+  },
+  "accessory_slots": ["anklet", "shoes", "curio"],
+  "worn_effects": [ { "effect": "minecraft:speed", "amplifier": 0 } ],
+  "texture": {
+    "refs": { "item": "minecraft:item/chain" }
+  }
+}

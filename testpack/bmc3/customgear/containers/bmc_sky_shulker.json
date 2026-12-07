@@ -1,0 +1,10 @@
+{
+  "id": "bmc_sky_shulker",
+  "type": "container",
+  "names": { "en_us": "Sky Shulker Box", "es_es": "Caja de Shulker Celeste", "es_mx": "Caja de Shulker Celeste" },
+  "container": { "type": "shulker", "slots": 36 },
+  "texture": {
+    "refs": { "single": "minecraft:entity/shulker/shulker_cyan" }
+  },
+  "recipe": { "type": "shaped", "pattern": [" S ", "GCG", " S "], "key": { "S": "minecraft:shulker_shell", "G": "#c:gems/bmc_sky", "C": "#c:chests/wooden" } }
+}

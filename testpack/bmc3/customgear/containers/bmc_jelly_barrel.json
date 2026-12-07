@@ -1,0 +1,26 @@
+{
+  "id": "bmc_jelly_barrel",
+  "type": "container",
+  "names": { "en_us": "Jellyshroom Barrel", "es_es": "Barril de Medusahongo", "es_mx": "Barril de Medusahongo" },
+  "container": {
+    "type": "barrel",
+    "slots": 45
+  },
+  "required_tool": "axe",
+  "sound": "wood",
+  "map_color": "wood",
+  "texture": {
+    "refs": {
+      "top": "betterend:block/jellyshroom_barrel_top",
+      "top_open": "betterend:block/jellyshroom_barrel_top_open",
+      "bottom": "betterend:block/jellyshroom_barrel_bottom",
+      "side": "betterend:block/jellyshroom_barrel_side",
+      "particle": "aether:block/construction/zanite_block"
+    }
+  },
+  "recipe": {
+    "type": "shaped",
+    "pattern": ["PSP", "P P", "PSP"],
+    "key": { "P": "#minecraft:planks", "S": "customgear:bmc_sky_shard" }
+  }
+}

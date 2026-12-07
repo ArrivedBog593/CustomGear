@@ -1,0 +1,29 @@
+{
+  "id": "atm_seer_ring",
+  "type": "item",
+  "names": {
+    "en_us": "Seer's Ring",
+    "es_es": "Anillo del Vidente",
+    "es_mx": "Anillo del Vidente"
+  },
+  "accessory_slots": ["ring"],
+  "inventory_effects": [ { "effect": "occultism:third_eye", "amplifier": 0 } ],
+  "worn_effects": [ { "effect": "occultism:dragon_greed", "amplifier": 0 } ],
+  "texture": {
+    "refs": { "item": "occultism:item/familiar_ring" }
+  },
+  "recipe": {
+    "type": "passthrough",
+    "json": {
+      "type": "enderio:alloy_smelting",
+      "energy": 3200,
+      "experience": 0.3,
+      "inputs": [
+        { "count": 1, "tag": "c:ingots/gold" },
+        { "count": 2, "item": "customgear:atm_sky_gem" },
+        { "count": 1, "item": "minecraft:ender_eye" }
+      ],
+      "output": { "count": 1, "id": "customgear:atm_seer_ring" }
+    }
+  }
+}

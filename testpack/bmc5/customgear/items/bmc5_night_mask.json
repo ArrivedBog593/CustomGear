@@ -1,0 +1,14 @@
+{
+  "id": "bmc5_night_mask",
+  "type": "item",
+  "names": {
+    "en_us": "Night Mask",
+    "es_es": "Máscara Nocturna",
+    "es_mx": "Máscara Nocturna"
+  },
+  "accessory_slots": ["head/face"],
+  "worn_effects": [ { "effect": "minecraft:night_vision", "amplifier": 0 } ],
+  "texture": {
+    "refs": { "item": "minecraft:item/phantom_membrane" }
+  }
+}

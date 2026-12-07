@@ -1,0 +1,65 @@
+{
+  "id": "atm_hazmat_suit",
+  "type": "armor_set",
+  "piece_names": {
+    "en_us": {
+      "helmet": "Sky Hazmat Mask", "chestplate": "Sky Hazmat Gown",
+      "leggings": "Sky Hazmat Pants", "boots": "Sky Hazmat Boots"
+    },
+    "es_es": {
+      "helmet": "Máscara Antirradiación", "chestplate": "Bata Antirradiación",
+      "leggings": "Pantalones Antirradiación", "boots": "Botas Antirradiación"
+    },
+    "es_mx": {
+      "helmet": "Máscara Antirradiación", "chestplate": "Bata Antirradiación",
+      "leggings": "Pantalones Antirradiación", "boots": "Botas Antirradiación"
+    }
+  },
+  "pieces": {
+    "helmet": {
+      "durability": 300, "defense": 2, "toughness": 0.0, "knockback_resistance": 0.0,
+      "damage_resistances": { "#minecraft:is_drowning": 0.25 }
+    },
+    "chestplate": { "durability": 440, "defense": 5, "toughness": 0.0, "knockback_resistance": 0.0 },
+    "leggings": { "durability": 410, "defense": 4, "toughness": 0.0, "knockback_resistance": 0.0 },
+    "boots": { "durability": 350, "defense": 2, "toughness": 0.0, "knockback_resistance": 0.0 }
+  },
+  "damage_resistances": {
+    "mekanism:radiation": 0.25,
+    "mekanism:flamethrower": 0.15,
+    "mekanism:sps": 0.1,
+    "mekanismgenerators:fusion": 0.1,
+    "immersiveengineering:acid": 0.2,
+    "pneumaticcraft:etching_acid": 0.2,
+    "#minecraft:is_fire": 0.05
+  },
+  "attacker_resistances": {
+    "occultism:*": 0.05
+  },
+  "conditional_resistances": [
+    { "attacker": "minecraft:blaze", "damage": "#minecraft:is_fire", "amount": 0.1 }
+  ],
+  "enchantable": true,
+  "enchantability": 9,
+  "piece_effects": {
+    "helmet": [ { "effect": "minecraft:water_breathing", "amplifier": 0 } ]
+  },
+  "texture": {
+    "refs": {
+      "helmet": "mekanism:item/hazmat_mask",
+      "chestplate": "mekanism:item/hazmat_gown",
+      "leggings": "mekanism:item/hazmat_pants",
+      "boots": "mekanism:item/hazmat_boots"
+    },
+    "armor_layers": {
+      "layer_1": "mekanism:models/armor/hazmat_layer_1",
+      "layer_2": "mekanism:models/armor/hazmat_layer_2"
+    }
+  },
+  "recipes": {
+    "helmet": { "type": "shaped", "pattern": ["LWL", "WGW"], "key": { "L": "#c:ingots/lead", "W": "minecraft:yellow_wool", "G": "minecraft:glass_pane" } },
+    "chestplate": { "type": "shaped", "pattern": ["W W", "LWL", "WLW"], "key": { "L": "#c:ingots/lead", "W": "minecraft:yellow_wool" } },
+    "leggings": { "type": "shaped", "pattern": ["LWL", "W W", "W W"], "key": { "L": "#c:ingots/lead", "W": "minecraft:yellow_wool" } },
+    "boots": { "type": "shaped", "pattern": ["W W", "L L"], "key": { "L": "#c:ingots/lead", "W": "minecraft:yellow_wool" } }
+  }
+}

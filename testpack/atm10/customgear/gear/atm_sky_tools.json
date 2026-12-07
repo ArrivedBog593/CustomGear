@@ -1,0 +1,37 @@
+{
+  "id": "atm_sky_tools",
+  "type": "tool_set",
+  "tool_names": {
+    "en_us": { "pickaxe": "Sky Pickaxe", "axe": "Sky Axe", "shovel": "Sky Shovel", "hoe": "Sky Hoe" },
+    "es_es": { "pickaxe": "Pico del Cielo", "axe": "Hacha del Cielo", "shovel": "Pala del Cielo", "hoe": "Azada del Cielo" },
+    "es_mx": { "pickaxe": "Pico del Cielo", "axe": "Hacha del Cielo", "shovel": "Pala del Cielo", "hoe": "Azada del Cielo" }
+  },
+  "tools": {
+    "pickaxe": {
+      "durability": 1800, "attack_damage": 4.0, "attack_speed": 1.2, "mining_speed": 11.0, "harvest_level": 4,
+      "held_effects": [ { "effect": "apothic_attributes:knowledge", "amplifier": 0 } ]
+    },
+    "axe": { "durability": 1800, "attack_damage": 8.0, "attack_speed": 1.0, "mining_speed": 11.0, "harvest_level": 4 },
+    "shovel": { "durability": 1800, "attack_damage": 4.5, "attack_speed": 1.0, "mining_speed": 11.0, "harvest_level": 4 },
+    "hoe": {
+      "durability": 1800, "attack_damage": 1.0, "attack_speed": 4.0, "mining_speed": 11.0, "harvest_level": 4,
+      "till_radius": 1
+    }
+  },
+  "enchantable": true,
+  "enchantability": 16,
+  "texture": {
+    "refs": {
+      "pickaxe": "allthemodium:item/allthemodium_pickaxe",
+      "axe": "allthemodium:item/allthemodium_axe",
+      "shovel": "allthemodium:item/allthemodium_shovel",
+      "hoe": "allthemodium:item/allthemodium_hoe"
+    }
+  },
+  "recipes": {
+    "pickaxe": { "type": "shaped", "pattern": ["GGG", " S ", " S "], "key": { "G": "#c:gems/sky", "S": "minecraft:stick" } },
+    "axe": { "type": "shaped", "pattern": ["GG", "GS", " S"], "key": { "G": "#c:gems/sky", "S": "minecraft:stick" } },
+    "shovel": { "type": "shaped", "pattern": ["G", "S", "S"], "key": { "G": "#c:gems/sky", "S": "minecraft:stick" } },
+    "hoe": { "type": "shaped", "pattern": ["GG", " S", " S"], "key": { "G": "#c:gems/sky", "S": "minecraft:stick" } }
+  }
+}

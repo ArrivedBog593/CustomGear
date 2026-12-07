@@ -1,0 +1,28 @@
+{
+  "id": "bmc_echo_blade",
+  "type": "sword",
+  "names": {
+    "en_us": "Echo Blade",
+    "es_es": "Hoja del Eco",
+    "es_mx": "Hoja del Eco"
+  },
+  "durability": 2000,
+  "attack_damage": 8.0,
+  "attack_damage_bonus": 1.0,
+  "attack_speed": 1.6,
+  "enchantable": true,
+  "enchantability": 15,
+  "held_effects": [
+    { "effect": "deeperdarker:sculk_affinity", "amplifier": 0 },
+    { "effect": "friendsandfoes:reach", "amplifier": 0 }
+  ],
+  "texture": {
+    "refs": { "sword": "deeperdarker:item/warden_sword" }
+  },
+  "recipe": {
+    "type": "smithing_transform",
+    "template": "minecraft:netherite_upgrade_smithing_template",
+    "base": "minecraft:diamond_sword",
+    "addition": "customgear:bmc_sky_shard"
+  }
+}

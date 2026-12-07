@@ -2,12 +2,12 @@ package com.github.arrivedbog593.customgear.registry;
 
 import com.github.arrivedbog593.customgear.Constants;
 import com.github.arrivedbog593.customgear.data.FluidData;
+import com.github.arrivedbog593.customgear.items.fluids.CustomBucketItem;
 import com.github.arrivedbog593.customgear.items.fluids.CustomFluid;
 import com.github.arrivedbog593.customgear.platform.Services;
 import com.github.arrivedbog593.customgear.platform.registration.RegistrationProvider;
 import com.github.arrivedbog593.customgear.platform.registration.RegistryEntry;
 import com.github.arrivedbog593.customgear.resources.TextureRef;
-import com.github.arrivedbog593.customgear.util.GearLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BucketItem;
@@ -91,7 +91,7 @@ public class FluidRegistry {
         flowingRef[0] = FLUIDS.register(data.id + "_flowing", () -> Services.FLUIDS.createFlowing(props));
         blockRef[0] = FLUID_BLOCKS.register(data.id, () -> CustomFluid.createBlock(sourceRef[0], data));
         bucketRef[0] = FLUID_BUCKETS.register(data.id + "_bucket", () ->
-                new BucketItem(sourceRef[0].get(), bucketProps(data)));
+                new CustomBucketItem(sourceRef[0].get(), data, bucketProps(data)));
 
         FLUID_MAP.put(Constants.id(data.id), data);
         REGISTERED.add(new RegisteredFluid(data, sourceRef[0], flowingRef[0], blockRef[0], props));
@@ -160,13 +160,6 @@ public class FluidRegistry {
                 yield fallback;
             }
         };
-    }
-
-    public static String resolveFluidName(FluidData data) {
-        if (data.names == null || data.names.isEmpty()) return data.id;
-        String lang = GearLookup.getCurrentLang();
-        return data.names.getOrDefault(lang,
-                data.names.getOrDefault("en_us", data.id));
     }
 
     /**

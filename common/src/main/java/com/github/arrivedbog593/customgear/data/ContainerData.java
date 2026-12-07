@@ -1,5 +1,6 @@
 package com.github.arrivedbog593.customgear.data;
 
+import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
 
 import java.util.List;
@@ -87,9 +88,15 @@ public class ContainerData {
      * be perfectly correct.
      */
     @SerializedName("accessory_slots")
-    public List<String> accessorySlots;
+    @JsonAdapter(AccessorySlotEntry.ListAdapter.class)
+    public List<AccessorySlotEntry> accessorySlots;
 
+    /** The slot names, without their sizes. */
     public List<String> accessorySlots() {
+        return AccessorySlotEntry.names(accessorySlots);
+    }
+
+    public List<AccessorySlotEntry> accessorySlotEntries() {
         return accessorySlots == null ? List.of() : accessorySlots;
     }
 

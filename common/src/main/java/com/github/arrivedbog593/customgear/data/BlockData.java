@@ -105,27 +105,31 @@ public class BlockData {
     // --- Internal classes ---
 
     /**
-     * Block textures: either one for the whole cube, or one per face.
+     * Block textures: either one for the whole cube (refs.all), or one per face
+     * (the face keys in refs).
      * <p>
-     * Face keys are accepted BOTH inside a typed "faces" object and directly in
-     * "refs" — resolveFaces unifies the two, so a pack written either way works.
+     * Until 1.1.0 the faces could also go in a separate "faces" object, and
+     * refs.block was another name for refs.all. Both are gone; the parser
+     * names them when a JSON still uses them (UniversalParser
+     * .reportRemovedTextureKeys), and the block falls back to the default.
      */
     public static class BlockTextureData extends TextureData {
 
-        /** Typed per-face object. Face keys inside refs do the same thing. */
-        public BlockFaces faces;
+        /**
+         * Removed in 1.1.0. Read only so the parser can say so: as an unknown
+         * field Gson would drop it, and the block would turn to stone silently.
+         */
+        public com.google.gson.JsonElement faces;
 
         /** Face keys recognized inside refs. */
         private static final Set<String> FACE_KEYS = Set.of(
                 "top", "bottom", "north", "south", "east", "west", "side", "top_open");
 
         /**
-         * The per-face config, or null when nothing declares one — which means a
-         * single-texture block, handled through refs.all / refs.block.
-         * If both forms are present, "faces" wins.
+         * The per-face config, or null when refs declares no face — which means
+         * a single-texture block, handled through refs.all.
          */
         public BlockFaces resolveFaces() {
-            if (faces != null) return faces;
             if (refs == null) return null;
 
             boolean hasFaceKey = refs.keySet().stream().anyMatch(FACE_KEYS::contains);
@@ -147,22 +151,19 @@ public class BlockData {
          * The texture the block breaks into, or null to keep the default: the
          * single texture, the north face (the front of a directional block),
          * a barrel's side, a piece of a chest's or shulker's own texture.
-         * Read from faces.particle, then refs.particle; it is never a face, so
-         * it does not make refs a per-face declaration.
+         * Never a face, so it does not make refs a per-face declaration.
          */
         public String particleRef() {
-            if (faces != null && faces.particle != null) return faces.particle;
             return refs != null ? refs.get("particle") : null;
         }
 
-        /** The single texture for a whole-cube block, under either key. */
+        /** The single texture for a whole-cube block. */
         public String allRef() {
-            if (refs == null) return null;
-            String all = refs.get("all");
-            return all != null ? all : refs.get("block");
+            return refs != null ? refs.get("all") : null;
         }
     }
 
+    /** The per-face textures, resolved from the face keys in refs. Never read from JSON. */
     public static class BlockFaces {
         public String top;
         public String bottom;
@@ -177,13 +178,6 @@ public class BlockData {
          * {@code top}, which simply means the barrel does not change appearance
          * when opened.
          */
-        @SerializedName("top_open")
         public String topOpen;
-        /**
-         * The texture the block breaks into (and shows when walked or landed
-         * on). Not a face: also accepted as refs.particle. See
-         * BlockTextureData.particleRef.
-         */
-        public String particle;
     }
 }

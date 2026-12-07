@@ -1,0 +1,25 @@
+{
+  "id": "atm_vitality_crystal",
+  "type": "item",
+  "names": {
+    "en_us": "Vitality Crystal",
+    "es_es": "Cristal de Vitalidad",
+    "es_mx": "Cristal de Vitalidad"
+  },
+  "inventory_effects": [
+    { "effect": "apothic_attributes:vitality", "amplifier": 0 },
+    { "effect": "ars_nouveau:mana_regen", "amplifier": 0 }
+  ],
+  "texture": {
+    "refs": { "item": "minecraft:item/amethyst_shard" }
+  },
+  "recipe": {
+    "type": "passthrough",
+    "json": {
+      "type": "mekanism:combining",
+      "main_input": { "count": 1, "item": "customgear:atm_sky_gem" },
+      "extra_input": { "count": 4, "item": "minecraft:glistering_melon_slice" },
+      "output": { "count": 1, "id": "customgear:atm_vitality_crystal" }
+    }
+  }
+}

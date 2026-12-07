@@ -1,0 +1,31 @@
+{
+  "id": "atm_spring_ring",
+  "type": "item",
+  "names": {
+    "en_us": "Spring Ring",
+    "es_es": "Anillo del Muelle",
+    "es_mx": "Anillo del Resorte"
+  },
+  "accessory_slots": [{ "slot": "ring", "size": 4 }],
+  "worn_effects": [
+    { "effect": "occultism:double_jump", "amplifier": 0 },
+    { "effect": "occultism:step_height", "amplifier": 0 }
+  ],
+  "texture": {
+    "refs": { "item": "ars_nouveau:item/jump_ring" }
+  },
+  "recipe": {
+    "type": "passthrough",
+    "json": {
+      "type": "ars_nouveau:imbuement",
+      "input": { "item": "minecraft:gold_ingot" },
+      "pedestalItems": [
+        { "item": "customgear:atm_sky_gem" },
+        { "item": "minecraft:rabbit_foot" },
+        { "item": "minecraft:slime_ball" }
+      ],
+      "output": { "count": 1, "id": "customgear:atm_spring_ring" },
+      "source": 1000
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "bmc5_chain_anklet",
+  "type": "item",
+  "names": {
+    "en_us": "Chain Anklet",
+    "es_es": "Tobillera de Cadena",
+    "es_mx": "Tobillera de Cadena"
+  },
+  "accessory_slots": ["anklet"],
+  "worn_effects": [ { "effect": "minecraft:jump_boost", "amplifier": 0 } ],
+  "texture": {
+    "refs": { "item": "minecraft:item/chain" }
+  }
+}

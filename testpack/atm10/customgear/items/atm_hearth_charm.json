@@ -1,0 +1,29 @@
+{
+  "id": "atm_hearth_charm",
+  "type": "item",
+  "names": {
+    "en_us": "Hearth Charm",
+    "es_es": "Talismán del Hogar",
+    "es_mx": "Talismán del Hogar"
+  },
+  "accessory_slots": ["charm"],
+  "inventory_effects": [
+    { "effect": "farmersdelight:comfort", "amplifier": 0 },
+    { "effect": "farmersdelight:nourishment", "amplifier": 0 }
+  ],
+  "texture": {
+    "refs": { "item": "farmersdelight:item/sweet_berry_cheesecake_slice" }
+  },
+  "recipe": {
+    "type": "passthrough",
+    "json": {
+      "type": "farmersdelight:cutting",
+      "ingredients": [ { "item": "farmersdelight:sweet_berry_cheesecake" } ],
+      "result": [ { "item": { "count": 1, "id": "customgear:atm_hearth_charm" } } ],
+      "tool": [
+        { "type": "farmersdelight:item_ability", "action": "knife_dig" },
+        { "tag": "c:tools/knife" }
+      ]
+    }
+  }
+}

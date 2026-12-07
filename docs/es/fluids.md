@@ -78,10 +78,12 @@ Sin `texture`, el fluido usa las texturas del agua, y `color` las tiñe de verde
 > rojo oscuro). Para teñir un fluido a tu gusto, dibuja sus texturas en escala de
 > grises, como las del agua.
 >
-> La cubeta tiene su propia clave, `bucket`, una textura de ítem normal
-> (`minecraft:item/lava_bucket` o un PNG tuyo). Sin ella, el fluido usa la cubeta
-> de lava cuando se dibuja con `minecraft:block/lava_still`, y la de agua en los
-> demás casos.
+> Sin la clave `bucket`, la cubeta muestra **el propio fluido**: una cubeta vacía
+> con este fluido dentro, de su color. En NeoForge es la textura y el tinte del
+> fluido, como se dibujan las cubetas de los fluidos de otros mods; en Fabric, que
+> no tiene ese modelo, un líquido plano del tinte del fluido o, si su textura
+> tiene colores propios, la media de ellos. `bucket` la sustituye por una textura
+> de ítem normal (`minecraft:item/lava_bucket` o un PNG tuyo).
 >
 > Los fluidos animados necesitan su `.mcmeta` junto al PNG — consulta
 > [Texturas y Modelos](textures-and-models.md).

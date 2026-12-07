@@ -1,0 +1,32 @@
+{
+  "type": "recipe_patch",
+  "comment": "remove, remove_output and replace on a live modpack. Farmer's Delight stops slicing cakes; crafted golden apples go away and come from Farmer's Delight's cooking pot instead; the lead gets a new recipe under its own id.",
+  "remove": ["farmersdelight:cutting/cake"],
+  "remove_output": ["minecraft:golden_apple"],
+  "recipe_types": ["minecraft:crafting"],
+  "add": {
+    "minecraft:golden_apple": {
+      "type": "passthrough",
+      "json": {
+        "type": "farmersdelight:cooking",
+        "experience": 1.0,
+        "ingredients": [
+          { "item": "minecraft:apple" },
+          { "tag": "c:ingots/gold" },
+          { "tag": "c:ingots/gold" },
+          { "item": "customgear:bmc_sky_shard" }
+        ],
+        "recipe_book_tab": "meals",
+        "result": { "count": 1, "id": "minecraft:golden_apple" }
+      }
+    }
+  },
+  "replace": {
+    "minecraft:lead": {
+      "type": "shaped",
+      "pattern": ["SS ", "SG ", "  S"],
+      "key": { "S": "minecraft:string", "G": "#c:gems/bmc_sky" },
+      "result_count": 2
+    }
+  }
+}

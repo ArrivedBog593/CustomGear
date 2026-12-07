@@ -1,0 +1,15 @@
+{
+  "id": "bmc5_zanite_pendant",
+  "type": "item",
+  "names": {
+    "en_us": "Hearth Pendant",
+    "es_es": "Colgante del Hogar",
+    "es_mx": "Collar del Hogar"
+  },
+  "accessory_slots": ["necklace"],
+  "inventory_effects": [ { "effect": "farmersdelight:comfort", "amplifier": 0 } ],
+  "worn_effects": [ { "effect": "farmersdelight:nourishment", "amplifier": 0 } ],
+  "texture": {
+    "refs": { "item": "aether:item/accessories/zanite_pendant" }
+  }
+}

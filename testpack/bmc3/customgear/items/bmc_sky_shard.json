@@ -1,0 +1,68 @@
+{
+  "id": "bmc_sky_shard",
+  "type": "item",
+  "names": {
+    "en_us": "Sky Shard",
+    "es_es": "Esquirla del Cielo",
+    "es_mx": "Esquirla del Cielo"
+  },
+  "tags": ["c:gems", "c:gems/bmc_sky"],
+  "mob_drops": [
+    {
+      "entities": ["#minecraft:undead"],
+      "chance": 0.05,
+      "min": 1,
+      "max": 1,
+      "requires_player_kill": true,
+      "looting_mode": "chance"
+    },
+    {
+      "entities": ["#customgear:bmc_sky_mobs", "the_bumblezone:*"],
+      "chance": 0.25,
+      "min": 1,
+      "max": 2,
+      "requires_player_kill": true,
+      "looting_mode": "count"
+    }
+  ],
+  "texture": {
+    "refs": { "item": "aether:item/materials/zanite_gemstone" }
+  },
+  "recipe": [
+    {
+      "type": "passthrough",
+      "json": {
+        "type": "aether:freezing",
+        "category": "freezable_misc",
+        "cookingtime": 200,
+        "experience": 0.2,
+        "ingredient": { "item": "minecraft:amethyst_shard" },
+        "result": { "count": 1, "id": "customgear:bmc_sky_shard" }
+      }
+    },
+    {
+      "type": "passthrough",
+      "json": {
+        "type": "aether:enchanting",
+        "category": "enchanting_misc",
+        "cookingtime": 200,
+        "experience": 0.5,
+        "ingredient": { "item": "aether:ambrosium_shard" },
+        "result": { "count": 1, "id": "customgear:bmc_sky_shard" }
+      }
+    },
+    {
+      "type": "passthrough",
+      "json": {
+        "type": "bclib:alloying",
+        "experience": 1.0,
+        "ingredients": [
+          { "item": "minecraft:amethyst_shard" },
+          { "item": "minecraft:lapis_lazuli" }
+        ],
+        "result": { "count": 2, "item": "customgear:bmc_sky_shard" },
+        "smelttime": 300
+      }
+    }
+  ]
+}

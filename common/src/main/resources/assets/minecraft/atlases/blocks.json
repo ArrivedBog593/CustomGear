@@ -1,0 +1,14 @@
+{
+  "sources": [
+    {
+      "type": "directory",
+      "source": "gui/slots/curios",
+      "prefix": "gui/slots/curios/"
+    },
+    {
+      "type": "directory",
+      "source": "gui/slots/accessories",
+      "prefix": "gui/slots/accessories/"
+    }
+  ]
+}

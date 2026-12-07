@@ -1,0 +1,31 @@
+{
+  "id": "bmc_echo_gloves",
+  "type": "item",
+  "names": {
+    "en_us": "Echo Gloves",
+    "es_es": "Guantes del Eco",
+    "es_mx": "Guantes del Eco"
+  },
+  "accessory_slots": ["hands"],
+  "inventory_effects": [ { "effect": "deeperdarker:sculk_affinity", "amplifier": 0 } ],
+  "worn_effects": [ { "effect": "charm:echolocation", "amplifier": 0 } ],
+  "texture": {
+    "refs": { "item": "aether:item/accessories/iron_gloves" }
+  },
+  "recipe": {
+    "type": "passthrough",
+    "json": {
+      "type": "betterend:infusion",
+      "catalysts": {
+        "north": { "item": { "item": "minecraft:echo_shard" } },
+        "south": { "item": { "item": "minecraft:echo_shard" } },
+        "east": { "item": { "item": "customgear:bmc_sky_shard" } },
+        "west": { "item": { "item": "customgear:bmc_sky_shard" } }
+      },
+      "group": "bmc",
+      "input": { "item": { "item": "minecraft:leather" } },
+      "result": { "item": "customgear:bmc_echo_gloves" },
+      "time": 200
+    }
+  }
+}

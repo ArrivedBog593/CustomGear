@@ -61,7 +61,15 @@ public class TagPatchLoader {
     private static final Set<String> VERIFIABLE = Set.of(
             "item", "block", "fluid", "entity_type");
 
-    public static void loadAll(TagFileBuilder tags, List<TagPatchData> patches) {
+    /**
+     * @param registriesComplete false at startup: content loads in the mod
+     *                           constructor, before other mods (and this one)
+     *                           register their items, so only vanilla ids can
+     *                           be checked for typos then. True on
+     *                           /customgear reload, when every registry is full.
+     */
+    public static void loadAll(TagFileBuilder tags, List<TagPatchData> patches,
+                               boolean registriesComplete) {
         for (TagPatchData patch : patches) {
             String registry = patch.normalizedRegistry();
             if (registry == null) {
@@ -86,7 +94,7 @@ public class TagPatchLoader {
                     ResourceLocation valueRl = parseValue(raw, patch.tag);
                     if (valueRl == null) continue;
 
-                    warnIfLikelyTypo(registry, valueRl, patch.tag);
+                    warnIfLikelyTypo(registry, valueRl, patch.tag, registriesComplete);
 
                     // required:false always — see class doc
                     tags.add(registry, tagRl, valueRl.toString(), false);
@@ -134,11 +142,16 @@ public class TagPatchLoader {
      * Namespace and mod id are not guaranteed to match, but they do for the
      * overwhelming majority of mods, and a false silence is cheap here — the
      * worst case is that a typo goes unwarned, which is the status quo.
+     * <p>
+     * At startup only vanilla ids are checked: every other mod's are not
+     * registered yet, and checking them flagged every one as a typo.
      */
-    private static void warnIfLikelyTypo(String registry, ResourceLocation id, String tag) {
+    private static void warnIfLikelyTypo(String registry, ResourceLocation id, String tag,
+                                         boolean registriesComplete) {
         if (!VERIFIABLE.contains(registry)) return;
 
         String namespace = id.getNamespace();
+        if (!registriesComplete && !namespace.equals("minecraft")) return;
         boolean nsPresent = namespace.equals("minecraft")
                 || Services.PLATFORM.isModLoaded(namespace);
         if (!nsPresent) return; // mod not installed — expected, this is the whole feature

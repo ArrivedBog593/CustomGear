@@ -52,17 +52,21 @@ this is the part worth reading twice:
 | Items and food      | a texture          | `minecraft:item/apple`                      |
 | Fluids              | an atlas sprite    | `minecraft:block/lava_still`                |
 | **Tools & weapons** | **a model**        | `minecraft:item/diamond_pickaxe`            |
+| Shields             | a texture          | `minecraft:entity/shield_base_nopattern`    |
 | Chests & shulkers   | a texture          | `minecraft:entity/chest/christmas`          |
 | GeckoLib 3D armor   | a file, in full    | `othermod:geo/armor/their_armor.geo.json`   |
 
 Tools and weapons are the odd one out on purpose: inheriting a model brings that
 item's display transforms along, which is why a referenced pickaxe sits in the
 hand exactly like the one you pointed at. Writing a texture path there is
-rejected with a message saying so.
+rejected with a message saying so. Shields are the exception among weapons:
+they have no item model to inherit, so `shield` names a texture (see
+[Shields](#shields)).
 
 Everything except GeckoLib takes the **short form** — no `textures/`, no `.png`.
-The model system adds both itself, so a full path resolves to nothing. Chests
-and shulkers accept either, since they are drawn without a model in the way.
+The model system adds both itself, so a full path resolves to nothing. Chests,
+shulkers and shields accept either, since they are drawn without a model in the
+way.
 
 ## Animated textures
 
@@ -87,15 +91,15 @@ and forget its metadata.
 | `texture.refs`       | Map    | Texture values by key. Which keys are valid depends on the content type                                                                                                   |
 | `armor_layers`       | Map    | (Armor sets only) `layer_1` and `layer_2` for the in-world armor texture. The special value `"transparent"` makes the armor invisible when worn, stats and effects intact |
 | `texture.refs.all`   | String | (Simple blocks) One texture for all six faces                                                                                                                             |
-| `texture.faces`      | Object | (Blocks only) Per-face configuration. Keys: `top`, `bottom`, `north`, `south`, `east`, `west`, `side`, `top_open`                                                         |
-| `texture.faces.side` | String | Shortcut: applies to `north`, `south`, `east`, `west` when they are not declared individually                                                                             |
+| `texture.refs.<face>` | String | (Blocks and barrels) Per-face textures. Keys: `top`, `bottom`, `north`, `south`, `east`, `west`, `side`, `top_open`                                                      |
+| `texture.refs.side`  | String | Shortcut: applies to `north`, `south`, `east`, `west` when they are not declared individually                                                                             |
 | `texture.refs.particle` | String | (Blocks and containers) The texture the block breaks into. See [Blocks](blocks.md#break-particles)                                                      |
+| `texture.refs.shield` | String | (Shields) The shield's texture, in vanilla's shield layout. See [Shields](#shields)                                                                       |
+| `texture.refs.shield_particle` | String | (Shields) What the shield breaks into when it wears out. See [Shields](#shields)                                                                |
 
-> **`refs` vs `faces`:** `refs` handles everything — a single texture with the
-> `all` key, or per-face textures with the face keys. `faces` is a legacy alias
-> that only works for per-face textures. Use `refs`. (The `block` key is a legacy
-> alias of `all`.) Note: `all`/`block` only work inside `refs`, never inside
-> `faces`.
+> **Everything goes in `refs`:** a single texture with the `all` key, or one per
+> face with the face keys. The `faces` object and the `block` key of 1.0.0 were
+> removed in 1.1.0 — see [Migration](migration.md).
 
 ## Bows and crossbows
 
@@ -117,6 +121,43 @@ frame uses vanilla's rather than freezing the animation:
 
 Crossbows use `crossbow`, `crossbow_pulling_0` through `_2`, plus
 `crossbow_arrow` and `crossbow_firework` for the loaded states.
+
+## Shields
+
+A shield is drawn with vanilla's 3D shield model, so its texture follows
+vanilla's layout: a 64×64 image with the plate on the left (the front, then the
+back) and the handle at the top right. The easiest start is a copy of
+`minecraft:textures/entity/shield_base_nopattern.png`, painted over. A larger
+square image (128×128, 256×256) works too.
+
+```json
+{
+  "texture": {
+    "refs": {
+      "shield":          "textures/my_shield.png",
+      "shield_particle": "minecraft:block/iron_block"
+    }
+  }
+}
+```
+
+| Key               | Value                                                                                                                                       |
+|-------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| `shield`          | The shield's texture: your PNG, or another texture with the same layout (`othermod:entity/their_shield`). Without it, vanilla's            |
+| `shield_particle` | What it breaks into when it wears out: a block or item texture, short form (`minecraft:block/iron_block`), or your PNG. Without it, dark oak planks |
+
+- **Transparent pixels are holes**, not black. Keep the plate whole, though:
+  it is a box one pixel thick, so a hole has no walls and its edges look open
+  from the side, and the model keeps its rectangle whatever you cut.
+- **Banner patterns** paint over the front inside the rim, as on vanilla's
+  shield, holes included: the rim, the back and the handle keep your texture. Vanilla's banner
+  recipe only takes its own shield, so this only shows on a shield given with
+  its patterns already set.
+- A reference with no texture behind it keeps vanilla's look and logs a
+  warning. `minecraft:item/shield` is read as vanilla's shield, silently, as it
+  always was.
+
+The same keys work inside a `weapon_set`.
 
 ## 3D Armor Models (GeckoLib)
 

@@ -1,0 +1,15 @@
+{
+  "id": "test_amulet",
+  "type": "item",
+  "names": {
+    "en_us": "Test Amulet",
+    "es_es": "Amuleto de Prueba",
+    "es_mx": "Amuleto de Prueba"
+  },
+  "accessory_slots": ["necklace"],
+  "inventory_effects": [ { "effect": "minecraft:night_vision", "amplifier": 0 } ],
+  "worn_effects": [ { "effect": "minecraft:jump_boost", "amplifier": 1 } ],
+  "texture": {
+    "refs": { "item": "minecraft:item/heart_of_the_sea" }
+  }
+}

@@ -61,6 +61,11 @@ public final class RecipePatchHandler {
         patches = List.copyOf(loaded);
     }
 
+    /** The patches in force, so /customgear reload can tell whether they changed. */
+    public static List<RecipePatchData> current() {
+        return patches;
+    }
+
     /** Called by each loader once a datapack load has filled this RecipeManager. */
     public static void onDataLoaded(RecipeManager recipes, HolderLookup.Provider registries) {
         apply(recipes, registries, patches);

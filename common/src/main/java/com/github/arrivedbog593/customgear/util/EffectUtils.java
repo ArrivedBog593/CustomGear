@@ -176,19 +176,28 @@ public class EffectUtils {
         }
     }
 
+    /**
+     * Ids already reported as unusable. Effects are applied every second, so
+     * without this one missing effect would fill the log.
+     */
+    private static final java.util.Set<String> REPORTED = ConcurrentHashMap.newKeySet();
+
     private static Holder<MobEffect> resolve(String effectId) {
-        ResourceLocation rl;
-        try {
-            rl = ResourceLocation.parse(effectId);
-        } catch (Exception e) {
-            LOGGER.error("[CustomGear] Malformed effect ID skipped: {}", effectId);
+        ResourceLocation rl = effectId == null ? null : ResourceLocation.tryParse(effectId);
+        if (rl == null) {
+            if (REPORTED.add(String.valueOf(effectId))) {
+                LOGGER.error("[CustomGear] Malformed effect ID skipped: {}", effectId);
+            }
             return null;
         }
         Holder<MobEffect> holder = BuiltInRegistries.MOB_EFFECT
                 .getHolder(rl)
                 .orElse(null);
-        if (holder == null) {
-            LOGGER.error("[CustomGear] Effect not found: {}", effectId);
+        // Another mod's effect is only checked here, once registries are full:
+        // the parser cannot (see GearParser.validateEffect).
+        if (holder == null && REPORTED.add(effectId)) {
+            LOGGER.error("[CustomGear] Effect not found: {} — is the mod that adds it installed? "
+                    + "It is skipped.", effectId);
         }
         return holder;
     }

@@ -1,0 +1,23 @@
+{
+  "id": "bmc_drift_sand",
+  "type": "block",
+  "gravity": true,
+  "names": {
+    "en_us": "Drift Sand",
+    "es_es": "Arena a la Deriva",
+    "es_mx": "Arena a la Deriva"
+  },
+  "destroy_time": 0.5,
+  "explosion_resistance": 0.5,
+  "required_tool": "shovel",
+  "sound": "sand",
+  "map_color": "sand",
+  "texture": {
+    "refs": { "all": "aether:block/natural/quicksoil" }
+  },
+  "recipe": {
+    "type": "shapeless",
+    "ingredients": ["#minecraft:sand", "customgear:bmc_sky_shard"],
+    "result_count": 4
+  }
+}

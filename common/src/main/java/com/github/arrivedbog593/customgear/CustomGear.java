@@ -133,8 +133,8 @@ public final class CustomGear {
             ItemTagLoader.loadAll(tagFiles, validated.items, allBlocks, validated.fluids, backpacks);
 
             // 5.85. Foreign content declared into tags — same builder
-            TagPatchLoader.loadAll(tagFiles, universalResult.tagPatches);
-            AccessorySlotLoader.loadAll(DYNAMIC_PACK, tagFiles, validated.containers);
+            TagPatchLoader.loadAll(tagFiles, universalResult.tagPatches, false);
+            AccessorySlotLoader.loadAll(DYNAMIC_PACK, tagFiles, validated.containers, validated.items);
 
             // 5.9. Emit every tag file — must come after ALL tag sources
             tagFiles.emit(DYNAMIC_PACK);

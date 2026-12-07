@@ -5,7 +5,10 @@ import com.github.arrivedbog593.customgear.client.ContainerTooltip;
 import com.github.arrivedbog593.customgear.client.ContainerTooltipRenderer;
 import com.github.arrivedbog593.customgear.client.CustomContainerScreen;
 import com.github.arrivedbog593.customgear.client.CustomGearKeys;
+import com.github.arrivedbog593.customgear.Constants;
 import com.github.arrivedbog593.customgear.client.ItemRenderers;
+import com.github.arrivedbog593.customgear.client.FluidBucketColors;
+import com.github.arrivedbog593.customgear.client.ShieldTextures;
 import com.github.arrivedbog593.customgear.client.render.ChestRenderer;
 import com.github.arrivedbog593.customgear.client.render.CustomModelLayers;
 import com.github.arrivedbog593.customgear.data.FluidData;
@@ -23,13 +26,20 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.Item;
 
 /**
@@ -62,6 +72,29 @@ public class CustomGearFabricClient implements ClientModInitializer {
 
         registerItemRenderers();
         registerFluidRenderers();
+
+        // A shield's texture may appear or go with each resource reload (F3+T).
+        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(
+                new SimpleSynchronousResourceReloadListener() {
+                    @Override
+                    public ResourceLocation getFabricId() {
+                        return ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "texture_caches");
+                    }
+
+                    @Override
+                    public void onResourceManagerReload(ResourceManager manager) {
+                        ShieldTextures.clearCache();
+                        FluidBucketColors.clearCache();
+                    }
+                });
+
+        // No fluid_container loader here: a fluid's default bucket is an empty
+        // bucket plus a white mask, colored entirely by this.
+        for (FluidRegistry.RegisteredFluid fluid : FluidRegistry.REGISTERED) {
+            String id = fluid.data().id;
+            ColorProviderRegistry.ITEM.register((stack, tintIndex) -> FluidBucketColors.mask(id, tintIndex),
+                    BuiltInRegistries.ITEM.get(Constants.id(id + "_bucket")));
+        }
 
         ClientTickEvents.END_CLIENT_TICK.register(ClientSetup::onClientTick);
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {

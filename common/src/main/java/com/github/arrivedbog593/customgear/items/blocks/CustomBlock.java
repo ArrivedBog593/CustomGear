@@ -3,7 +3,10 @@ package com.github.arrivedbog593.customgear.items.blocks;
 import com.github.arrivedbog593.customgear.data.BlockData;
 import com.github.arrivedbog593.customgear.util.BlockSoundResolver;
 import com.github.arrivedbog593.customgear.util.MapColorResolver;
+import com.github.arrivedbog593.customgear.util.LiveNames;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.block.Block;
+import org.jetbrains.annotations.NotNull;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import java.util.function.UnaryOperator;
@@ -19,7 +22,7 @@ import java.util.function.UnaryOperator;
  *  - required_tool        → tool that mines efficiently (see BlockTagLoader)
  *  - harvest_level        → tool tier required for drops (see BlockTagLoader)
  *  - texture              → model and texture configuration
- *  - names                → translatable name
+ *  - names                → its name, read live (see getName)
  */
 public class CustomBlock extends Block {
 
@@ -30,6 +33,12 @@ public class CustomBlock extends Block {
     /** For subtypes that had to adjust the properties before construction. */
     protected CustomBlock(Properties properties) {
         super(properties);
+    }
+
+    /** From the JSON, like items: a /customgear reload renames it at once. */
+    @Override
+    public @NotNull MutableComponent getName() {
+        return LiveNames.block(this);
     }
 
     public static Properties buildProperties(BlockData data) {

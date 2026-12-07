@@ -1,0 +1,29 @@
+{
+  "id": "atm_vibranium_casing",
+  "type": "block",
+  "directional": true,
+  "names": {
+    "en_us": "Vibranium Machine Casing",
+    "es_es": "Carcasa de Vibranio",
+    "es_mx": "Carcasa de Vibranio"
+  },
+  "destroy_time": 5.0,
+  "explosion_resistance": 12.0,
+  "map_color": "metal",
+  "required_tool": "pickaxe",
+  "harvest_level": 2,
+  "sound": "metal",
+  "texture": {
+    "refs": {
+      "top": "allthemodium:block/vibranium_block",
+      "bottom": "allthemodium:block/allthemodium_block",
+      "side": "allthemodium:block/allthemodium_block",
+      "north": "ars_nouveau:block/source_gem_block"
+    }
+  },
+  "recipe": {
+    "type": "shaped",
+    "pattern": ["III", "IGI", "III"],
+    "key": { "I": "#c:ingots/iron", "G": "#c:gems/sky" }
+  }
+}

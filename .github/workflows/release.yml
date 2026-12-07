@@ -133,9 +133,8 @@ jobs:
         run: ./gradlew build "$GRADLE_JDK"
 
       # One jar per loader module this branch has, named exactly: a glob such
-      # as */build/libs/*.jar would also pick up common/'s jar and the
-      # sources and javadoc jars. The release notes travel with them, so the
-      # release job needs no checkout.
+      # as */build/libs/*.jar would also pick up common/'s jar. The release
+      # notes travel with them, so the release job needs no checkout.
       - name: Collect jars and notes
         run: |
           set -euo pipefail
@@ -164,9 +163,9 @@ jobs:
         id: jars_uploaded
         run: echo "done=true" >> "$GITHUB_OUTPUT"
 
-      # Every module (common, fabric, neoforge) with its sources and javadoc
-      # jars, to the repository in the MAVEN_URL variable. MAVEN_USERNAME and
-      # MAVEN_PASSWORD are secrets, only for a repository that needs them.
+      # Every module's jar (common, fabric, neoforge) to the repository in
+      # the MAVEN_URL variable. MAVEN_USERNAME and MAVEN_PASSWORD are
+      # secrets, only for a repository that needs them.
       # Gradle reads ORG_GRADLE_PROJECT_<name> as the property <name> (see
       # publishing in build-logic/.../multiloader-common.gradle).
       - name: Publish to Maven

@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 /**
  * THE ONLY CLASS THAT TOUCHES THE TRINKETS API.
@@ -40,18 +41,30 @@ public final class TrinketsAccessoryHelper implements IAccessoryHelper {
     @Override
     public ItemStack stackIn(Player player, String slot, int index) {
         if (isMissing()) return ItemStack.EMPTY;
-        String[] parts = slot.split("/", 2);
-        if (parts.length != 2) return ItemStack.EMPTY;
 
         Optional<TrinketComponent> component = TrinketsApi.getTrinketComponent(player);
         if (component.isEmpty()) return ItemStack.EMPTY;
 
-        Map<String, TrinketInventory> group = component.get().getInventory().get(parts[0]);
-        TrinketInventory inventory = group == null ? null : group.get(parts[1]);
-        if (inventory == null || index < 0 || index >= inventory.getContainerSize()) {
-            return ItemStack.EMPTY;
+        String[] parts = slot.split("/", 2);
+        if (parts.length == 2) {
+            Map<String, TrinketInventory> group = component.get().getInventory().get(parts[0]);
+            TrinketInventory inventory = group == null ? null : group.get(parts[1]);
+            if (inventory != null && index >= 0 && index < inventory.getContainerSize()) {
+                return inventory.getItem(index);
+            }
         }
-        return inventory.getItem(index);
+
+        // Not where plain Trinkets keeps it: Accessories' compatibility layer
+        // (BMC3) answers getEquipped, which equippedBackpacks used to find the
+        // slot, but not the group/slot inventory map. Find it the same way.
+        for (Tuple<SlotReference, ItemStack> equipped : component.get().getEquipped(stack -> true)) {
+            SlotReference reference = equipped.getA();
+            if (reference.index() == index
+                    && reference.inventory().getSlotType().getId().equals(slot)) {
+                return equipped.getB();
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     /**
@@ -70,6 +83,19 @@ public final class TrinketsAccessoryHelper implements IAccessoryHelper {
                 SlotReference reference = equipped.getA();
                 found.add(new BackpackAnchor.AccessorySlot(
                         reference.inventory().getSlotType().getId(), reference.index()));
+            }
+        });
+        return found;
+    }
+
+    @Override
+    public List<ItemStack> wornStacks(Player player, Predicate<ItemStack> filter) {
+        if (isMissing()) return List.of();
+
+        List<ItemStack> found = new ArrayList<>();
+        TrinketsApi.getTrinketComponent(player).ifPresent(component -> {
+            for (Tuple<SlotReference, ItemStack> equipped : component.getEquipped(filter)) {
+                found.add(equipped.getB());
             }
         });
         return found;

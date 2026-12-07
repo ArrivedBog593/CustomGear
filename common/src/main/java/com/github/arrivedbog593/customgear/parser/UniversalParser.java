@@ -88,9 +88,7 @@ public class UniversalParser {
             if (root.isLoose() && canonicalRoot == null) continue;
 
             try (var stream = Files.walk(root.path())) {
-                stream.filter(p -> p.toString().endsWith(".json")
-                                && !root.path().relativize(p).startsWith(".cache")
-                                && !root.path().relativize(p).startsWith("packs"))
+                stream.filter(p -> ParserUtils.isContentFile(root.path(), p))
                         .sorted(ParserUtils.walkOrder(root.path()))
                         .forEach(path -> {
                             if (root.isLoose() && !ParserUtils.isSafeChild(path, canonicalRoot)) {
@@ -310,7 +308,28 @@ public class UniversalParser {
             LOGGER.warn("[CustomGear] Block ID does not match format: {}", data.id);
             return false;
         }
+        reportRemovedTextureKeys(data);
         return true;
+    }
+
+    /**
+     * The two block texture forms removed in 1.1.0. The block still loads,
+     * with the default texture, and the error says how to fix it: without
+     * this it would just turn to stone. Runs on cache hits too, like every
+     * validation here.
+     */
+    private static void reportRemovedTextureKeys(BlockData data) {
+        if (data.texture == null) return;
+        String kind = data instanceof ContainerContentData ? "Container" : "Block";
+        if (data.texture.faces != null) {
+            LOGGER.error("[CustomGear] {} '{}': 'texture.faces' was removed in 1.1.0 — move its "
+                    + "keys into 'texture.refs' (see Migration in the docs).", kind, data.id);
+        }
+        // Containers never took refs.block: their own key check already rejects it.
+        if (kind.equals("Block") && data.texture.refs != null && data.texture.refs.containsKey("block")) {
+            LOGGER.error("[CustomGear] Block '{}': 'refs.block' was renamed to 'refs.all' in 1.1.0 — "
+                    + "the block uses the default texture until it is renamed.", data.id);
+        }
     }
 
     /** Blocks within R steps of a source on flat ground: a diamond. */
@@ -405,6 +424,28 @@ public class UniversalParser {
                     return false;
                 }
             }
+        }
+        String owner = "Item '" + data.id + "'";
+        if (data.maxStackSize != null
+                && (data.maxStackSize < 1 || data.maxStackSize > ItemData.MAX_STACK_LIMIT)) {
+            LOGGER.warn("[CustomGear] {}: max_stack_size {} is outside 1-{} — using {}.", owner,
+                    data.maxStackSize, ItemData.MAX_STACK_LIMIT, data.effectiveMaxStackSize());
+        }
+        for (List<GearData.EffectData> list : Arrays.asList(data.inventoryEffects, data.wornEffects)) {
+            if (list == null) continue;
+            for (GearData.EffectData effect : list) {
+                if (!GearParser.validateEffect(effect, owner)) return false;
+            }
+        }
+        if (!data.accessorySlots().isEmpty() && !validateAccessorySlots(owner, data.accessorySlotEntries())) {
+            return false;
+        }
+        // Not an error: the pack may add the slots later. But as written, nothing
+        // ever applies them, and the author should hear that.
+        if (data.wornEffects != null && !data.wornEffects.isEmpty() && data.accessorySlots().isEmpty()) {
+            LOGGER.warn("[CustomGear] {}: 'worn_effects' without 'accessory_slots' — the item "
+                    + "cannot be worn, so they never apply. Use 'inventory_effects' to apply them "
+                    + "while carried.", owner);
         }
         if (data.mobDrops != null) {
             for (int i = 0; i < data.mobDrops.size(); i++) {
@@ -636,35 +677,8 @@ public class UniversalParser {
                         + "backpack — a placeable container is not equipped.", data.id);
                 return false;
             }
-            for (String slot : data.container.accessorySlots()) {
-                if (slot == null || slot.isBlank()) {
-                    LOGGER.error("[CustomGear] Container '{}': empty entry in 'accessory_slots'.",
-                            data.id);
-                    return false;
-                }
-                if (AccessorySlots.isMalformed(slot)) {
-                    LOGGER.error("[CustomGear] Container '{}': '{}' in 'accessory_slots' must be "
-                            + "one word (Curios, 'back') or group/slot (Trinkets, 'chest/back').",
-                            data.id, slot);
-                    return false;
-                }
-                // A warning, never a rejection: another mod may have added a slot
-                // type this list knows nothing about, and refusing it would break
-                // a pack that is perfectly correct on that player's install.
-                if (!AccessorySlots.isKnown(slot)) {
-                    LOGGER.warn("[CustomGear] Container '{}': '{}' is not one of the slots Curios or "
-                                    + "Trinkets ship (Curios: {}; Trinkets: {}). It will still be "
-                                    + "emitted — another mod may provide it — but check the spelling "
-                                    + "if the container never appears in a slot.",
-                            data.id, slot, String.join(", ", new TreeSet<>(AccessorySlots.CURIOS_SLOTS)),
-                            String.join(", ", new TreeSet<>(AccessorySlots.TRINKETS_SLOTS)));
-                } else if (AccessorySlots.toCurios(slot) == null || AccessorySlots.toTrinkets(slot).isEmpty()) {
-                    // Known to one mod only: fine, but that loader alone will offer it.
-                    LOGGER.info("[CustomGear] Container '{}': slot '{}' has no equivalent in {}, so "
-                                    + "it can only be worn on {}.", data.id, slot,
-                            AccessorySlots.isTrinketsForm(slot) ? "Curios" : "Trinkets",
-                            AccessorySlots.isTrinketsForm(slot) ? "Fabric" : "NeoForge");
-                }
+            if (!validateAccessorySlots("Container '" + data.id + "'", data.container.accessorySlotEntries())) {
+                return false;
             }
         }
 
@@ -686,6 +700,61 @@ public class UniversalParser {
         // else: a field a type ignores is a warning, never a rejection.
         // (Reachable once backpacks exist; kept here so the list lives with the data.)
         return validateContainerTextureKeys(data);
+    }
+
+    /**
+     * The entries of an 'accessory_slots' list, for a backpack or an item.
+     * A malformed entry rejects the definition; an unknown slot only warns.
+     *
+     * @param owner for the messages, e.g. "Item 'night_amulet'"
+     */
+    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
+    private static boolean validateAccessorySlots(String owner, List<AccessorySlotEntry> entries) {
+        for (AccessorySlotEntry entry : entries) {
+            String slot = entry == null ? null : entry.slot();
+            if (slot == null || slot.isBlank()) {
+                LOGGER.error("[CustomGear] {}: empty entry in 'accessory_slots' — an object "
+                        + "needs \"slot\".", owner);
+                return false;
+            }
+            if (entry.size() != null && entry.size() < 1) {
+                LOGGER.error("[CustomGear] {}: 'size' of '{}' in 'accessory_slots' must be 1 or "
+                        + "more (got {}).", owner, slot, entry.size());
+                return false;
+            }
+            if (AccessorySlots.isMalformed(slot)) {
+                LOGGER.error("[CustomGear] {}: '{}' in 'accessory_slots' must be "
+                        + "one word (Curios 'back', Accessories 'back') or group/slot "
+                        + "(Trinkets, 'chest/back').", owner, slot);
+                return false;
+            }
+            // A warning, never a rejection: another mod may have added a slot
+            // type this list knows nothing about, and refusing it would break
+            // a pack that is perfectly correct on that player's install.
+            if (!AccessorySlots.isKnown(slot)) {
+                LOGGER.warn("[CustomGear] {}: '{}' is not one of the slots Curios, "
+                                + "Trinkets or Accessories ship (Curios: {}; Trinkets: {}; "
+                                + "Accessories: {}). It will still be emitted — another mod may "
+                                + "provide it — but check the spelling if it never appears in a slot.",
+                        owner, slot, String.join(", ", AccessorySlots.CURIOS_SLOTS),
+                        String.join(", ", AccessorySlots.TRINKETS_SLOTS),
+                        String.join(", ", AccessorySlots.ACCESSORIES_SLOTS));
+                // The size file is a slot DEFINITION as far as Curios and
+                // Trinkets are concerned: when nothing else defines the slot,
+                // it creates one.
+                if (entry.size() != null) {
+                    LOGGER.warn("[CustomGear] {}: '{}' has a 'size'. If no installed mod "
+                            + "defines that slot, the size creates it as a new slot with no "
+                            + "icon or name of its own.", owner, slot);
+                }
+            }
+            if (AccessorySlots.isNamespaced(slot)) {
+                // "aether:ring": another mod's Accessories slot, by its full id.
+                LOGGER.info("[CustomGear] {}: slot '{}' is an Accessories slot by its full "
+                        + "id, so it is only worn with Accessories.", owner, slot);
+            }
+        }
+        return true;
     }
 
     /**

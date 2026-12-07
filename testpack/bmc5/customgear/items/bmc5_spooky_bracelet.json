@@ -1,0 +1,14 @@
+{
+  "id": "bmc5_spooky_bracelet",
+  "type": "item",
+  "names": {
+    "en_us": "Spooky Bracelet",
+    "es_es": "Brazalete Siniestro",
+    "es_mx": "Brazalete Siniestro"
+  },
+  "accessory_slots": ["bracelet"],
+  "worn_effects": [ { "effect": "minecraft:haste", "amplifier": 0 } ],
+  "texture": {
+    "refs": { "item": "deep_aether:item/spooky_ring" }
+  }
+}

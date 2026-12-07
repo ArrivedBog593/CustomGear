@@ -22,6 +22,11 @@ public class FabricPlatformHelper implements IPlatformHelper {
     }
 
     @Override
+    public boolean hasDynamicBucketModel() {
+        return false;
+    }
+
+    @Override
     public Path getGameDir() {
         return FabricLoader.getInstance().getGameDir();
     }

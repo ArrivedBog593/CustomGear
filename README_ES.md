@@ -78,7 +78,7 @@ El código está en `common/`, compartido por los dos loaders; `neoforge/` y `fa
 
 - `./gradlew build` genera los dos jars en `neoforge/build/libs` y `fabric/build/libs`
 - El IDE tiene configuraciones de ejecución para cada loader (NeoForge Client, Fabric Client, …)
-- `./gradlew installTestPack` instala [`testpack/`](testpack/README.md), un ejemplo de cada función, en los clientes de ambos loaders
+- `./gradlew installTestPack` instala [`testpack/`](testpack/README.md), un ejemplo de cada función, en el cliente y el servidor de ambos loaders
 - `java tools/CheckDocsParity.java` comprueba que la documentación en inglés y en español siga coincidiendo
 
 ## Licencia

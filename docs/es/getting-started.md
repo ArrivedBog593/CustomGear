@@ -32,7 +32,7 @@ El contenido también puede empaquetarse como archivos `.zip` dentro de `packs/`
 | `shovel`     | Pala individual                                                  |
 | `hoe`        | Azadón individual                                                |
 | `food`       | Ítem comestible                                                  |
-| `item`       | Ítem simple no consumible                                        |
+| `item`       | Ítem simple, o un amuleto con efectos — ver [Ítems y accesorios](items.md) |
 | `block`      | Bloque con texturas por cara opcionales y colocación direccional |
 | `fluid`      | Fluido con cubeta                                                |
 | `container`    | Barril, cofre, shulker o mochila — ver [Contenedores](containers.md) |

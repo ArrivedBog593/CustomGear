@@ -1,0 +1,51 @@
+{
+  "id": "atm_sky_arsenal",
+  "type": "weapon_set",
+  "weapon_names": {
+    "en_us": { "sword": "Sky Sword", "bow": "Sky Bow", "crossbow": "Sky Crossbow", "shield": "Sky Shield" },
+    "es_es": { "sword": "Espada del Cielo", "bow": "Arco del Cielo", "crossbow": "Ballesta del Cielo", "shield": "Escudo del Cielo" },
+    "es_mx": { "sword": "Espada del Cielo", "bow": "Arco del Cielo", "crossbow": "Ballesta del Cielo", "shield": "Escudo del Cielo" }
+  },
+  "weapons": {
+    "sword": {
+      "durability": 2000, "attack_damage": 8.0, "attack_speed": 1.6,
+      "held_effects": [ { "effect": "ars_nouveau:spell_damage", "amplifier": 0 } ]
+    },
+    "bow": { "durability": 900, "arrow_damage": 12.0, "arrow_damage_multiplier": 1.2 },
+    "crossbow": { "durability": 1000, "arrow_damage": 14.0, "arrow_damage_multiplier": 1.4 },
+    "shield": { "durability": 900 }
+  },
+  "enchantable": true,
+  "enchantability": 16,
+  "texture": {
+    "refs": {
+      "sword": "allthemodium:item/allthemodium_sword",
+      "bow": "mekanism:item/electric_bow",
+      "bow_pulling_0": "mekanism:item/electric_bow_pulling_0",
+      "bow_pulling_1": "mekanism:item/electric_bow_pulling_1",
+      "bow_pulling_2": "mekanism:item/electric_bow_pulling_2",
+      "crossbow": "mysticalagriculture:item/awakened_supremium_crossbow",
+      "crossbow_pulling_0": "mysticalagriculture:item/awakened_supremium_crossbow_pulling_0",
+      "crossbow_pulling_1": "mysticalagriculture:item/awakened_supremium_crossbow_pulling_1",
+      "crossbow_pulling_2": "mysticalagriculture:item/awakened_supremium_crossbow_pulling_2",
+      "crossbow_arrow": "mysticalagriculture:item/awakened_supremium_crossbow_arrow",
+      "crossbow_firework": "mysticalagriculture:item/awakened_supremium_crossbow_firework",
+      "shield": "minecraft:entity/shield_base",
+      "shield_particle": "allthemodium:block/vibranium_block"
+    }
+  },
+  "recipes": {
+    "sword": { "type": "smithing_transform", "template": "minecraft:netherite_upgrade_smithing_template", "base": "minecraft:diamond_sword", "addition": "customgear:atm_sky_gem" },
+    "bow": {
+      "type": "passthrough",
+      "json": {
+        "type": "mekanism:combining",
+        "main_input": { "count": 1, "item": "minecraft:bow" },
+        "extra_input": { "count": 2, "item": "customgear:atm_sky_gem" },
+        "output": { "count": 1, "id": "customgear:atm_sky_arsenal_bow" }
+      }
+    },
+    "crossbow": { "type": "shaped", "pattern": ["GTG", "SHS", " G "], "key": { "G": "#c:gems/sky", "T": "minecraft:string", "S": "minecraft:stick", "H": "minecraft:tripwire_hook" } },
+    "shield": { "type": "shaped", "pattern": ["GPG", "PPP", " P "], "key": { "G": "#c:gems/sky", "P": "#minecraft:planks" } }
+  }
+}

@@ -49,7 +49,7 @@
       "sword":    "minecraft:item/netherite_sword",
       "bow":      "minecraft:item/bow",
       "crossbow": "minecraft:item/crossbow",
-      "shield":   "minecraft:item/shield"
+      "shield":   "minecraft:entity/shield_base_nopattern"
     }
   },
   "recipes": {
@@ -135,6 +135,31 @@
   }
 }
 ```
+
+## Individual Shield — Full Example
+
+```json
+{
+  "id": "my_shield",
+  "type": "shield",
+  "names": {
+    "en_us": "My Custom Shield",
+    "es_mx": "Mi Escudo Personalizado"
+  },
+  "durability": 336,
+  "enchantable": true,
+  "enchantability": 15,
+  "texture": {
+    "refs": {
+      "shield":          "textures/my_shield.png",
+      "shield_particle": "minecraft:block/iron_block"
+    }
+  }
+}
+```
+
+Unlike the other weapons, `shield` names a **texture** in vanilla's shield
+layout, not a model. See [Shields](textures-and-models.md#shields).
 
 ## Weapon Fields
 

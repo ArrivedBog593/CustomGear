@@ -1,0 +1,30 @@
+{
+  "id": "atm_infinity_satchel",
+  "type": "container",
+  "names": { "en_us": "Sky Satchel", "es_es": "Zurrón del Cielo", "es_mx": "Morral del Cielo" },
+  "container": {
+    "type": "backpack",
+    "slots": 27,
+    "accessory_slots": ["back"]
+  },
+  "texture": {
+    "refs": {
+      "item": "ars_additions:item/handy_haversack_filled",
+      "item_open": "ars_additions:item/handy_haversack"
+    }
+  },
+  "recipe": {
+    "type": "passthrough",
+    "json": {
+      "type": "ars_nouveau:enchanting_apparatus",
+      "keepNbtOfReagent": false,
+      "reagent": { "item": "minecraft:bundle" },
+      "pedestalItems": [
+        { "item": "minecraft:leather" }, { "item": "minecraft:leather" },
+        { "item": "customgear:atm_sky_gem" }, { "item": "minecraft:chest" }
+      ],
+      "result": { "count": 1, "id": "customgear:atm_infinity_satchel" },
+      "sourceCost": 500
+    }
+  }
+}

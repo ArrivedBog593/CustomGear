@@ -1,0 +1,26 @@
+{
+  "id": "bmc_zanite_pendant",
+  "type": "item",
+  "names": {
+    "en_us": "Hive Pendant",
+    "es_es": "Colgante de la Colmena",
+    "es_mx": "Collar de la Colmena"
+  },
+  "accessory_slots": ["necklace"],
+  "inventory_effects": [ { "effect": "farmersdelight:comfort", "amplifier": 0 } ],
+  "worn_effects": [ { "effect": "the_bumblezone:beenergized", "amplifier": 0 } ],
+  "texture": {
+    "refs": { "item": "aether:item/accessories/zanite_pendant" }
+  },
+  "recipe": {
+    "type": "passthrough",
+    "json": {
+      "type": "aether:enchanting",
+      "category": "enchanting_misc",
+      "cookingtime": 300,
+      "experience": 1.0,
+      "ingredient": { "item": "aether:zanite_pendant" },
+      "result": { "count": 1, "id": "customgear:bmc_zanite_pendant" }
+    }
+  }
+}

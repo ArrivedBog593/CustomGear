@@ -1,0 +1,34 @@
+{
+  "id": "atm_feather_belt",
+  "type": "item",
+  "names": {
+    "en_us": "Feather Belt",
+    "es_es": "Cinturón de Pluma",
+    "es_mx": "Cinturón de Pluma"
+  },
+  "accessory_slots": ["belt"],
+  "worn_effects": [
+    { "effect": "neovitae:soft_fall", "amplifier": 0 },
+    { "effect": "minecraft:slow_falling", "amplifier": 0 }
+  ],
+  "texture": {
+    "refs": { "item": "ars_nouveau:item/belt_of_levitation" }
+  },
+  "recipe": {
+    "type": "passthrough",
+    "json": {
+      "type": "actuallyadditions:empowering",
+      "base": { "item": "minecraft:leather" },
+      "color": 16777215,
+      "energy": 5000,
+      "modifiers": [
+        { "item": "customgear:atm_sky_gem" },
+        { "item": "minecraft:feather" },
+        { "item": "minecraft:feather" },
+        { "item": "minecraft:phantom_membrane" }
+      ],
+      "result": { "count": 1, "id": "customgear:atm_feather_belt" },
+      "time": 50
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "atm_vibranium_blade",
+  "type": "sword",
+  "names": {
+    "en_us": "Vampiric Blade",
+    "es_es": "Hoja Vampírica",
+    "es_mx": "Hoja Vampírica"
+  },
+  "durability": 2400,
+  "attack_damage": 9.0,
+  "attack_damage_bonus": 0.0,
+  "attack_speed": 1.6,
+  "enchantable": true,
+  "enchantability": 18,
+  "held_effects": [
+    { "effect": "occultism:bat_lifesteal", "amplifier": 0 },
+    { "effect": "apothic_attributes:vitality", "amplifier": 0 }
+  ],
+  "texture": {
+    "refs": { "sword": "allthemodium:item/vibranium_sword" }
+  },
+  "recipe": {
+    "type": "passthrough",
+    "json": {
+      "type": "mekanism:combining",
+      "main_input": { "count": 1, "item": "minecraft:diamond_sword" },
+      "extra_input": { "count": 3, "item": "customgear:atm_sky_gem" },
+      "output": { "count": 1, "id": "customgear:atm_vibranium_blade" }
+    }
+  }
+}

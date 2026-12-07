@@ -90,7 +90,37 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
+repositories {
+    // Accessories (AccessoriesAccessoryHelper). Only its own group comes from here.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'WispForest'
+                url = 'https://maven.wispforest.io/releases'
+            }
+        }
+        filter { includeGroup('io.wispforest') }
+    }
+    // Fabric API's TriState on NeoForge (Sinytra's port), which Accessories'
+    // slot predicates return. owo-lib ships it at runtime.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Sinytra'
+                url = 'https://maven.su5ed.dev/releases'
+            }
+        }
+        filter { includeGroup('org.sinytra.forgified-fabric-api') }
+    }
+}
+
 dependencies {
+    // Accessories: compiled against only. Its API is all this mod touches, so
+    // owo-lib (its own dependency) is left out, all but the one type its slot
+    // predicates return (AnySlotPredicate), from the same build owo-lib ships.
+    compileOnly("io.wispforest:accessories-neoforge:${accessories_version}") { transitive = false }
+    compileOnly("org.sinytra.forgified-fabric-api:fabric-api-base:0.4.42+d1308dedd1") { transitive = false }
+
     // Curios: the slots a backpack can be worn in (CuriosAccessoryHelper).
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}+${minecraft_version}:api"
     localRuntime "top.theillusivec4.curios:curios-neoforge:${curios_version}+${minecraft_version}"

@@ -1,0 +1,18 @@
+{
+  "id": "bmc5_skyjade_block",
+  "type": "block",
+  "names": {
+    "en_us": "Polished Skyjade",
+    "es_es": "Jade Celeste Pulido",
+    "es_mx": "Jade Celeste Pulido"
+  },
+  "destroy_time": 3.0,
+  "explosion_resistance": 6.0,
+  "required_tool": "pickaxe",
+  "harvest_level": 1,
+  "sound": "stone",
+  "map_color": "stone",
+  "texture": {
+    "refs": { "all": "deep_aether:block/skyjade_block" }
+  }
+}

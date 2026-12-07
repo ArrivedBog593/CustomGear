@@ -1,0 +1,35 @@
+{
+  "id": "bmc_hive_tart",
+  "type": "food",
+  "names": {
+    "en_us": "Hive Tart",
+    "es_es": "Tarta de la Colmena",
+    "es_mx": "Pay de la Colmena"
+  },
+  "nutrition": 8,
+  "saturation": 0.6,
+  "always_edible": true,
+  "max_stack_size": 16,
+  "on_eat_effects": [
+    { "effect": "the_bumblezone:protection_of_the_hive", "amplifier": 0, "duration": 60, "probability": 1.0 },
+    { "effect": "farmersdelight:nourishment", "amplifier": 0, "duration": 120, "probability": 1.0 },
+    { "effect": "aether:remedy", "amplifier": 0, "duration": 10, "probability": 0.5 }
+  ],
+  "texture": {
+    "refs": { "item": "farmersdelight:item/apple_pie_slice" }
+  },
+  "recipe": {
+    "type": "passthrough",
+    "json": {
+      "type": "farmersdelight:cooking",
+      "experience": 1.0,
+      "ingredients": [
+        { "item": "farmersdelight:pie_crust" },
+        { "item": "the_bumblezone:bee_bread" },
+        { "item": "minecraft:honey_bottle" }
+      ],
+      "recipe_book_tab": "meals",
+      "result": { "count": 2, "id": "customgear:bmc_hive_tart" }
+    }
+  }
+}

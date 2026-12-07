@@ -2,6 +2,7 @@ package com.github.arrivedbog593.customgear.items.containers;
 
 import com.github.arrivedbog593.customgear.data.ContainerContentData;
 import com.github.arrivedbog593.customgear.registry.ContainerRegistry;
+import com.github.arrivedbog593.customgear.util.LiveNames;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
@@ -28,6 +29,12 @@ public class CustomContainerBlockItem extends BlockItem {
 
     public CustomContainerBlockItem(Block block, Properties properties) {
         super(block, properties);
+    }
+
+    /** From the JSON, like items: a /customgear reload renames it at once. */
+    @Override
+    public @NotNull Component getName(@NotNull ItemStack stack) {
+        return LiveNames.block(getBlock());
     }
 
     /** The definition behind this item, or null if it vanished on reload. */

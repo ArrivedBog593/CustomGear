@@ -1,0 +1,14 @@
+{
+  "id": "bmc5_skyjade_gloves",
+  "type": "item",
+  "names": {
+    "en_us": "Skyjade Gloves",
+    "es_es": "Guantes de Jade Celeste",
+    "es_mx": "Guantes de Jade Celeste"
+  },
+  "accessory_slots": ["hands"],
+  "worn_effects": [ { "effect": "minecraft:strength", "amplifier": 0 } ],
+  "texture": {
+    "refs": { "item": "deep_aether:item/skyjade_gloves" }
+  }
+}

@@ -1,7 +1,9 @@
 package com.github.arrivedbog593.customgear.items.blocks;
 
 import com.github.arrivedbog593.customgear.data.BlockData;
+import com.github.arrivedbog593.customgear.util.LiveNames;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.block.FallingBlock;
 import org.jetbrains.annotations.NotNull;
 
@@ -20,7 +22,7 @@ import org.jetbrains.annotations.NotNull;
  *   "gravity": true,
  *   "texture": {
  *     "mode": "reference",
- *     "refs": { "block": "minecraft:block/sand" }
+ *     "refs": { "all": "minecraft:block/sand" }
  *   }
  * }
  */
@@ -28,6 +30,12 @@ public class CustomFallingBlock extends FallingBlock {
 
     public CustomFallingBlock(BlockData data) {
         super(CustomBlock.buildProperties(data));
+    }
+
+    /** From the JSON, like items: a /customgear reload renames it at once. */
+    @Override
+    public @NotNull MutableComponent getName() {
+        return LiveNames.block(this);
     }
 
 

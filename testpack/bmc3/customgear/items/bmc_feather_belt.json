@@ -1,0 +1,21 @@
+{
+  "id": "bmc_feather_belt",
+  "type": "item",
+  "names": {
+    "en_us": "Feather Belt",
+    "es_es": "Cinturón de Pluma",
+    "es_mx": "Cinturón de Pluma"
+  },
+  "accessory_slots": ["belt"],
+  "worn_effects": [
+    { "effect": "minecraft:slow_falling", "amplifier": 0 },
+    { "effect": "friendsandfoes:reach", "amplifier": 0 }
+  ],
+  "texture": {
+    "refs": { "item": "aether:item/accessories/golden_feather" }
+  },
+  "recipe": {
+    "type": "shapeless",
+    "ingredients": ["minecraft:leather", "minecraft:feather", "minecraft:feather", "customgear:bmc_sky_shard"]
+  }
+}

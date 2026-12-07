@@ -1,0 +1,7 @@
+{
+  "type": "tag_patch",
+  "comment": "The Aether's zanite gemstone counts as a Sky Shard in any recipe that asks for #c:gems/bmc_sky.",
+  "registry": "item",
+  "tag": "c:gems/bmc_sky",
+  "values": ["aether:zanite_gemstone"]
+}

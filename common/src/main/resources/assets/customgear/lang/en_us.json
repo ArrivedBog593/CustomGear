@@ -12,6 +12,17 @@
   "customgear.network.hash_mismatch_warn": "⚠ Your Custom Gear files differ from the server's. Names, tooltips, and displayed damage may not match the actual values (combat always uses the server's). Ask the owner for the updated zip.",
 
   "customgear.command.reload.success": "✓ Items reloaded. Press F3+T if you changed textures",
+  "customgear.command.reload.success_no_data": "✓ Items reloaded, no data pack reload needed. Press F3+T if you changed textures",
+  "customgear.command.reload.data": "Recipes, tags, loot or accessory slots changed: reloading data packs. In a large modpack the game may freeze for a few seconds",
+
+  "curios.identifier.face": "Face",
+  "curios.identifier.anklet": "Anklet",
+  "curios.identifier.feet": "Shoes",
+  "trinkets.slot.hand.wrist": "Wrist",
+  "trinkets.slot.offhand.wrist": "Wrist",
+  "trinkets.slot.charm.charm": "Charm",
+  "trinkets.slot.trinket.trinket": "Trinket",
+  "accessories.slot.pocket": "Pocket",
   "customgear.command.reload.error": "✗ Error reloading",
   "customgear.command.reload.cooldown": "[CustomGear] Reload on cooldown. Wait %ss.",
   "customgear.command.dump.success": "[CustomGear] Dumped %s files to %s",
@@ -65,6 +76,8 @@
 
   "tooltip.customgear.piece_effects": "When worn:",
   "tooltip.customgear.held_effects": "When held:",
+  "tooltip.customgear.inventory_effects": "When carried:",
+  "tooltip.customgear.worn_effects": "When worn as an accessory:",
   "tooltip.customgear.set_bonus": "Set Bonus (%s pieces):",
 
   "tooltip.customgear.till_radius": "Till Radius",

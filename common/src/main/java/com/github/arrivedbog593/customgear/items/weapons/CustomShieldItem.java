@@ -26,7 +26,8 @@ public class CustomShieldItem extends ShieldItem implements DynamicDurability {
         return data.fireResistant ? p.fireResistant() : p;
     }
 
-    private GearData getGearData() {
+    /** The current definition: the renderer reads its texture from it. */
+    public GearData getGearData() {
         return GearLookup.getGearData(this, initialGearData);
     }
 

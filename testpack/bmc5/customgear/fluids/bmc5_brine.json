@@ -1,0 +1,25 @@
+{
+  "id": "bmc5_brine",
+  "type": "fluid",
+  "names": {
+    "en_us": "Deep Brine",
+    "es_es": "Salmuera Profunda",
+    "es_mx": "Salmuera Profunda"
+  },
+  "bucket_names": {
+    "en_us": "{fluid_name} Bucket",
+    "es_es": "Cubo de {fluid_name}",
+    "es_mx": "Cubeta de {fluid_name}"
+  },
+  "light_level": 2,
+  "contact_effect_interval": 1.0,
+  "contact_effects": [
+    { "effect": "minecraft:slowness", "amplifier": 0, "duration": 5 }
+  ],
+  "texture": {
+    "refs": {
+      "still": "hybrid_aquatic:block/brine_still",
+      "flowing": "hybrid_aquatic:block/brine_flowing"
+    }
+  }
+}

@@ -31,13 +31,24 @@ public class CustomItem extends Item {
     }
 
     private static Item.Properties buildProps(ItemData data) {
-        Item.Properties p = new Item.Properties();
+        Item.Properties p = new Item.Properties().stacksTo(data.effectiveMaxStackSize());
         return data.fireResistant ? p.fireResistant() : p;
     }
 
     @Override
     public @NotNull Component getName(@NotNull ItemStack stack) {
-        return Component.literal(resolveName(itemData));
+        return Component.literal(resolveName(liveData(this, itemData)));
+    }
+
+    /**
+     * The item's data as of the last /customgear reload, or what it was
+     * registered with when the reload has not seen it. The name and tooltip
+     * read this: the copy kept in the item is the one from startup, so reading
+     * it showed the old name forever after a reload.
+     */
+    public static ItemData liveData(Item item, ItemData registered) {
+        ItemData live = ItemRegistry.ITEM_MAP.get(BuiltInRegistries.ITEM.getKey(item));
+        return live != null ? live : registered;
     }
 
     public static String resolveName(ItemData data) {
@@ -51,9 +62,10 @@ public class CustomItem extends Item {
     public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context,
                                 @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
-        ItemData live = ItemRegistry.ITEM_MAP.get(BuiltInRegistries.ITEM.getKey(this));
-        TooltipHelper.appendMobDrops(live != null ? live : itemData, tooltip);
-        if (!TooltipHelper.detailsShown() && TooltipHelper.hasDetails(itemData)) {
+        ItemData data = liveData(this, itemData);
+        TooltipHelper.addCarriedEffectsTooltip(tooltip, data);
+        TooltipHelper.appendMobDrops(data, tooltip);
+        if (!TooltipHelper.detailsShown() && TooltipHelper.hasDetails(data)) {
             TooltipHelper.addDetailsHint(tooltip);
         }
     }

@@ -1,6 +1,7 @@
 package com.github.arrivedbog593.customgear.resources;
 
 import com.github.arrivedbog593.customgear.data.*;
+import com.github.arrivedbog593.customgear.util.LiveNames;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import org.slf4j.LoggerFactory;
@@ -14,7 +15,9 @@ import java.util.Map;
 import static com.github.arrivedbog593.customgear.resources.ModelConstants.*;
 
 /**
- * Generates lang JSON files for all registered items, blocks and fluids.
+ * Generates lang JSON files for all registered items, blocks and fluids, for
+ * anything that looks a key up itself: this mod shows every name straight
+ * from the JSON (see LiveNames and each item's getName).
  * Supports en_us, es_mx and es_es.
  */
 public final class LangGenerator {
@@ -81,17 +84,8 @@ public final class LangGenerator {
                 entries.put("fluid.customgear." + data.id, fluidName);
                 entries.put("block.customgear." + data.id, fluidName);
 
-                String bucketKey;
-                String bucketValue;
-                bucketKey = "item.customgear." + data.id + "_bucket";
-                if (data.bucketNames != null && data.bucketNames.containsKey(lang)) {
-                    bucketValue = data.bucketNames.get(lang).replace("{fluid_name}", fluidName);
-                } else if (data.bucketNames != null && data.bucketNames.containsKey("en_us")) {
-                    bucketValue = data.bucketNames.get("en_us").replace("{fluid_name}", fluidName);
-                } else {
-                    bucketValue = getFluidBucketName(fluidName, lang);
-                }
-                entries.put(bucketKey, bucketValue);
+                // Same text the bucket shows in game (CustomBucketItem).
+                entries.put("item.customgear." + data.id + "_bucket", LiveNames.bucketName(data, lang));
             }
 
             pack.addRaw(langLoc(lang), GSON.toJson(entries).getBytes(StandardCharsets.UTF_8));
@@ -207,11 +201,5 @@ public final class LangGenerator {
             case "shield"   -> "Shield";
             default         -> "Sword";
         };
-    }
-
-    private static String getFluidBucketName(String fluidName, String lang) {
-        if (lang.equals("es_mx")) return "Cubeta de " + fluidName;
-        if (lang.equals("es_es")) return "Cubo de "   + fluidName;
-        return fluidName + " Bucket";
     }
 }

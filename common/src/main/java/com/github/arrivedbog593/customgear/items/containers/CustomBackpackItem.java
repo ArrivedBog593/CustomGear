@@ -4,6 +4,9 @@ import com.github.arrivedbog593.customgear.platform.Services;
 import com.github.arrivedbog593.customgear.data.ContainerContentData;
 import com.github.arrivedbog593.customgear.menu.CustomContainerMenu;
 import com.github.arrivedbog593.customgear.network.ContainerOpenData;
+import com.github.arrivedbog593.customgear.registry.ContainerRegistry;
+import com.github.arrivedbog593.customgear.util.LiveNames;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -39,6 +42,15 @@ public class CustomBackpackItem extends Item {
     }
 
     public ContainerContentData getData() { return data; }
+
+    /** From the JSON, like items: a /customgear reload renames it at once. */
+    @Override
+    public @NotNull Component getName(@NotNull ItemStack stack) {
+        ContainerContentData live = ContainerRegistry.CONTAINER_MAP.get(
+                BuiltInRegistries.ITEM.getKey(this));
+        ContainerContentData d = live != null ? live : data;
+        return Component.literal(LiveNames.pick(d.names, d.id));
+    }
 
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level,

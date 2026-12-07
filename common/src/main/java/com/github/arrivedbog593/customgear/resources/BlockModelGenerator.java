@@ -4,6 +4,7 @@ import com.github.arrivedbog593.customgear.data.BlockData;
 import com.github.arrivedbog593.customgear.data.ContainerContentData;
 import com.github.arrivedbog593.customgear.data.ContainerData;
 import com.github.arrivedbog593.customgear.data.FluidData;
+import com.github.arrivedbog593.customgear.platform.Services;
 import com.github.arrivedbog593.customgear.registry.FluidRegistry;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.LoggerFactory;
@@ -17,14 +18,10 @@ import static com.github.arrivedbog593.customgear.resources.ModelConstants.*;
 /**
  * Generates block models, blockstates, block item models and fluid bucket models.
  * <p>
- * Supports three block modes:
- *  1. Simple (cube_all)     — same texture on all faces
- *  2. Per-face (cube)       — different texture per face via "faces" field
- *  3. Directional (cube)    — rotates when placed, front face defined by "faces.north"
- * <p>
- * Key naming: "all" is the CANONICAL refs key for single-texture blocks in
- * BOTH modes (this texture on ALL faces — contrast with "faces"); "block" is
- * accepted as a legacy alias for backward compatibility. See allFacesRef().
+ * Supports three block shapes, all declared in texture.refs:
+ *  1. Simple (cube_all)     — refs.all, the same texture on every face
+ *  2. Per-face (cube)       — the face keys (top, bottom, north..., side)
+ *  3. Directional (cube)    — rotates when placed, the front is refs.north
  * <p>
  * Custom texture paths are resolved through TextureLoader.resolveUserResource,
  * which searches the loose config folder AND every mounted content zip —
@@ -48,20 +45,14 @@ public final class BlockModelGenerator {
             return;
         }
 
-        // Per-face mode if faces are declared — either via the "faces" object
-        // or via face keys inside "refs". resolveFaces() unifies both.
-        // Per-face if faces are declared — either via the "faces" object or via
-        // face keys inside "refs". resolveFaces() unifies both.
+        // Per-face if refs declares any face key.
         BlockData.BlockFaces faces = data.texture != null ? data.texture.resolveFaces() : null;
         if (faces != null) {
             loadFacesBlock(pack, data, faces);
             return;
         }
 
-        // Single-texture block. No mode is consulted: the value says what it is.
-        // This is also where the old inconsistency lived — a block with 'faces'
-        // and no 'mode' painted, while the same block WITHOUT 'faces' fell to
-        // stone even with a perfectly good refs.all. Nobody chose that.
+        // Single-texture block: the value says whether it is a reference or a file.
         String all = data.texture != null ? data.texture.allRef() : null;
         // Null keeps cube_all's own particle: the texture on every face.
         String particle = particle(pack, data, null);
@@ -127,10 +118,9 @@ public final class BlockModelGenerator {
         String value = data.texture != null && data.texture.refs != null
                 ? data.texture.refs.get("bucket") : null;
 
-        String bucketTexture;
-        if (value == null) {
-            bucketTexture = defaultBucket(data);
-        } else {
+        // Null means the default: the fluid itself drawn in the bucket.
+        String bucketTexture = null;
+        if (value != null) {
             switch (TextureRef.kindOf(value)) {
                 case REFERENCE -> bucketTexture = value;
                 case FILE -> {
@@ -141,39 +131,56 @@ public final class BlockModelGenerator {
                     } else {
                         LOGGER.error("[CustomGear] Fluid '{}': bucket texture file not found: {}",
                                 data.id, value);
-                        bucketTexture = defaultBucket(data);
                     }
                 }
-                default -> {
-                    TextureRef.reportInvalid("Fluid '" + data.id + "'", "bucket", value);
-                    bucketTexture = defaultBucket(data);
-                }
+                default -> TextureRef.reportInvalid("Fluid '" + data.id + "'", "bucket", value);
             }
         }
 
-        String json = """
+        String json = bucketTexture != null ? """
             {
               "parent": "minecraft:item/generated",
               "textures": {
                 "layer0": "%s"
               }
             }
-            """.formatted(bucketTexture);
+            """.formatted(bucketTexture) : defaultBucketModel(data);
         pack.addRaw(itemModelLoc(data.id + "_bucket"), json.getBytes(StandardCharsets.UTF_8));
     }
 
-    private static final ResourceLocation LAVA_STILL =
-            ResourceLocation.withDefaultNamespace("block/lava_still");
-
     /**
-     * The bucket of the vanilla fluid this one looks like: a fluid drawn with
-     * lava's sprite gets the lava bucket, anything else the water bucket. A
-     * magma-looking fluid poured from a water bucket read as a mistake.
+     * A bucket holding this fluid, unless the definition names its own.
+     * <p>
+     * NEOFORGE draws the fluid's own still sprite inside an empty bucket
+     * through its fluid_container loader, the way mods with their own fluids
+     * do. The fluid comes from the model, and the tint from FluidBucketColors
+     * (the loader's own color handler would ask the item for a fluid
+     * capability a plain BucketItem may not have).
+     * <p>
+     * FABRIC has no such loader: an empty bucket plus a mask of the liquid's
+     * shape, layer1, tinted in FluidBucketColors with the fluid's tint or, for
+     * a sprite with colors of its own, their average. A flat color rather
+     * than the texture, but the right one.
      */
-    private static String defaultBucket(FluidData data) {
-        return LAVA_STILL.equals(FluidRegistry.resolveStillTexture(data))
-                ? "minecraft:item/lava_bucket"
-                : "minecraft:item/water_bucket";
+    private static String defaultBucketModel(FluidData data) {
+        if (Services.PLATFORM.hasDynamicBucketModel()) {
+            return """
+                {
+                  "parent": "neoforge:item/bucket",
+                  "loader": "neoforge:fluid_container",
+                  "fluid": "%s:%s"
+                }
+                """.formatted(NAMESPACE, data.id);
+        }
+        return """
+            {
+              "parent": "minecraft:item/generated",
+              "textures": {
+                "layer0": "minecraft:item/bucket",
+                "layer1": "%s:item/bucket_fluid_mask"
+              }
+            }
+            """.formatted(NAMESPACE);
     }
 
     /**

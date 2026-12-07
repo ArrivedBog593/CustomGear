@@ -1,0 +1,14 @@
+{
+  "id": "atm_security_chest",
+  "type": "container",
+  "names": { "en_us": "Sky Vault", "es_es": "Cámara del Cielo", "es_mx": "Bóveda del Cielo" },
+  "container": { "type": "chest", "slots": 45 },
+  "texture": {
+    "refs": {
+      "single": "securitycraft:entity/chest/inactive",
+      "left": "securitycraft:entity/chest/left_inactive",
+      "right": "securitycraft:entity/chest/right_inactive"
+    }
+  },
+  "recipe": { "type": "shaped", "pattern": ["III", "IGI", "III"], "key": { "I": "#c:ingots/iron", "G": "#c:chests/wooden" } }
+}

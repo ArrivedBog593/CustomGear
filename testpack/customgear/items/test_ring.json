@@ -1,0 +1,14 @@
+{
+  "id": "test_ring",
+  "type": "item",
+  "names": {
+    "en_us": "Test Ring",
+    "es_es": "Anillo de Prueba",
+    "es_mx": "Anillo de Prueba"
+  },
+  "accessory_slots": [{ "slot": "ring", "size": 4 }],
+  "inventory_effects": [ { "effect": "minecraft:regeneration", "amplifier": 0 } ],
+  "texture": {
+    "refs": { "item": "minecraft:item/gold_nugget" }
+  }
+}

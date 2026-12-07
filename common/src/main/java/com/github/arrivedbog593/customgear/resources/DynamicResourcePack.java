@@ -189,9 +189,42 @@ public class DynamicResourcePack extends AbstractPackResources implements PackSi
     public String contentHash() {
         String cached = cachedHash;
         if (cached != null) return cached;
+        String result = hash(location -> true);
+        cachedHash = result;
+        return result;
+    }
+
+    /**
+     * Top-level folders that only the client reads. Everything else in the
+     * pack (recipe/, tags/, loot_table/, curios/, Trinkets' slots/ and
+     * entities/...) is server data.
+     */
+    private static final Set<String> ASSET_FOLDERS = Set.of(
+            "textures", "models", "blockstates", "lang", "atlases", "particles",
+            "sounds", "geo", "animations");
+
+    /**
+     * Hash of the server-data half only: what a datapack reload reads.
+     * <p>
+     * /customgear reload compares it before and after regenerating the pack,
+     * and skips the datapack reload when it did not change: that reload is
+     * what freezes the game for seconds in a large modpack, and names,
+     * effects or resistances do not need it. A folder this class does not
+     * know counts as data, so a new kind of file errs on the side of reloading.
+     */
+    public String dataHash() {
+        return hash(location -> {
+            String path = location.getPath();
+            int slash = path.indexOf('/');
+            return slash < 0 || !ASSET_FOLDERS.contains(path.substring(0, slash));
+        });
+    }
+
+    private String hash(java.util.function.Predicate<ResourceLocation> include) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             resources.entrySet().stream()
+                    .filter(e -> include.test(e.getKey()))
                     .sorted(Map.Entry.comparingByKey(
                             Comparator.comparing(ResourceLocation::toString)))
                     .forEach(e -> {
@@ -202,9 +235,7 @@ public class DynamicResourcePack extends AbstractPackResources implements PackSi
             byte[] hash = digest.digest();
             StringBuilder sb = new StringBuilder(16);
             for (int i = 0; i < 8; i++) sb.append(String.format("%02x", hash[i]));
-            String result = sb.toString();
-            cachedHash = result;
-            return result;
+            return sb.toString();
         } catch (NoSuchAlgorithmException e) {
             // SHA-256 exists on every JVM; defensive fallback only
             return "unhashed-" + resources.size();

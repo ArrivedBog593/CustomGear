@@ -1,0 +1,37 @@
+{
+  "id": "atm_glowing_sourcestone",
+  "type": "block",
+  "names": {
+    "en_us": "Glowing Sourcestone",
+    "es_es": "Piedra de Fuente Brillante",
+    "es_mx": "Piedra de Fuente Brillante"
+  },
+  "light_level": 12,
+  "destroy_time": 2.0,
+  "explosion_resistance": 6.0,
+  "map_color": "purple",
+  "required_tool": "pickaxe",
+  "sound": "stone",
+  "texture": {
+    "refs": {
+      "all": "ars_nouveau:block/sourcestone",
+      "particle": "ars_nouveau:block/source_gem_block"
+    }
+  },
+  "recipe": [
+    {
+      "type": "shapeless",
+      "ingredients": ["ars_nouveau:sourcestone", "minecraft:glowstone_dust"]
+    },
+    {
+      "type": "passthrough",
+      "json": {
+        "type": "ars_nouveau:imbuement",
+        "input": { "item": "ars_nouveau:sourcestone" },
+        "pedestalItems": [ { "item": "minecraft:glowstone_dust" } ],
+        "output": { "count": 4, "id": "customgear:atm_glowing_sourcestone" },
+        "source": 200
+      }
+    }
+  ]
+}

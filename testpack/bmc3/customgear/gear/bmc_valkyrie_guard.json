@@ -1,0 +1,63 @@
+{
+  "id": "bmc_valkyrie_guard",
+  "type": "armor_set",
+  "piece_names": {
+    "en_us": {
+      "helmet": "Sky Guard Helmet", "chestplate": "Sky Guard Chestplate",
+      "leggings": "Sky Guard Leggings", "boots": "Sky Guard Boots"
+    },
+    "es_es": {
+      "helmet": "Casco de la Guardia Celeste", "chestplate": "Peto de la Guardia Celeste",
+      "leggings": "Grebas de la Guardia Celeste", "boots": "Botas de la Guardia Celeste"
+    },
+    "es_mx": {
+      "helmet": "Casco de la Guardia Celeste", "chestplate": "Pechera de la Guardia Celeste",
+      "leggings": "Pantalones de la Guardia Celeste", "boots": "Botas de la Guardia Celeste"
+    }
+  },
+  "pieces": {
+    "helmet": { "durability": 450, "defense": 3, "toughness": 2.0, "knockback_resistance": 0.0 },
+    "chestplate": { "durability": 650, "defense": 8, "toughness": 2.0, "knockback_resistance": 0.0 },
+    "leggings": { "durability": 600, "defense": 6, "toughness": 2.0, "knockback_resistance": 0.0 },
+    "boots": {
+      "durability": 520, "defense": 3, "toughness": 2.0, "knockback_resistance": 0.0,
+      "damage_resistances": { "#minecraft:is_fall": 0.5 }
+    }
+  },
+  "damage_resistances": {
+    "#customgear:bmc_aether_crystals": 0.25,
+    "#minecraft:is_freezing": 0.2
+  },
+  "attacker_resistances": {
+    "aether:*": 0.05,
+    "#customgear:bmc_sky_mobs": 0.05
+  },
+  "conditional_resistances": [
+    { "attacker": "aether:zephyr", "damage": "#minecraft:is_projectile", "amount": 0.2 }
+  ],
+  "trimmable": true,
+  "enchantable": true,
+  "enchantability": 15,
+  "set_bonus": {
+    "required_pieces": 4,
+    "effects": [ { "effect": "minecraft:jump_boost", "amplifier": 1 } ]
+  },
+  "texture": {
+    "refs": {
+      "helmet": "aether:item/armor/valkyrie_helmet",
+      "chestplate": "aether:item/armor/valkyrie_chestplate",
+      "leggings": "aether:item/armor/valkyrie_leggings",
+      "boots": "aether:item/armor/valkyrie_boots"
+    },
+    "armor_layers": {
+      "layer_1": "aether:models/armor/valkyrie_layer_1",
+      "layer_2": "aether:models/armor/valkyrie_layer_2"
+    }
+  },
+  "recipes": {
+    "helmet": { "type": "shaped", "pattern": ["ZSZ", "Z Z"], "key": { "Z": "aether:zanite_gemstone", "S": "customgear:bmc_sky_shard" } },
+    "chestplate": { "type": "shaped", "pattern": ["Z Z", "ZSZ", "ZZZ"], "key": { "Z": "aether:zanite_gemstone", "S": "customgear:bmc_sky_shard" } },
+    "leggings": { "type": "shaped", "pattern": ["ZSZ", "Z Z", "Z Z"], "key": { "Z": "aether:zanite_gemstone", "S": "customgear:bmc_sky_shard" } },
+    "boots": { "type": "shaped", "pattern": ["Z Z", "ZSZ"], "key": { "Z": "aether:zanite_gemstone", "S": "customgear:bmc_sky_shard" } }
+  }
+}

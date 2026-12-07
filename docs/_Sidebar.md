@@ -9,11 +9,13 @@
 - [Weapons](weapons)
 - [Tools](tools)
 - [Food](food)
+- [Items & Accessories](items)
 - [Blocks](blocks)
 - [Fluids](fluids)
 - [Containers](containers)
 
 *Systems*
+- [Accessory Slots](accessory-slots)
 - [Textures & Models](textures-and-models)
 - [Recipes](recipes)
 - [Recipe Examples](recipe-examples)
@@ -47,11 +49,13 @@
 - [Armas](es-weapons)
 - [Herramientas](es-tools)
 - [Comida](es-food)
+- [Ítems y accesorios](es-items)
 - [Bloques](es-blocks)
 - [Fluidos](es-fluids)
 - [Contenedores](es-containers)
 
 *Sistemas*
+- [Espacios de accesorio](es-accessory-slots)
 - [Texturas y modelos](es-textures-and-models)
 - [Recetas](es-recipes)
 - [Ejemplos de recetas](es-recipe-examples)

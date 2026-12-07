@@ -1,0 +1,63 @@
+{
+  "id": "atm_faraday_suit",
+  "type": "armor_set",
+  "piece_names": {
+    "en_us": {
+      "helmet": "Insulated Hood", "chestplate": "Insulated Coat",
+      "leggings": "Insulated Trousers", "boots": "Insulated Boots"
+    },
+    "es_es": {
+      "helmet": "Capucha Aislante", "chestplate": "Abrigo Aislante",
+      "leggings": "Pantalones Aislantes", "boots": "Botas Aislantes"
+    },
+    "es_mx": {
+      "helmet": "Capucha Aislante", "chestplate": "Abrigo Aislante",
+      "leggings": "Pantalones Aislantes", "boots": "Botas Aislantes"
+    }
+  },
+  "pieces": {
+    "helmet": { "durability": 330, "defense": 2, "toughness": 0.0, "knockback_resistance": 0.0 },
+    "chestplate": { "durability": 480, "defense": 6, "toughness": 0.0, "knockback_resistance": 0.0 },
+    "leggings": { "durability": 450, "defense": 5, "toughness": 0.0, "knockback_resistance": 0.0 },
+    "boots": { "durability": 390, "defense": 2, "toughness": 0.0, "knockback_resistance": 0.0 }
+  },
+  "damage_resistances": {
+    "minecraft:lightning_bolt": 0.2,
+    "immersiveengineering:tesla": 0.2,
+    "immersiveengineering:tesla_primary": 0.2,
+    "immersiveengineering:wire_shock": 0.2,
+    "immersiveengineering:razor_shock": 0.2,
+    "createaddition:tesla_coil": 0.2,
+    "createaddition:barbed_wire": 0.1,
+    "extended_industrialization:tesla": 0.2,
+    "securitycraft:electricity": 0.2,
+    "securitycraft:taser": 0.2,
+    "railcraft:electric": 0.2,
+    "railcraft:track_electric": 0.2
+  },
+  "enchantable": true,
+  "enchantability": 10,
+  "trimmable": true,
+  "set_bonus": {
+    "required_pieces": 4,
+    "effects": [ { "effect": "ars_nouveau:shielding", "amplifier": 0 } ]
+  },
+  "texture": {
+    "refs": {
+      "helmet": "immersiveengineering:item/armor_faraday_helmet",
+      "chestplate": "immersiveengineering:item/armor_faraday_chestplate",
+      "leggings": "immersiveengineering:item/armor_faraday_leggings",
+      "boots": "immersiveengineering:item/armor_faraday_boots"
+    },
+    "armor_layers": {
+      "layer_1": "immersiveengineering:models/armor/faraday_layer_1",
+      "layer_2": "immersiveengineering:models/armor/faraday_layer_2"
+    }
+  },
+  "recipes": {
+    "helmet": { "type": "shaped", "pattern": ["CGC", "C C"], "key": { "C": "#c:ingots/copper", "G": "#c:gems/sky" } },
+    "chestplate": { "type": "shaped", "pattern": ["C C", "CGC", "CCC"], "key": { "C": "#c:ingots/copper", "G": "#c:gems/sky" } },
+    "leggings": { "type": "shaped", "pattern": ["CGC", "C C", "C C"], "key": { "C": "#c:ingots/copper", "G": "#c:gems/sky" } },
+    "boots": { "type": "shaped", "pattern": ["C C", "CGC"], "key": { "C": "#c:ingots/copper", "G": "#c:gems/sky" } }
+  }
+}

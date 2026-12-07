@@ -54,13 +54,14 @@ public class CustomFoodItem extends Item {
     }
 
     private static Item.Properties buildProps(ItemData data) {
-        Item.Properties p = new Item.Properties().food(buildFoodProperties(data));
+        Item.Properties p = new Item.Properties().food(buildFoodProperties(data))
+                .stacksTo(data.effectiveMaxStackSize());
         return data.fireResistant ? p.fireResistant() : p;
     }
 
     @Override
     public @NotNull Component getName(@NotNull ItemStack stack) {
-        return Component.literal(CustomItem.resolveName(itemData));
+        return Component.literal(CustomItem.resolveName(CustomItem.liveData(this, itemData)));
     }
 
     // ── Food properties builder ───────────────────────────────────────────────
@@ -120,8 +121,9 @@ public class CustomFoodItem extends Item {
         ItemData live = ItemRegistry.ITEM_MAP.get(BuiltInRegistries.ITEM.getKey(this));
         ItemData data = live != null ? live : itemData;
         TooltipHelper.addFoodEffectsTooltip(tooltipComponents, data);
+        TooltipHelper.addCarriedEffectsTooltip(tooltipComponents, data);
         TooltipHelper.appendMobDrops(data, tooltipComponents);
-        if (!TooltipHelper.detailsShown() && TooltipHelper.hasDetails(itemData)) {
+        if (!TooltipHelper.detailsShown() && TooltipHelper.hasDetails(data)) {
             TooltipHelper.addDetailsHint(tooltipComponents);
         }
     }

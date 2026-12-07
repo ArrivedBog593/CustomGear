@@ -52,18 +52,21 @@ esta es la parte que conviene leer dos veces:
 | Objetos y comida         | una textura            | `minecraft:item/apple`                      |
 | Fluidos                  | un sprite del atlas    | `minecraft:block/lava_still`                |
 | **Herramientas y armas** | **un modelo**          | `minecraft:item/diamond_pickaxe`            |
+| Escudos                  | una textura            | `minecraft:entity/shield_base_nopattern`    |
 | Cofres y shulkers        | una textura            | `minecraft:entity/chest/christmas`          |
 | Armadura 3D de GeckoLib  | un archivo, completo   | `othermod:geo/armor/su_armadura.geo.json`   |
 
 Las herramientas y armas son la excepción a propósito: heredar un modelo trae
 consigo las transformaciones de ese objeto, y por eso un pico referenciado se
 sostiene en la mano exactamente igual que aquel al que apuntaste. Escribir ahí
-una ruta de textura se rechaza con un mensaje que lo explica.
+una ruta de textura se rechaza con un mensaje que lo explica. Los escudos son
+la excepción entre las armas: no tienen un modelo de objeto que heredar, así
+que `shield` nombra una textura (ver [Escudos](#escudos)).
 
 Todo salvo GeckoLib usa la **forma corta** — sin `textures/`, sin `.png`. El
 sistema de modelos añade ambos por su cuenta, así que una ruta completa no
-resuelve a nada. Los cofres y shulkers aceptan cualquiera de las dos, porque se
-dibujan sin un modelo de por medio.
+resuelve a nada. Los cofres, shulkers y escudos aceptan cualquiera de las dos,
+porque se dibujan sin un modelo de por medio.
 
 ## Texturas animadas
 
@@ -88,15 +91,15 @@ olvidas de sus metadatos.
 | `texture.refs`       | Mapa   | Valores de textura por clave. Qué claves son válidas depende del tipo de contenido                                                                                                                 |
 | `armor_layers`       | Mapa   | (Solo conjuntos de armadura) `layer_1` y `layer_2` para la textura de la armadura puesta. El valor especial `"transparent"` la hace invisible al vestirla, con sus estadísticas y efectos intactos |
 | `texture.refs.all`   | Texto  | (Bloques simples) Una textura para las seis caras                                                                                                                                                  |
-| `texture.faces`      | Objeto | (Solo bloques) Configuración por cara. Claves: `top`, `bottom`, `north`, `south`, `east`, `west`, `side`, `top_open`                                                                               |
-| `texture.faces.side` | Texto  | Atajo: se aplica a `north`, `south`, `east`, `west` cuando no se declaran individualmente                                                                                                          |
+| `texture.refs.<cara>` | Texto  | (Bloques y barriles) Textura por cara. Claves: `top`, `bottom`, `north`, `south`, `east`, `west`, `side`, `top_open`                                                                              |
+| `texture.refs.side`  | Texto  | Atajo: se aplica a `north`, `south`, `east`, `west` cuando no se declaran individualmente                                                                                                          |
 | `texture.refs.particle` | Texto  | (Bloques y contenedores) La textura en la que se rompe el bloque. Ver [Bloques](blocks.md#partículas-al-romper)                                                                |
+| `texture.refs.shield` | Texto  | (Escudos) La textura del escudo, con la plantilla del escudo de vanilla. Ver [Escudos](#escudos)                                                                                |
+| `texture.refs.shield_particle` | Texto  | (Escudos) En qué se rompe el escudo cuando se gasta. Ver [Escudos](#escudos)                                                                                           |
 
-> **`refs` frente a `faces`:** `refs` sirve para todo — una textura única con la
-> clave `all`, o texturas por cara con las claves de cara. `faces` es un alias
-> heredado que solo funciona para texturas por cara. Usa `refs`. (La clave
-> `block` es un alias heredado de `all`.) Ojo: `all`/`block` solo funcionan
-> dentro de `refs`, nunca dentro de `faces`.
+> **Todo va en `refs`:** una textura única con la clave `all`, o una por cara
+> con las claves de cara. El objeto `faces` y la clave `block` de la 1.0.0 se
+> quitaron en la 1.1.0 — ver [Migración](migration.md).
 
 ## Arcos y ballestas
 
@@ -118,6 +121,44 @@ falta uno se usa el de vanilla en vez de congelar la animación:
 
 Las ballestas usan `crossbow`, `crossbow_pulling_0` hasta `_2`, más
 `crossbow_arrow` y `crossbow_firework` para los estados cargados.
+
+## Escudos
+
+Un escudo se dibuja con el modelo 3D del escudo de vanilla, así que su textura
+sigue la plantilla de vanilla: una imagen de 64×64 con la tabla a la izquierda
+(el frente y luego el dorso) y el asa arriba a la derecha. Lo más fácil es
+partir de una copia de `minecraft:textures/entity/shield_base_nopattern.png` y
+pintar encima. Una imagen cuadrada mayor (128×128, 256×256) también sirve.
+
+```json
+{
+  "texture": {
+    "refs": {
+      "shield":          "textures/mi_escudo.png",
+      "shield_particle": "minecraft:block/iron_block"
+    }
+  }
+}
+```
+
+| Clave             | Valor                                                                                                                                                  |
+|-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `shield`          | La textura del escudo: tu PNG, u otra textura con la misma plantilla (`othermod:entity/su_escudo`). Sin ella, la de vanilla                           |
+| `shield_particle` | En qué se rompe cuando se gasta: una textura de bloque u objeto en forma corta (`minecraft:block/iron_block`), o tu PNG. Sin ella, tablas de roble oscuro |
+
+- **Los píxeles transparentes son huecos**, no negros. Aun así, deja la tabla
+  entera: es una caja de un píxel de grosor, así que un hueco no tiene paredes
+  y de lado sus bordes se ven abiertos, y el modelo sigue siendo un rectángulo
+  recortes lo que recortes.
+- **Los patrones de estandarte** se pintan sobre el frente dentro del borde,
+  como en el escudo de vanilla, huecos incluidos: el borde, el dorso y el asa conservan tu
+  textura. La receta de estandartes de vanilla solo acepta su propio escudo,
+  así que esto solo se ve en un escudo que se da con los patrones ya puestos.
+- Una referencia sin textura detrás mantiene el aspecto de vanilla y deja un
+  aviso en el log. `minecraft:item/shield` se lee como el escudo de vanilla, sin
+  aviso, como siempre.
+
+Las mismas claves sirven dentro de un `weapon_set`.
 
 ## Modelos de Armadura 3D (GeckoLib)
 

@@ -41,6 +41,25 @@ public class TooltipHelper {
         }
     }
 
+    /** An item's inventory_effects and worn_effects, each under its own heading. */
+    public static void addCarriedEffectsTooltip(List<Component> tooltipComponents, ItemData data) {
+        if (!detailsShown() || data == null) return;
+        addEffectSection(tooltipComponents, "tooltip.customgear.inventory_effects", data.inventoryEffects);
+        addEffectSection(tooltipComponents, "tooltip.customgear.worn_effects", data.wornEffects);
+    }
+
+    private static void addEffectSection(List<Component> tooltipComponents, String headingKey,
+                                         List<GearData.EffectData> effects) {
+        if (effects == null || effects.isEmpty()) return;
+        tooltipComponents.add(Component.literal(""));
+        tooltipComponents.add(Component.translatable(headingKey).withStyle(ChatFormatting.GOLD));
+        for (GearData.EffectData effectData : effects) {
+            if (effectData == null) continue;
+            tooltipComponents.add(Component.literal("• " + getEffectName(effectData.effect) + " "
+                    + levelText(effectData.amplifier + 1)).withStyle(ChatFormatting.GRAY));
+        }
+    }
+
     // Tooltip for individual piece effects (armor)
     public static void addPieceEffectsTooltip(List<Component> tooltipComponents,
                                               GearData data, String piece) {
@@ -569,6 +588,8 @@ public class TooltipHelper {
         if (data == null) return false;
 
         if (data.onEatEffects != null && !data.onEatEffects.isEmpty()) return true;
+        if (data.inventoryEffects != null && !data.inventoryEffects.isEmpty()) return true;
+        if (data.wornEffects != null && !data.wornEffects.isEmpty()) return true;
 
         if (data.mobDrops != null) {
             for (ItemData.MobDropsData d : data.mobDrops) {

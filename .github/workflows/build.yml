@@ -110,7 +110,7 @@ jobs:
           JAVA: ${{ steps.gradle_props.outputs.java_version }}
         run: ./gradlew build "-Porg.gradle.java.installations.fromEnv=JAVA_HOME_${JAVA}_${RUNNER_ARCH}"
 
-      # Named exactly: a glob would also pick up the sources and javadoc jars.
+      # Named exactly: a glob would also pick up common/'s jar.
       - name: Collect jars
         env:
           MOD_ID: ${{ steps.gradle_props.outputs.mod_id }}
@@ -197,14 +197,16 @@ jobs:
           # the API rejects the whole upload). Types: requiredDependency,
           # optionalDependency, embeddedLibrary, tool, incompatible.
           FABRIC_API='{"slug": "fabric-api", "projectID": 306612, "type": "requiredDependency"}'
-          # Optional integrations: 3D armor, recipe viewer, backpack slots.
+          # Optional integrations: 3D armor, recipe viewer, accessory slots
+          # (Curios on NeoForge, Trinkets on Fabric, Accessories on both).
           GECKOLIB='{"slug": "geckolib", "projectID": 388172, "type": "optionalDependency"}'
           JEI='{"slug": "jei", "projectID": 238222, "type": "optionalDependency"}'
           CURIOS='{"slug": "curios", "projectID": 309927, "type": "optionalDependency"}'
           TRINKETS='{"slug": "trinkets", "projectID": 341284, "type": "optionalDependency"}'
+          ACCESSORIES='{"slug": "accessories", "projectID": 938917, "type": "optionalDependency"}'
           case "$LOADER" in
-            fabric)   LOADER_NAME=Fabric;   RELATIONS="[$FABRIC_API, $GECKOLIB, $JEI, $TRINKETS]" ;;
-            neoforge) LOADER_NAME=NeoForge; RELATIONS="[$GECKOLIB, $JEI, $CURIOS]" ;;
+            fabric)   LOADER_NAME=Fabric;   RELATIONS="[$FABRIC_API, $GECKOLIB, $JEI, $TRINKETS, $ACCESSORIES]" ;;
+            neoforge) LOADER_NAME=NeoForge; RELATIONS="[$GECKOLIB, $JEI, $CURIOS, $ACCESSORIES]" ;;
             *) echo "Unknown loader $LOADER"; exit 1 ;;
           esac
 

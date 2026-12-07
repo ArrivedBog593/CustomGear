@@ -1,0 +1,15 @@
+{
+  "id": "atm_vibranium_barrel",
+  "type": "container",
+  "names": { "en_us": "Vibranium Barrel", "es_es": "Barril de Vibranio", "es_mx": "Barril de Vibranio" },
+  "container": { "type": "barrel", "slots": 54 },
+  "texture": {
+    "refs": {
+      "top": "allthemodium:block/vibranium_block",
+      "top_open": "allthemodium:block/allthemodium_block",
+      "bottom": "allthemodium:block/allthemodium_block",
+      "side": "ars_nouveau:block/sourcestone"
+    }
+  },
+  "recipe": { "type": "shaped", "pattern": ["SGS", "SBS", "SSS"], "key": { "S": "ars_nouveau:sourcestone", "G": "#c:gems/sky", "B": "minecraft:barrel" } }
+}

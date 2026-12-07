@@ -4,6 +4,8 @@ import com.github.arrivedbog593.customgear.data.FluidBehavior;
 import com.github.arrivedbog593.customgear.data.FluidData;
 import com.github.arrivedbog593.customgear.registry.FluidRegistry;
 import com.github.arrivedbog593.customgear.util.EffectUtils;
+import com.github.arrivedbog593.customgear.util.LiveNames;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -61,6 +63,12 @@ public class CustomLiquidBlock extends LiquidBlock {
     public CustomLiquidBlock(FlowingFluid fluid, Properties properties, String dataId) {
         super(fluid, properties);
         this.fluidId = ResourceLocation.fromNamespaceAndPath("customgear", dataId);
+    }
+
+    /** The fluid's name from the JSON, like items: renamed at once on reload. */
+    @Override
+    public @NotNull MutableComponent getName() {
+        return LiveNames.block(this);
     }
 
     /**

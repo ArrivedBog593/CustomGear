@@ -1,0 +1,7 @@
+{
+  "type": "tag_patch",
+  "comment": "Ars Nouveau's Source Gem counts as a Sky Gem in any recipe that asks for #c:gems/sky.",
+  "registry": "item",
+  "tag": "c:gems/sky",
+  "values": ["ars_nouveau:source_gem"]
+}

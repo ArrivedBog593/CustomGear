@@ -1,0 +1,19 @@
+{
+  "id": "bmc5_sky_chest",
+  "type": "container",
+  "names": { "en_us": "Sky Chest", "es_es": "Cofre Celeste", "es_mx": "Cofre Celeste" },
+  "container": {
+    "type": "chest",
+    "slots": 27
+  },
+  "required_tool": "axe",
+  "sound": "wood",
+  "map_color": "wood",
+  "texture": {
+    "refs": {
+      "single": "minecraft:entity/chest/normal",
+      "left": "minecraft:entity/chest/normal_left",
+      "right": "minecraft:entity/chest/normal_right"
+    }
+  }
+}

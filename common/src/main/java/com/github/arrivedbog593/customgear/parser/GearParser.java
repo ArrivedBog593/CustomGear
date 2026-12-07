@@ -4,6 +4,7 @@ import com.github.arrivedbog593.customgear.data.GearData;
 import com.github.arrivedbog593.customgear.data.RecipeData;
 import com.github.arrivedbog593.customgear.data.RecipeListDeserializer;
 import com.github.arrivedbog593.customgear.util.ContentRoots;
+import com.github.arrivedbog593.customgear.util.EntityMatcher;
 import com.github.arrivedbog593.customgear.util.ParserUtils;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
@@ -65,9 +66,7 @@ public class GearParser {
             if (root.isLoose() && canonicalRoot == null) continue;
 
             try (var stream = Files.walk(root.path())) {
-                stream.filter(p -> p.toString().endsWith(".json")
-                                && !root.path().relativize(p).startsWith(".cache")
-                                && !root.path().relativize(p).startsWith("packs"))
+                stream.filter(p -> ParserUtils.isContentFile(root.path(), p))
                         .sorted(ParserUtils.walkOrder(root.path()))
                         .forEach(path -> {
                             if (root.isLoose() && !ParserUtils.isSafeChild(path, canonicalRoot)) {
@@ -206,7 +205,7 @@ public class GearParser {
             for (Map.Entry<String, List<GearData.EffectData>> entry : data.pieceEffects.entrySet()) {
                 if (entry.getValue() != null) {
                     for (GearData.EffectData effectData : entry.getValue()) {
-                        if (!validateEffect(effectData, data.id)) return false;
+                        if (!validateEffect(effectData, "Gear '" + data.id + "'")) return false;
                     }
                 }
             }
@@ -214,13 +213,13 @@ public class GearParser {
 
         if (data.heldEffects != null) {
             for (GearData.EffectData effectData : data.heldEffects) {
-                if (!validateEffect(effectData, data.id)) return false;
+                if (!validateEffect(effectData, "Gear '" + data.id + "'")) return false;
             }
         }
 
         if (data.setBonus != null && data.setBonus.effects != null) {
             for (GearData.EffectData effectData : data.setBonus.effects) {
-                if (!validateEffect(effectData, data.id)) return false;
+                if (!validateEffect(effectData, "Gear '" + data.id + "'")) return false;
             }
         }
 
@@ -229,7 +228,7 @@ public class GearParser {
             for (GearData.ToolData tool : data.tools.values()) {
                 if (tool == null || tool.heldEffects == null) continue;
                 for (GearData.EffectData effectData : tool.heldEffects) {
-                    if (!validateEffect(effectData, data.id)) return false;
+                    if (!validateEffect(effectData, "Gear '" + data.id + "'")) return false;
                 }
             }
         }
@@ -237,7 +236,7 @@ public class GearParser {
             for (GearData.WeaponData weapon : data.weapons.values()) {
                 if (weapon == null || weapon.heldEffects == null) continue;
                 for (GearData.EffectData effectData : weapon.heldEffects) {
-                    if (!validateEffect(effectData, data.id)) return false;
+                    if (!validateEffect(effectData, "Gear '" + data.id + "'")) return false;
                 }
             }
         }
@@ -356,39 +355,61 @@ public class GearParser {
         return true;
     }
 
+    /**
+     * One effect of held_effects, piece_effects, set_bonus, inventory_effects
+     * or worn_effects.
+     * <p>
+     * ONLY VANILLA'S ARE LOOKED UP. Content loads in the mod constructor, before
+     * NeoForge's RegisterEvent and, on Fabric, possibly before the other mod's
+     * initializer: another mod's effect is not in the registry yet, and checking
+     * it here rejected the whole definition. Vanilla's are there from bootstrap,
+     * so a typo in one is still caught; any other id is resolved when applied,
+     * and EffectUtils reports it once if it never appears.
+     *
+     * @param owner for the messages, e.g. "Gear 'ruby'" or "Item 'night_amulet'"
+     */
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-    private static boolean validateEffect(GearData.EffectData effectData, String gearId) {
+    public static boolean validateEffect(GearData.EffectData effectData, String owner) {
+        if (effectData == null) return true;
         if (effectData.effect == null || effectData.effect.isBlank()) {
-            LOGGER.warn("[CustomGear] Empty effect ID in gear '{}'", gearId);
+            LOGGER.warn("[CustomGear] {}: an effect has no 'effect' id.", owner);
             return false;
         }
         if (!ParserUtils.isValidAmplifier(effectData.amplifier)) {
-            LOGGER.warn("[CustomGear] Gear '{}': effect '{}' has amplifier {}, outside 0-{}",
-                    gearId, effectData.effect, effectData.amplifier, ParserUtils.MAX_AMPLIFIER);
+            LOGGER.warn("[CustomGear] {}: effect '{}' has amplifier {}, outside 0-{}",
+                    owner, effectData.effect, effectData.amplifier, ParserUtils.MAX_AMPLIFIER);
             return false;
         }
-        try {
-            ResourceLocation rl = ResourceLocation.parse(effectData.effect);
-            if (BuiltInRegistries.MOB_EFFECT.getHolder(rl).isEmpty()) {
-                LOGGER.warn("[CustomGear] Effect not found in registry: '{}' (gear: '{}')",
-                        effectData.effect, gearId);
-                return false;
-            }
-        } catch (Exception e) {
-            LOGGER.warn("[CustomGear] Invalid effect ID format: '{}' (gear: '{}')",
-                    effectData.effect, gearId);
+        ResourceLocation rl = ResourceLocation.tryParse(effectData.effect);
+        if (rl == null) {
+            LOGGER.warn("[CustomGear] {}: invalid effect id '{}'.", owner, effectData.effect);
+            return false;
+        }
+        if (rl.getNamespace().equals("minecraft") && BuiltInRegistries.MOB_EFFECT.getHolder(rl).isEmpty()) {
+            LOGGER.warn("[CustomGear] {}: effect '{}' does not exist in vanilla.", owner, effectData.effect);
             return false;
         }
         return true;
     }
 
     private static void validateResistanceMap(String id, String where, Map<String, Double> map) {
+        // Attacker keys take more forms than damage types: "mod:*" and
+        // "player:Name" never parse as a resource location, yet work.
+        boolean attacker = where.endsWith("(attacker)");
         double sum = 0;
         for (Map.Entry<String, Double> e : map.entrySet()) {
-            String key = e.getKey().startsWith("#") ? e.getKey().substring(1) : e.getKey();
-            if (ResourceLocation.tryParse(key) == null) {
-                LOGGER.warn("[CustomGear] Gear '{}' ({}): malformed damage type '{}' — entry ignored",
-                        id, where, e.getKey());
+            if (attacker) {
+                if (!EntityMatcher.isWellFormed(e.getKey())) {
+                    LOGGER.warn("[CustomGear] Gear '{}' ({}): malformed attacker '{}' — it never "
+                            + "matches. Use an entity id, '#tag', 'mod:*', 'player:Name' or 'all'.",
+                            id, where, e.getKey());
+                }
+            } else {
+                String key = e.getKey().startsWith("#") ? e.getKey().substring(1) : e.getKey();
+                if (ResourceLocation.tryParse(key) == null) {
+                    LOGGER.warn("[CustomGear] Gear '{}' ({}): malformed damage type '{}' — it never "
+                            + "matches.", id, where, e.getKey());
+                }
             }
             if (e.getValue() == null || e.getValue() < 0 || e.getValue() > 1) {
                 LOGGER.warn("[CustomGear] Gear '{}' ({}): damage resistance for '{}' must be 0.0-1.0 (got {})",

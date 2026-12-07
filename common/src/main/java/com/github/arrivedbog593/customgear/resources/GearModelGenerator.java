@@ -336,10 +336,76 @@ public final class GearModelGenerator {
         switch (slot) {
             case "bow"      -> loadBow(pack, data, itemId);
             case "crossbow" -> loadCrossbow(pack, data, itemId);
-            // The shield ignores its ref: the BEWLR hardcodes the vanilla atlas
-            // materials, so there is nothing a value here could change yet.
-            case "shield"   -> generateShieldFlatModel(pack, itemId);
+            case "shield"   -> loadShield(pack, data, itemId);
             default         -> loadToolItem(pack, data, slot, itemId);
+        }
+    }
+
+    /**
+     * A shield. Its look is NOT in the model: the BEWLR draws vanilla's shield
+     * mesh with the texture 'shield' names (client.ShieldTextures), so a file
+     * is only copied here and a reference is left for the renderer to resolve.
+     * The model carries the display transforms and what the shield breaks into.
+     * <p>
+     * Unlike every other weapon, 'shield' names a TEXTURE laid out like
+     * vanilla's entity/shield_base_nopattern, not a model: there is no item
+     * model a shield could inherit its look from.
+     */
+    private static void loadShield(PackSink pack, GearData data, String itemId) {
+        String value = data.texture.refs.get("shield");
+        if (value != null) {
+            switch (TextureRef.kindOf(value)) {
+                case FILE -> {
+                    Optional<Path> path = TextureLoader.resolveUserResource(value);
+                    if (path.isPresent()) {
+                        pack.addTextureWithMeta(shieldTextureLoc(itemId), path.get());
+                    } else {
+                        LOGGER.error("[CustomGear] {}: 'shield' file not found in the config folder "
+                                + "or any pack zip: {}", owner(data), value);
+                    }
+                }
+                case INVALID -> TextureRef.reportInvalid(owner(data), "shield", value);
+                case REFERENCE -> { }   // resolved by the renderer, which can see resources
+            }
+        }
+        generateShieldFlatModel(pack, itemId, shieldParticle(pack, data, itemId));
+    }
+
+    /**
+     * The sprite a shield breaks into, from 'shield_particle', or vanilla's
+     * dark oak planks. Item break particles come from the blocks atlas, which
+     * holds every block/ and item/ texture, so a reference takes the short
+     * form of one of those and a file is copied in as an item texture.
+     */
+    private static String shieldParticle(PackSink pack, GearData data, String itemId) {
+        String value = data.texture.refs.get("shield_particle");
+        if (value == null) return DEFAULT_SHIELD_PARTICLE;
+
+        switch (TextureRef.kindOf(value)) {
+            case REFERENCE -> {
+                if (value.contains("textures/") || value.endsWith(".png")) {
+                    LOGGER.error("[CustomGear] {}: '{}' in 'shield_particle' is a full asset path, "
+                            + "but this key takes the short form of a texture — write it as "
+                            + "'minecraft:block/iron_block'.", owner(data), value);
+                    return DEFAULT_SHIELD_PARTICLE;
+                }
+                return value;
+            }
+            case FILE -> {
+                Optional<Path> path = TextureLoader.resolveUserResource(value);
+                if (path.isEmpty()) {
+                    LOGGER.error("[CustomGear] {}: 'shield_particle' file not found in the config "
+                            + "folder or any pack zip: {}", owner(data), value);
+                    return DEFAULT_SHIELD_PARTICLE;
+                }
+                String texId = itemId + "_particle";
+                pack.addTextureWithMeta(itemTextureLoc(texId), path.get());
+                return NAMESPACE + ":item/" + texId;
+            }
+            default -> {
+                TextureRef.reportInvalid(owner(data), "shield_particle", value);
+                return DEFAULT_SHIELD_PARTICLE;
+            }
         }
     }
 
@@ -608,14 +674,23 @@ public final class GearModelGenerator {
     }
 
     public static void generateShieldFlatModel(PackSink pack, String itemId) {
+        generateShieldFlatModel(pack, itemId, DEFAULT_SHIELD_PARTICLE);
+    }
+
+    /**
+     * builtin/entity hands drawing to the BEWLR; the particle is the one thing
+     * these models still decide. Both carry it: the blocking model is the one
+     * in use when a shield breaks blocking a hit.
+     */
+    public static void generateShieldFlatModel(PackSink pack, String itemId, String particle) {
         String blockingModelId = itemId + "_blocking";
         String json = """
         {
           "parent": "builtin/entity",
           "gui_light": "front",
-          "textures": { "particle": "block/dark_oak_planks" },
+          "textures": { "particle": "%s" },
           "display": {
-            "thirdperson_righthand": { "rotation": [0,90,0],    "translation": [10,6,-4],     "scale": [1,1,1] },
+            "thirdperson_righthand": { "rotation": [0,90,0],   "translation": [10,6,-4],     "scale": [1,1,1] },
             "thirdperson_lefthand":  { "rotation": [0,90,0],    "translation": [10,6,12],     "scale": [1,1,1] },
             "firstperson_righthand": { "rotation": [0,180,5],   "translation": [-10,2,-10],   "scale": [1.25,1.25,1.25] },
             "firstperson_lefthand":  { "rotation": [0,180,5],   "translation": [10,0,-10],    "scale": [1.25,1.25,1.25] },
@@ -627,13 +702,13 @@ public final class GearModelGenerator {
             { "predicate": { "blocking": 1 }, "model": "%s:item/%s" }
           ]
         }
-        """.formatted(NAMESPACE, blockingModelId);
+        """.formatted(particle, NAMESPACE, blockingModelId);
 
         String blockingJson = """
         {
           "parent": "builtin/entity",
           "gui_light": "front",
-          "textures": { "particle": "block/dark_oak_planks" },
+          "textures": { "particle": "%s" },
           "display": {
             "thirdperson_righthand": { "rotation": [45,155,0],  "translation": [-3.49,11,-2],  "scale": [1,1,1] },
             "thirdperson_lefthand":  { "rotation": [45,155,0],  "translation": [11.51,7,2.5],  "scale": [1,1,1] },
@@ -642,7 +717,7 @@ public final class GearModelGenerator {
             "gui":                   { "rotation": [15,-25,-5], "translation": [2,3,0],        "scale": [0.65,0.65,0.65] }
           }
         }
-        """;
+        """.formatted(particle);
 
         pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
         pack.addRaw(itemModelLoc(blockingModelId), blockingJson.getBytes(StandardCharsets.UTF_8));

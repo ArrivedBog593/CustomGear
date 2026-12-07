@@ -1,0 +1,58 @@
+{
+  "id": "bmc_sky_arsenal",
+  "type": "weapon_set",
+  "weapon_names": {
+    "en_us": {
+      "sword": "Sky Blade",
+      "bow": "Sky Bow",
+      "crossbow": "Sky Crossbow",
+      "shield": "Sky Bulwark"
+    },
+    "es_es": {
+      "sword": "Hoja del Cielo",
+      "bow": "Arco del Cielo",
+      "crossbow": "Ballesta del Cielo",
+      "shield": "Baluarte del Cielo"
+    },
+    "es_mx": {
+      "sword": "Hoja del Cielo",
+      "bow": "Arco del Cielo",
+      "crossbow": "Ballesta del Cielo",
+      "shield": "Baluarte del Cielo"
+    }
+  },
+  "weapons": {
+    "sword": {
+      "durability": 1800, "attack_damage": 7.5, "attack_speed": 1.6,
+      "held_effects": [ { "effect": "the_bumblezone:beenergized", "amplifier": 0 } ]
+    },
+    "bow": { "durability": 800, "arrow_damage": 10.0, "arrow_damage_multiplier": 1.2 },
+    "crossbow": { "durability": 900, "arrow_damage": 12.0, "arrow_damage_multiplier": 1.3 },
+    "shield": { "durability": 800 }
+  },
+  "enchantable": true,
+  "enchantability": 15,
+  "texture": {
+    "refs": {
+      "sword": "aether:item/zanite_sword",
+      "bow": "aether:item/phoenix_bow",
+      "bow_pulling_0": "aether:item/phoenix_bow_pulling_0",
+      "bow_pulling_1": "aether:item/phoenix_bow_pulling_1",
+      "bow_pulling_2": "aether:item/phoenix_bow_pulling_2",
+      "crossbow": "dragonloot:item/dragon_crossbow",
+      "crossbow_pulling_0": "dragonloot:item/dragon_crossbow_pulling_0",
+      "crossbow_pulling_1": "dragonloot:item/dragon_crossbow_pulling_1",
+      "crossbow_pulling_2": "dragonloot:item/dragon_crossbow_pulling_2",
+      "crossbow_arrow": "dragonloot:item/dragon_crossbow_arrow",
+      "crossbow_firework": "dragonloot:item/dragon_crossbow_firework",
+      "shield": "eternalnether:entity/gilded_netherite_shield_base_nopattern",
+      "shield_particle": "aether:block/construction/zanite_block"
+    }
+  },
+  "recipes": {
+    "sword": { "type": "shaped", "pattern": ["S", "S", "T"], "key": { "S": "customgear:bmc_sky_shard", "T": "minecraft:stick" } },
+    "bow": { "type": "shaped", "pattern": [" ST", "S T", " ST"], "key": { "S": "customgear:bmc_sky_shard", "T": "minecraft:string" } },
+    "crossbow": { "type": "shaped", "pattern": ["STS", "IHI", " S "], "key": { "S": "customgear:bmc_sky_shard", "T": "minecraft:string", "I": "minecraft:stick", "H": "minecraft:tripwire_hook" } },
+    "shield": { "type": "shaped", "pattern": ["SPS", "PPP", " P "], "key": { "S": "customgear:bmc_sky_shard", "P": "#minecraft:planks" } }
+  }
+}

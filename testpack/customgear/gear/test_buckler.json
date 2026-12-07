@@ -1,0 +1,23 @@
+{
+  "id": "test_buckler",
+  "type": "shield",
+  "names": {
+    "en_us": "Test Buckler",
+    "es_es": "Rodela de Prueba",
+    "es_mx": "Rodela de Prueba"
+  },
+  "durability": 250,
+  "enchantable": true,
+  "enchantability": 14,
+  "texture": {
+    "refs": {
+      "shield": "textures/test_buckler.png",
+      "shield_particle": "minecraft:block/lapis_block"
+    }
+  },
+  "recipe": {
+    "type": "shaped",
+    "pattern": ["GIG", "III", " I "],
+    "key": { "G": "minecraft:gold_ingot", "I": "minecraft:iron_ingot" }
+  }
+}

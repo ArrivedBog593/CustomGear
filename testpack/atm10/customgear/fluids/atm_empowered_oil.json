@@ -1,0 +1,29 @@
+{
+  "id": "atm_empowered_oil",
+  "type": "fluid",
+  "names": {
+    "en_us": "Arcane Oil",
+    "es_es": "Aceite Arcano",
+    "es_mx": "Aceite Arcano"
+  },
+  "bucket_names": {
+    "en_us": "{fluid_name} Bucket",
+    "es_es": "Cubo de {fluid_name}",
+    "es_mx": "Cubeta de {fluid_name}"
+  },
+  "light_level": 8,
+  "flow_delay": 0.5,
+  "spread_distance": 6,
+  "movement": "sink",
+  "contact_effect_interval": 1.0,
+  "contact_effects": [
+    { "effect": "ars_nouveau:spell_damage", "amplifier": 1, "duration": 10 },
+    { "effect": "ars_nouveau:mana_regen", "amplifier": 0, "duration": 10 }
+  ],
+  "texture": {
+    "refs": {
+      "still": "actuallyadditions:block/fluid/empowered_oil_still",
+      "flowing": "actuallyadditions:block/fluid/empowered_oil_flowing"
+    }
+  }
+}

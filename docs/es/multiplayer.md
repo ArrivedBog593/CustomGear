@@ -6,11 +6,13 @@ Lo que ocurre ante una diferencia se configura **en el servidor** con `content_h
 
 | Modo                    | Comportamiento                                                                                                                                                                                                                                                                       |
 |-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `ENFORCE` (por defecto) | El cliente es desconectado con un mensaje que muestra ambos hashes y cómo corregirlo. Garantiza que todos los jugadores vean stats, nombres y recetas correctos.                                                                                                                     |
+| `ENFORCE` (por defecto) | El cliente es desconectado con un mensaje que muestra ambos hashes y cómo corregirlo. Garantiza que todos los jugadores vean stats y recetas correctos.                                                                                                                              |
 | `WARN`                  | El cliente puede entrar; el servidor registra la diferencia y el jugador recibe un aviso en el chat de que tooltips/nombres pueden no coincidir con los valores reales (el combate siempre usa los del servidor). Útil mientras distribuyes un zip actualizado sin expulsar a todos. |
 | `OFF`                   | Sin verificación. Los clientes a los que les faltan ítems igual no pueden entrar (esa es la verificación propia de Minecraft), pero las diferencias de stats pasan desapercibidas.                                                                                                   |
 
 Solo importa el valor del servidor — la config local del cliente no tiene efecto al conectarse a un servidor.
+
+**Lo que la verificación no mira:** los nombres (`names`, `piece_names`, `tool_names`, `weapon_names` y `bucket_names`) y las texturas (el bloque `texture` y los archivos de imagen). Solo cambian lo que ve cada jugador, así que uno puede traducir el contenido del servidor a su idioma, o usar otras texturas, y entrar igual con `ENFORCE`. Todo lo demás de los archivos cuenta.
 
 **Distribuir contenido:** empaca tus JSON (y texturas) de `customgear` en un zip, compártelo, y que tus jugadores lo coloquen en su carpeta `.minecraft/customgear/packs/`.
 

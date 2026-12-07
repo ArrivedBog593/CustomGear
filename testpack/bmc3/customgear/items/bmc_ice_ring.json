@@ -1,0 +1,28 @@
+{
+  "id": "bmc_ice_ring",
+  "type": "item",
+  "names": {
+    "en_us": "Frostward Ring",
+    "es_es": "Anillo Antiescarcha",
+    "es_mx": "Anillo Antiescarcha"
+  },
+  "accessory_slots": [{ "slot": "ring", "size": 3 }],
+  "worn_effects": [
+    { "effect": "frostiful:warmth", "amplifier": 0 },
+    { "effect": "minecraft:fire_resistance", "amplifier": 0 }
+  ],
+  "texture": {
+    "refs": { "item": "aether:item/accessories/ice_ring" }
+  },
+  "recipe": {
+    "type": "passthrough",
+    "json": {
+      "type": "aether:freezing",
+      "category": "freezable_misc",
+      "cookingtime": 400,
+      "experience": 1.0,
+      "ingredient": { "item": "aether:zanite_ring" },
+      "result": { "count": 1, "id": "customgear:bmc_ice_ring" }
+    }
+  }
+}

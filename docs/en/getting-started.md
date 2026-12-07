@@ -32,7 +32,7 @@ Content can also be packaged as `.zip` files inside `packs/` — see [Content Pa
 | `shovel`     | Individual shovel                                               |
 | `hoe`        | Individual hoe                                                  |
 | `food`       | Consumable food item                                            |
-| `item`       | Simple non-consumable item                                      |
+| `item`       | Simple item, or an amulet with effects — see [Items & Accessories](items.md) |
 | `block`      | Block with optional per-face textures and directional placement |
 | `fluid`      | Fluid with bucket, configurable spread and contact effects      |
 | `container`    | Barrel, chest, shulker or backpack — see [Containers](containers.md) |

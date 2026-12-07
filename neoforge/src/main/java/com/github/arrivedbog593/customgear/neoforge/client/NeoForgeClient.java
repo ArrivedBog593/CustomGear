@@ -8,6 +8,8 @@ import com.github.arrivedbog593.customgear.client.CustomContainerScreen;
 import com.github.arrivedbog593.customgear.client.CustomGearConfigScreen;
 import com.github.arrivedbog593.customgear.client.CustomGearKeys;
 import com.github.arrivedbog593.customgear.client.ItemRenderers;
+import com.github.arrivedbog593.customgear.client.FluidBucketColors;
+import com.github.arrivedbog593.customgear.client.ShieldTextures;
 import com.github.arrivedbog593.customgear.client.render.ChestRenderer;
 import com.github.arrivedbog593.customgear.client.render.CustomModelLayers;
 import com.github.arrivedbog593.customgear.data.FluidData;
@@ -18,7 +20,9 @@ import com.github.arrivedbog593.customgear.registry.MenuRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -27,7 +31,9 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
@@ -76,6 +82,23 @@ public final class NeoForgeClient {
 
         modBus.addListener(RegisterClientTooltipComponentFactoriesEvent.class, event ->
                 event.register(ContainerTooltip.class, ContainerTooltipRenderer::new));
+
+        // A shield's texture may appear or go with each resource reload (F3+T).
+        modBus.addListener(RegisterClientReloadListenersEvent.class, event ->
+                event.registerReloadListener((ResourceManagerReloadListener) manager -> {
+                    ShieldTextures.clearCache();
+                    FluidBucketColors.clearCache();
+                }));
+
+        // The liquid in a fluid's default bucket (neoforge:fluid_container) is
+        // its sprite; the tint, which the sprite alone lacks, comes from here.
+        modBus.addListener(RegisterColorHandlersEvent.Item.class, event -> {
+            for (FluidRegistry.RegisteredFluid fluid : FluidRegistry.REGISTERED) {
+                String id = fluid.data().id;
+                event.register((stack, tintIndex) -> FluidBucketColors.dynamicModel(id, tintIndex),
+                        BuiltInRegistries.ITEM.get(Constants.id(id + "_bucket")));
+            }
+        });
 
         modBus.addListener(RegisterKeyMappingsEvent.class, NeoForgeClient::registerKeys);
         modBus.addListener(RegisterClientExtensionsEvent.class, NeoForgeClient::registerExtensions);

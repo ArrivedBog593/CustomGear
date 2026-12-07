@@ -1,0 +1,31 @@
+{
+  "type": "recipe_patch",
+  "comment": "remove, remove_output and replace on a live modpack. Golden apples stop being craftable and come from Create's mixer instead; the lead gets a new recipe under its old id; Farmer's Delight stops slicing cakes.",
+  "remove": ["farmersdelight:cutting/cake"],
+  "remove_output": ["minecraft:golden_apple"],
+  "recipe_types": ["minecraft:crafting"],
+  "add": {
+    "minecraft:golden_apple": {
+      "type": "passthrough",
+      "json": {
+        "type": "create:mixing",
+        "heat_requirement": "heated",
+        "ingredients": [
+          { "item": "minecraft:apple" },
+          { "tag": "c:ingots/gold" },
+          { "tag": "c:ingots/gold" },
+          { "item": "customgear:atm_sky_gem" }
+        ],
+        "results": [ { "count": 1, "id": "minecraft:golden_apple" } ]
+      }
+    }
+  },
+  "replace": {
+    "minecraft:lead": {
+      "type": "shaped",
+      "pattern": ["SS ", "SG ", "  S"],
+      "key": { "S": "minecraft:string", "G": "#c:gems/sky" },
+      "result_count": 2
+    }
+  }
+}

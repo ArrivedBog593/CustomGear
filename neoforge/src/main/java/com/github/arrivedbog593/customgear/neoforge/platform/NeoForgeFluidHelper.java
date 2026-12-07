@@ -7,6 +7,7 @@ import com.github.arrivedbog593.customgear.items.fluids.CustomFluid;
 import com.github.arrivedbog593.customgear.items.fluids.FluidPhysics;
 import com.github.arrivedbog593.customgear.platform.services.IFluidHelper;
 import com.github.arrivedbog593.customgear.registry.FluidRegistry;
+import com.github.arrivedbog593.customgear.util.LiveNames;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -19,6 +20,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.SoundAction;
 import net.neoforged.neoforge.common.SoundActions;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -109,9 +111,17 @@ public class NeoForgeFluidHelper implements IFluidHelper {
                 return live().preset() == FluidBehavior.Preset.LAVA;
             }
 
+            // Live data, like items: read the startup copy, a renamed fluid
+            // kept its old name until restart.
             @Override
             public @NotNull Component getDescription() {
-                return Component.literal(FluidRegistry.resolveFluidName(data));
+                return LiveNames.fluid(data);
+            }
+
+            /** What a FluidStack shows (JEI, tanks): the same live name. */
+            @Override
+            public @NotNull Component getDescription(@NotNull FluidStack stack) {
+                return LiveNames.fluid(data);
             }
 
             /** Bucket sounds; filling also goes through CustomFluid.getPickupSound. */

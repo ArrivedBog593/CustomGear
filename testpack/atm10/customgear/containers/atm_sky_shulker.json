@@ -1,0 +1,10 @@
+{
+  "id": "atm_sky_shulker",
+  "type": "container",
+  "names": { "en_us": "Sky Shulker Box", "es_es": "Caja de Shulker del Cielo", "es_mx": "Caja de Shulker del Cielo" },
+  "container": { "type": "shulker", "slots": 36 },
+  "texture": {
+    "refs": { "single": "minecraft:entity/shulker/shulker_magenta" }
+  },
+  "recipe": { "type": "shaped", "pattern": [" S ", "GCG", " S "], "key": { "S": "minecraft:shulker_shell", "G": "#c:gems/sky", "C": "#c:chests/wooden" } }
+}

@@ -16,6 +16,13 @@ public interface IPlatformHelper {
     boolean isClient();
 
     /**
+     * Whether item models can use NeoForge's "neoforge:fluid_container"
+     * loader, which draws the fluid's own texture inside a bucket. Fabric has
+     * no such loader, so its buckets get a tinted mask layer instead.
+     */
+    boolean hasDynamicBucketModel();
+
+    /**
      * The real game directory. Paths.get(".") depends on the working directory
      * of the process, which some launchers do not set to .minecraft.
      */

@@ -1,0 +1,21 @@
+{
+  "id": "bmc_frayed_pack",
+  "type": "container",
+  "names": { "en_us": "Wanderer's Pack", "es_es": "Mochila del Viajero", "es_mx": "Mochila del Viajero" },
+  "container": {
+    "type": "backpack",
+    "slots": 27,
+    "accessory_slots": ["back"]
+  },
+  "texture": {
+    "refs": {
+      "item": "inmis:item/frayed_backpack",
+      "item_open": "inmis:item/baby_backpack"
+    }
+  },
+  "recipe": {
+    "type": "shaped",
+    "pattern": ["LSL", "LCL", "LLL"],
+    "key": { "L": "minecraft:leather", "S": "customgear:bmc_sky_shard", "C": "minecraft:chest" }
+  }
+}

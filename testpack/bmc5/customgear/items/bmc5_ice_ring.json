@@ -1,0 +1,14 @@
+{
+  "id": "bmc5_ice_ring",
+  "type": "item",
+  "names": {
+    "en_us": "Frostward Ring",
+    "es_es": "Anillo Antiescarcha",
+    "es_mx": "Anillo Antiescarcha"
+  },
+  "accessory_slots": [{ "slot": "ring", "size": 4 }],
+  "worn_effects": [ { "effect": "minecraft:fire_resistance", "amplifier": 0 } ],
+  "texture": {
+    "refs": { "item": "aether:item/accessories/ice_ring" }
+  }
+}

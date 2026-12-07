@@ -19,7 +19,7 @@
   "sound": "stone",
   "texture": {
     "refs": {
-      "block": "minecraft:block/diamond_ore"
+      "all": "minecraft:block/diamond_ore"
     }
   }
 }
@@ -36,7 +36,7 @@
     "es_mx": "Mineral Multi"
   },
   "texture": {
-    "faces": {
+    "refs": {
       "top":    "minecraft:block/coal_ore",
       "bottom": "minecraft:block/iron_ore",
       "north":  "minecraft:block/gold_ore",
@@ -62,7 +62,7 @@ Use `"side"` as a shortcut to apply the same texture to all 4 horizontal faces.
     "es_mx": "Mi Máquina"
   },
   "texture": {
-    "faces": {
+    "refs": {
       "top":    "minecraft:block/stone",
       "bottom": "minecraft:block/stone",
       "side":   "minecraft:block/stone",
@@ -121,7 +121,7 @@ own it does not turn a single-texture block into a per-face one.
   "destroy_time": 0.5,
   "explosion_resistance": 0.5,
   "texture": {
-    "refs": { "block": "minecraft:block/sand" }
+    "refs": { "all": "minecraft:block/sand" }
   }
 }
 ```
@@ -137,11 +137,11 @@ own it does not turn a single-texture block into a per-face one.
 | `map_color`            | String  | `stone` | Map color for the block. See [Map colors](map-colors.md) for all available values. Default: `stone`                                                                                    |
 | `required_tool`        | String  | `none`  | Tool that mines the block efficiently: `pickaxe`, `axe`, `shovel`, `hoe`, `sword` or `none`. Grants mining speed only — use `harvest_level` to gate drops                              |
 | `harvest_level`        | Int     | 0       | Tool tier that gates drops: 0=no requirement (drops with anything), 1=stone, 2=iron, 3=diamond, 4=netherite. Level 4 uses the diamond requirement (vanilla has no netherite block tag) |
-| `directional`          | Boolean | false   | If true, rotates to face the player when placed. Requires `texture.faces.north` defined                                                                                                |
+| `directional`          | Boolean | false   | If true, rotates to face the player when placed. Requires `texture.refs.north` defined                                                                                                 |
 | `gravity`              | Boolean | false   | If true, falls when unsupported, like sand or gravel. Cannot combine with `directional`                                                                                                |
-| `texture.refs.block`   | String  | —       | (Simple blocks) Resource location used for all 6 faces                                                                                                                                 |
-| `texture.faces`        | Object  | —       | Per-face texture configuration. Keys: `top`, `bottom`, `north`, `south`, `east`, `west`, `side`                                                                                        |
-| `texture.faces.side`   | String  | —       | Shortcut: applies to `north`, `south`, `east`, `west` if not individually defined                                                                                                      |
+| `texture.refs.all`     | String  | —       | (Simple blocks) One texture for all 6 faces                                                                                                                                            |
+| `texture.refs.<face>`  | String  | —       | Per-face textures. Keys: `top`, `bottom`, `north`, `south`, `east`, `west`, `side`                                                                                                     |
+| `texture.refs.side`    | String  | —       | Shortcut: applies to `north`, `south`, `east`, `west` if not individually defined                                                                                                      |
 | `texture.refs.particle` | String | —       | The texture the block breaks into. See [Break Particles](#break-particles)                                                                                                            |
 
 > With `harvest_level` ≥ 1, the block behaves like vanilla ore: the wrong tool or a lower tier is slow AND drops nothing. With level 0 (or omitted), `required_tool` only grants mining speed — the block drops with anything, like sand. Works with modded tools that follow vanilla tiers. Note: switching `harvest_level` between 0 and ≥1 requires a restart (the drop requirement is baked at startup); adjusting it between 1–4, or changing `required_tool`, applies with `/customgear reload`.

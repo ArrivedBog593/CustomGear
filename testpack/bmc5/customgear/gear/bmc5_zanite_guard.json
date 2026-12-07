@@ -1,0 +1,42 @@
+{
+  "id": "bmc5_zanite_guard",
+  "type": "armor_set",
+  "piece_names": {
+    "en_us": {
+      "helmet": "Zanite Guard Helmet", "chestplate": "Zanite Guard Chestplate",
+      "leggings": "Zanite Guard Leggings", "boots": "Zanite Guard Boots"
+    },
+    "es_es": {
+      "helmet": "Casco de la Guardia de Zanita", "chestplate": "Peto de la Guardia de Zanita",
+      "leggings": "Grebas de la Guardia de Zanita", "boots": "Botas de la Guardia de Zanita"
+    },
+    "es_mx": {
+      "helmet": "Casco de la Guardia de Zanita", "chestplate": "Pechera de la Guardia de Zanita",
+      "leggings": "Pantalones de la Guardia de Zanita", "boots": "Botas de la Guardia de Zanita"
+    }
+  },
+  "pieces": {
+    "helmet": { "durability": 300, "defense": 2, "toughness": 0.0, "knockback_resistance": 0.0 },
+    "chestplate": { "durability": 440, "defense": 6, "toughness": 0.0, "knockback_resistance": 0.0 },
+    "leggings": { "durability": 410, "defense": 5, "toughness": 0.0, "knockback_resistance": 0.0 },
+    "boots": { "durability": 360, "defense": 2, "toughness": 0.0, "knockback_resistance": 0.0 }
+  },
+  "damage_resistances": {
+    "#minecraft:is_freezing": 0.2
+  },
+  "trimmable": true,
+  "enchantable": true,
+  "enchantability": 15,
+  "texture": {
+    "refs": {
+      "helmet": "aether:item/armor/zanite_helmet",
+      "chestplate": "aether:item/armor/zanite_chestplate",
+      "leggings": "aether:item/armor/zanite_leggings",
+      "boots": "aether:item/armor/zanite_boots"
+    },
+    "armor_layers": {
+      "layer_1": "aether:models/armor/zanite_layer_1",
+      "layer_2": "aether:models/armor/zanite_layer_2"
+    }
+  }
+}

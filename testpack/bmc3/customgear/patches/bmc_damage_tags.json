@@ -1,0 +1,10 @@
+{
+  "type": "tag_patch",
+  "comment": "The Aether's elemental crystals and its crushing blocks under one damage tag, so the Sky Guard resists them with one entry.",
+  "registry": "damage_type",
+  "tag": "customgear:bmc_aether_crystals",
+  "values": [
+    "aether:ice_crystal", "aether:fire_crystal", "aether:thunder_crystal",
+    "aether:cloud_crystal", "aether:crush", "aether:floating_block"
+  ]
+}
