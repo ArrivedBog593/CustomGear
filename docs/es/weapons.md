@@ -162,6 +162,12 @@ A diferencia de las otras armas, `shield` nombra una **textura** con la
 plantilla del escudo de vanilla, no un modelo. Ver
 [Escudos](textures-and-models.md#escudos).
 
+Con `"accepts_banners": true`, el escudo acepta un estandarte en la mesa de
+crafteo, como el de vanilla. Desactivado por defecto, como `trimmable` en las
+armaduras: el escudo mantiene el aspecto que dibujaste. Desactivado, un escudo
+que se da con los patrones ya puestos los sigue mostrando; solo la receta lo
+rechaza.
+
 ## Campos de armas
 
 | Campo                             | Tipo  | Descripción                                                          |
@@ -177,6 +183,7 @@ plantilla del escudo de vanilla, no un modelo. Ver
 | `weapons.arrow_damage_multiplier` | Float | Multiplicador del daño de flecha (arco/ballesta). Por defecto: 1.0   |
 | `weapons.charge_speed`            | Float | Reservado (arco/ballesta) — ver la nota de abajo. Por defecto: 1.0   |
 | `weapons.held_effects`            | List  | Efectos aplicados al sostener esta arma en la mano                   |
+| `weapons.accepts_banners`         | Bool  | Si un estandarte puede decorar el escudo en la mesa de crafteo, como el de vanilla (solo escudo). Por defecto: `false` |
 | `weapon_names`                    | Map   | Nombre completo de cada arma por idioma.                             |
 
 > ⚠️ **`charge_speed` no cambia el tiempo de carga real.** Los métodos de

@@ -1,6 +1,7 @@
 package com.github.arrivedbog593.customgear.parser;
 
 import com.github.arrivedbog593.customgear.data.*;
+import com.github.arrivedbog593.customgear.resources.TextureRef;
 import com.github.arrivedbog593.customgear.util.ContentRoots;
 import com.github.arrivedbog593.customgear.util.ParserUtils;
 import com.google.gson.Gson;
@@ -744,8 +745,34 @@ public class UniversalParser {
                 // it creates one.
                 if (entry.size() != null) {
                     LOGGER.warn("[CustomGear] {}: '{}' has a 'size'. If no installed mod "
-                            + "defines that slot, the size creates it as a new slot with no "
-                            + "icon or name of its own.", owner, slot);
+                            + "defines that slot, the size creates it as a new slot{}.", owner, slot,
+                            entry.names() != null || entry.icon() != null ? ""
+                                    : ", shown by its id and, on Trinkets, with the missing "
+                                    + "texture as its icon: give it 'names' (and optionally "
+                                    + "'icon') if your pack invents it");
+                }
+            }
+            if (entry.names() != null) {
+                if (AccessorySlots.isKnown(slot)) {
+                    LOGGER.warn("[CustomGear] {}: 'names' of '{}' in 'accessory_slots' is ignored: "
+                            + "that slot already has a name in Curios, Trinkets and Accessories. "
+                            + "'names' is for a slot your pack invents.", owner, slot);
+                } else if (entry.names().isEmpty()) {
+                    LOGGER.warn("[CustomGear] {}: 'names' of '{}' in 'accessory_slots' is empty.",
+                            owner, slot);
+                }
+            }
+            if (entry.icon() != null) {
+                if (AccessorySlots.isKnown(slot)) {
+                    LOGGER.warn("[CustomGear] {}: 'icon' of '{}' in 'accessory_slots' is ignored: "
+                            + "that slot already has an icon. 'icon' is for a slot your pack "
+                            + "invents.", owner, slot);
+                } else if (entry.size() == null) {
+                    LOGGER.warn("[CustomGear] {}: 'icon' of '{}' in 'accessory_slots' does nothing "
+                            + "without a 'size': only a size makes Custom Gear write that slot.",
+                            owner, slot);
+                } else if (TextureRef.kindOf(entry.icon()) == TextureRef.Kind.INVALID) {
+                    TextureRef.reportInvalid(owner, "accessory_slots icon", entry.icon());
                 }
             }
             if (AccessorySlots.isNamespaced(slot)) {

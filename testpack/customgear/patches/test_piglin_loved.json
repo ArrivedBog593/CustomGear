@@ -1,0 +1,8 @@
+{
+  "type": "tag_patch",
+  "comment": "Adds and removes in one patch: piglins now love sticks and ignore clocks. Check with /execute if items entity @s weapon.mainhand #minecraft:piglin_loved, or by throwing both at a piglin.",
+  "registry": "item",
+  "tag": "minecraft:piglin_loved",
+  "values": ["minecraft:stick"],
+  "remove": ["minecraft:clock"]
+}

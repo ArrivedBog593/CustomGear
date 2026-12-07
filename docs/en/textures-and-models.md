@@ -96,6 +96,7 @@ and forget its metadata.
 | `texture.refs.particle` | String | (Blocks and containers) The texture the block breaks into. See [Blocks](blocks.md#break-particles)                                                      |
 | `texture.refs.shield` | String | (Shields) The shield's texture, in vanilla's shield layout. See [Shields](#shields)                                                                       |
 | `texture.refs.shield_particle` | String | (Shields) What the shield breaks into when it wears out. See [Shields](#shields)                                                                |
+| `texture.refs.helmet_overlay` | String | (Armor sets) A texture over the whole screen while the helmet is worn. See [Helmet overlay](#helmet-overlay)                                     |
 
 > **Everything goes in `refs`:** a single texture with the `all` key, or one per
 > face with the face keys. The `faces` object and the `block` key of 1.0.0 were
@@ -150,14 +151,41 @@ square image (128×128, 256×256) works too.
   it is a box one pixel thick, so a hole has no walls and its edges look open
   from the side, and the model keeps its rectangle whatever you cut.
 - **Banner patterns** paint over the front inside the rim, as on vanilla's
-  shield, holes included: the rim, the back and the handle keep your texture. Vanilla's banner
-  recipe only takes its own shield, so this only shows on a shield given with
-  its patterns already set.
+  shield, holes included: the rim, the back and the handle keep your texture.
+  As with vanilla's shield, put the shield and a banner in the crafting grid
+  to decorate it, when the shield says `"accepts_banners": true` (see
+  [Weapons](weapons.md)).
 - A reference with no texture behind it keeps vanilla's look and logs a
   warning. `minecraft:item/shield` is read as vanilla's shield, silently, as it
   always was.
 
 The same keys work inside a `weapon_set`.
+
+## Helmet overlay
+
+`helmet_overlay` in an armor set's `refs` covers the screen with a texture
+while its helmet is worn, the way the carved pumpkin does: a diving mask, a
+visor, night-vision goggles.
+
+```json
+"texture": {
+  "refs": {
+    "helmet": "minecraft:item/iron_helmet",
+    "helmet_overlay": "textures/diving_mask.png"
+  }
+}
+```
+
+- It is stretched to the whole screen, whatever its size, so draw it in the
+  screen's proportions (vanilla's pumpkin blur is 256×256 and gets stretched
+  too). Transparent pixels show the world; keep the middle clear.
+- It shows in first person only, not through a spyglass, under the hotbar,
+  and hides with F1, as the pumpkin's does.
+- A file of yours (`textures/diving_mask.png`) or another mod's or vanilla's
+  texture in the short form, as in every other key:
+  `minecraft:misc/pumpkinblur`, `hybrid-aquatic:misc/diving_helmet_overlay`.
+- A reference with no texture behind it draws nothing and logs a warning.
+- `refs` may name only the overlay: the pieces then keep their default icons.
 
 ## 3D Armor Models (GeckoLib)
 

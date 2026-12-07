@@ -29,6 +29,16 @@ public final class FluidBucketColors {
     private static final Logger LOGGER = LoggerFactory.getLogger("CustomGear");
     private static final int WHITE = 0xFFFFFFFF;
 
+    /** Layer 1 of the default bucket: the liquid, or on Fabric its white mask. */
+    public static final int MASK_TINT_INDEX = 1;
+
+    /**
+     * Fabric: the liquid drawn with the fluid's own sprite (FluidBucketModel)
+     * in place of the mask. A tint index of its own, so the same handler
+     * colors either: the sprite only needs the tint, the mask the whole color.
+     */
+    public static final int SPRITE_TINT_INDEX = 2;
+
     /** Average color of a still sprite, per sprite, read once. */
     private static final Map<ResourceLocation, Integer> AVERAGES = new ConcurrentHashMap<>();
 
@@ -39,23 +49,29 @@ public final class FluidBucketColors {
      * missing — the blue of water's gray sprite, or the color allow_tint gives.
      */
     public static int dynamicModel(String fluidId, int tintIndex) {
-        if (tintIndex != 1) return WHITE;
-        FluidData data = FluidRegistry.FLUID_MAP.get(Constants.id(fluidId));
-        return data == null ? WHITE : FluidRegistry.tintColor(data);
+        return tintIndex == MASK_TINT_INDEX ? tint(fluidId) : WHITE;
     }
 
     /**
-     * Fabric: a white mask is all there is, so it takes the whole color — the
-     * tint when there is one, else the average of the sprite's own colors.
+     * Fabric: the liquid is the fluid's sprite (SPRITE_TINT_INDEX), which only
+     * needs the tint, or, when that model could not be built, a white mask
+     * (MASK_TINT_INDEX), which takes the whole color — the tint when there is
+     * one, else the average of the sprite's own colors.
      */
-    public static int mask(String fluidId, int tintIndex) {
-        if (tintIndex != 1) return WHITE;
+    public static int fabric(String fluidId, int tintIndex) {
+        if (tintIndex == SPRITE_TINT_INDEX) return tint(fluidId);
+        if (tintIndex != MASK_TINT_INDEX) return WHITE;
         FluidData data = FluidRegistry.FLUID_MAP.get(Constants.id(fluidId));
         if (data == null) return WHITE;
         int tint = FluidRegistry.tintColor(data);
         if (tint != WHITE) return tint;
         return AVERAGES.computeIfAbsent(FluidRegistry.resolveStillTexture(data),
                 FluidBucketColors::average);
+    }
+
+    private static int tint(String fluidId) {
+        FluidData data = FluidRegistry.FLUID_MAP.get(Constants.id(fluidId));
+        return data == null ? WHITE : FluidRegistry.tintColor(data);
     }
 
     /** A resource reload may bring other sprites; /customgear reload, other fluids. */

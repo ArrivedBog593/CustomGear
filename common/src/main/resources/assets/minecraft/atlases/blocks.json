@@ -9,6 +9,11 @@
       "type": "directory",
       "source": "gui/slots/accessories",
       "prefix": "gui/slots/accessories/"
+    },
+    {
+      "type": "directory",
+      "source": "gui/slots/trinkets",
+      "prefix": "gui/slots/trinkets/"
     }
   ]
 }

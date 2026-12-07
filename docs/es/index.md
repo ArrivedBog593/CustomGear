@@ -80,7 +80,7 @@
 ## Compatibilidad
 
 - Minecraft 1.21.1
-- NeoForge 21.1.x, o Fabric Loader 0.16+ con Fabric API
+- NeoForge 21.1.x, o Fabric Loader 0.16+ con Fabric API 0.116.19+
 - JEI (opcional, recomendado) — las recetas son completamente visibles
 - GeckoLib (opcional) — requerido solo para modelos de armadura en 3D
 - Curios (NeoForge), Trinkets (Fabric) o Accessories (ambos) (opcional) — los amuletos, anillos y mochilas pueden llevarse en un espacio de accesorio

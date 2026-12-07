@@ -25,6 +25,7 @@
   "accessories.slot.pocket": "Pocket",
   "customgear.command.reload.error": "✗ Error reloading",
   "customgear.command.reload.cooldown": "[CustomGear] Reload on cooldown. Wait %ss.",
+  "customgear.command.reload.running": "[CustomGear] A reload is already running.",
   "customgear.command.dump.success": "[CustomGear] Dumped %s files to %s",
   "customgear.command.dump.error": "[CustomGear] Dump failed — see the server log for details",
   "customgear.command.recipes.header": "[CustomGear] Recipes whose main output is %s (%s):",

@@ -78,10 +78,9 @@ With no `texture`, the fluid draws water's sprites, and `color` dyes them green.
 > red). To dye a fluid freely, draw its textures in grayscale, as water's are.
 >
 > Without a `bucket` key, the bucket shows **the fluid itself**: an empty bucket
-> holding this fluid, in its color. On NeoForge it is the fluid's own texture
-> and tint, as other mods' fluid buckets are drawn; on Fabric, which has no such
-> model, a flat liquid in the fluid's tint or, for a texture with colors of its
-> own, their average. `bucket` replaces it with a normal item texture
+> holding this fluid: its own texture, animated if the fluid is, with its tint,
+> and glowing in the dark if it has a `light_level`, on both loaders. `bucket`
+> replaces it with a normal item texture
 > (`minecraft:item/lava_bucket` or a PNG of yours).
 >
 > Animated fluids need their `.mcmeta` beside the PNG — see

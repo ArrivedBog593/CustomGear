@@ -172,6 +172,7 @@ public class GearRegistry {
         derived.enchantable = parent.enchantable;
         derived.enchantability = parent.enchantability;
         derived.heldEffects = weaponData.heldEffects != null ? weaponData.heldEffects : parent.heldEffects;
+        derived.acceptsBanners = weaponData.acceptsBanners != null ? weaponData.acceptsBanners : parent.acceptsBanners;
         derived.texture = parent.texture;
         return derived;
     }

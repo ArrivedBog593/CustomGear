@@ -1,0 +1,7 @@
+{
+  "type": "tag_patch",
+  "comment": "Removes an inherited member: trimmable_armor is the union of the four slot tags, so the leather helmet is only in it through #minecraft:head_armor. After this the smithing table refuses a trim on it; the other leather pieces still take one.",
+  "registry": "item",
+  "tag": "minecraft:trimmable_armor",
+  "remove": ["minecraft:leather_helmet"]
+}

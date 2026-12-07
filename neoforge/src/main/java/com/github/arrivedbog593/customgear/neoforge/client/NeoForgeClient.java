@@ -9,6 +9,7 @@ import com.github.arrivedbog593.customgear.client.CustomGearConfigScreen;
 import com.github.arrivedbog593.customgear.client.CustomGearKeys;
 import com.github.arrivedbog593.customgear.client.ItemRenderers;
 import com.github.arrivedbog593.customgear.client.FluidBucketColors;
+import com.github.arrivedbog593.customgear.client.HelmetOverlays;
 import com.github.arrivedbog593.customgear.client.ShieldTextures;
 import com.github.arrivedbog593.customgear.client.render.ChestRenderer;
 import com.github.arrivedbog593.customgear.client.render.CustomModelLayers;
@@ -32,6 +33,8 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -88,7 +91,16 @@ public final class NeoForgeClient {
                 event.registerReloadListener((ResourceManagerReloadListener) manager -> {
                     ShieldTextures.clearCache();
                     FluidBucketColors.clearCache();
+                    HelmetOverlays.clearCache();
                 }));
+
+        // A helmet's screen overlay, right after vanilla's camera overlays
+        // (the carved pumpkin's). Mod layers do not inherit the F1 condition
+        // of vanilla's group, so HelmetOverlays checks hideGui itself.
+        modBus.addListener(RegisterGuiLayersEvent.class, event ->
+                event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS,
+                        ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "helmet_overlay"),
+                        (graphics, deltaTracker) -> HelmetOverlays.render(graphics)));
 
         // The liquid in a fluid's default bucket (neoforge:fluid_container) is
         // its sprite; the tint, which the sprite alone lacks, comes from here.

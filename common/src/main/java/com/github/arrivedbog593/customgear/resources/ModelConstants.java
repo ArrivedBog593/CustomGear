@@ -62,6 +62,9 @@ public final class ModelConstants {
     // ── Array constants ───────────────────────────────────────────────────────
     public static final String[] ARMOR_PIECES = {"helmet", "chestplate", "leggings", "boots"};
 
+    /** The armor_set refs key of a helmet's screen overlay (see GearModelGenerator). */
+    public static final String HELMET_OVERLAY = "helmet_overlay";
+
     /**
      * Vanilla's trim materials and the trim_type value each one's item model
      * is chosen by, as in vanilla's own armor models (1.21.1). A trimmable
@@ -98,6 +101,16 @@ public final class ModelConstants {
     public static ResourceLocation shieldTextureLoc(String itemId) {
         return ResourceLocation.fromNamespaceAndPath(
                 NAMESPACE, "textures/entity/custom_shield/" + itemId + ".png");
+    }
+
+    /**
+     * A helmet's screen overlay from a file of the pack, drawn straight from
+     * the PNG over the whole screen like vanilla's pumpkin blur (in misc/ as
+     * that one is), never stitched into an atlas.
+     */
+    public static ResourceLocation helmetOverlayLoc(String itemId) {
+        return ResourceLocation.fromNamespaceAndPath(
+                NAMESPACE, "textures/misc/helmet_overlay/" + itemId + ".png");
     }
 
     public static ResourceLocation blockTextureLoc(String blockId) {

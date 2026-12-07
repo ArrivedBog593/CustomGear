@@ -16,6 +16,7 @@
     "WalkNodeEvaluatorMixin"
   ],
   "client": [
+    "client.GuiMixin",
     "client.ItemInHandRendererMixin",
     "client.LocalPlayerFluidMixin",
     "client.PlayerRendererMixin"

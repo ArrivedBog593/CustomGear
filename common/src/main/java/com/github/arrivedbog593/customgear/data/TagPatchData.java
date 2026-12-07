@@ -81,7 +81,8 @@ public class TagPatchData {
      * the union of the four slot tags, so armor lands in it just by being
      * armor, and no amount of not-adding takes it out.
      * <p>
-     * NeoForge extension, not vanilla. And unlike "values", entries here cannot
+     * A loader extension, not vanilla: TagFileBuilder writes it as NeoForge's
+     * "remove" and Fabric API's "fabric:remove". And unlike "values", entries here cannot
      * be marked optional — the array is plain ids — so removing content from a
      * mod that is not installed is not something this can express safely.
      */

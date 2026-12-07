@@ -99,8 +99,11 @@ public final class AccessorySlots {
     /**
      * Slots Trinkets does not ship, defined the same way. Trinkets reads the
      * icon from textures/&lt;path&gt;.png as given, so any folder works; it
-     * ships a charm icon of its own. Order places wrist between the glove and
-     * the ring of each hand.
+     * ships a charm icon of its own. textures/gui/slots/trinkets/ is in the
+     * block atlas all the same (assets/minecraft/atlases/blocks.json): with
+     * Accessories' compatibility layer the slot becomes an Accessories slot,
+     * and Accessories looks icons up in that atlas. Order places wrist between
+     * the glove and the ring of each hand.
      */
     public static final Map<String, Created> TRINKETS_CREATED = Map.of(
             "hand/wrist", new Created(-768, "customgear:gui/slots/trinkets/wrist"),

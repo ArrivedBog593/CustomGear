@@ -102,6 +102,16 @@ public class GearData {
     public boolean trimmable = false;
 
     /**
+     * Whether this shield takes a banner in the crafting grid, as vanilla's
+     * does (see mixin.ShieldDecorationRecipeMixin). Off by default, like
+     * trimmable: a shield's own texture is drawn on purpose. Off, a shield
+     * given with patterns already set still draws them: only the recipe is
+     * refused. In a weapon_set, weapons.shield may override it.
+     */
+    @SerializedName("accepts_banners")
+    public boolean acceptsBanners = false;
+
+    /**
      * Damage resistances applied per equipped piece. Keys: damage type tags
      * ("#minecraft:is_fire") or exact ids ("iceandfire:dragon_fire").
      * Values: reduction per piece, 0.0-1.0. Piece-level maps merge with this
@@ -241,6 +251,10 @@ public class GearData {
 
         @SerializedName("charge_speed")
         public float chargeSpeed = 1.0f;
+
+        /** The shield's own accepts_banners; null takes the set's. */
+        @SerializedName("accepts_banners")
+        public Boolean acceptsBanners;
 
         @SerializedName("held_effects")
         public List<EffectData> heldEffects;

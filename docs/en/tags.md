@@ -106,6 +106,9 @@ to be removed:
 When the same ID is both added and removed, **the removal wins** — adding can
 come from a broad rule, removing is always deliberate. A warning names the ID.
 
+> Vanilla tags cannot remove entries; NeoForge and Fabric API each add a way,
+> and Custom Gear writes both, so removals work on either loader.
+
 > `/customgear reload` applies tag changes: when a tag changed, it reloads the
 > data packs itself. See [Commands](commands.md).
 

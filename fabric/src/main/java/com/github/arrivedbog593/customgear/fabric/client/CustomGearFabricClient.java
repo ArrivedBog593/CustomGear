@@ -8,6 +8,7 @@ import com.github.arrivedbog593.customgear.client.CustomGearKeys;
 import com.github.arrivedbog593.customgear.Constants;
 import com.github.arrivedbog593.customgear.client.ItemRenderers;
 import com.github.arrivedbog593.customgear.client.FluidBucketColors;
+import com.github.arrivedbog593.customgear.client.HelmetOverlays;
 import com.github.arrivedbog593.customgear.client.ShieldTextures;
 import com.github.arrivedbog593.customgear.client.render.ChestRenderer;
 import com.github.arrivedbog593.customgear.client.render.CustomModelLayers;
@@ -21,6 +22,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
@@ -85,14 +87,17 @@ public class CustomGearFabricClient implements ClientModInitializer {
                     public void onResourceManagerReload(ResourceManager manager) {
                         ShieldTextures.clearCache();
                         FluidBucketColors.clearCache();
+                        HelmetOverlays.clearCache();
                     }
                 });
 
         // No fluid_container loader here: a fluid's default bucket is an empty
-        // bucket plus a white mask, colored entirely by this.
+        // bucket plus a white mask, which FluidBucketModel swaps for the
+        // fluid's own sprite once baked. This colors either.
+        ModelLoadingPlugin.register(plugin -> plugin.modifyModelAfterBake().register(FluidBucketModel::wrap));
         for (FluidRegistry.RegisteredFluid fluid : FluidRegistry.REGISTERED) {
             String id = fluid.data().id;
-            ColorProviderRegistry.ITEM.register((stack, tintIndex) -> FluidBucketColors.mask(id, tintIndex),
+            ColorProviderRegistry.ITEM.register((stack, tintIndex) -> FluidBucketColors.fabric(id, tintIndex),
                     BuiltInRegistries.ITEM.get(Constants.id(id + "_bucket")));
         }
 

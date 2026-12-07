@@ -158,9 +158,10 @@ public final class BlockModelGenerator {
      * capability a plain BucketItem may not have).
      * <p>
      * FABRIC has no such loader: an empty bucket plus a mask of the liquid's
-     * shape, layer1, tinted in FluidBucketColors with the fluid's tint or, for
-     * a sprite with colors of its own, their average. A flat color rather
-     * than the texture, but the right one.
+     * shape, layer1. Once baked, the Fabric client's FluidBucketModel draws
+     * the fluid's sprite in the mask's shape. If it cannot, the mask stays,
+     * tinted in FluidBucketColors with the fluid's tint or, for a sprite with
+     * colors of its own, their average: a flat color, but the right one.
      */
     private static String defaultBucketModel(FluidData data) {
         if (Services.PLATFORM.hasDynamicBucketModel()) {

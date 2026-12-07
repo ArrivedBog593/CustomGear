@@ -64,7 +64,7 @@ Ese es el archivo entero. Los no muertos ya lo sueltan, es fabricable, y JEI lo 
 
 ## Compatibilidad
 
-- Minecraft 1.21.1 · NeoForge 21.1.x, o Fabric con Fabric API
+- Minecraft 1.21.1 · NeoForge 21.1.x, o Fabric con Fabric API 0.116.19+
 - **JEI** — opcional, recomendado. Las recetas son completamente visibles
 - **GeckoLib** — opcional, requerido solo para modelos de armadura en 3D
 - **Curios** (NeoForge), **Trinkets** (Fabric) o **Accessories** (ambos) — opcional, para los espacios de accesorio: amuletos, anillos, mochilas puestas

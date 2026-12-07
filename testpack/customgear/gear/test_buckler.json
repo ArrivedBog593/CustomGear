@@ -7,6 +7,7 @@
     "es_mx": "Rodela de Prueba"
   },
   "durability": 250,
+  "accepts_banners": true,
   "enchantable": true,
   "enchantability": 14,
   "texture": {

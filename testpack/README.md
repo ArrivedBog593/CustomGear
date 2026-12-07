@@ -22,6 +22,7 @@ together), and only covers what is new in 1.1.0. See its README.
 | `items/test_ring.json` | `accessory_slots` (`ring`, size 4: 2 per hand on Trinkets): Regeneration I while carried or worn |
 | `items/test_charm.json` | no slots, Regeneration II while carried: with `test_ring` the highest level wins (II), without it the ring gives I again |
 | `items/test_anklet.json` | `accessory_slots` written the Accessories way (`anklet`, `shoes`, plus `curio`): Curios ships neither of the first two, so this mod creates `anklet` and `feet` there (NeoForge); on Fabric they are Trinkets' `feet/aglet` and `feet/shoes`, and `curio` creates the generic `trinket/trinket`, which `test_amulet` and `test_ring` also fit. Speed while worn |
+| `items/test_pouch.json` | a slot no mod has, with `size` and `names` (English, both Spanish and French): `test_pouch` on Curios and Accessories, `legs/test_pouch` on Trinkets. The slot shows as "Pouch" (or "Faltriquera", "Bourse") instead of its id. Icons: on Curios a drawstring pouch from a file (`icon`: `textures/test_pouch_slot.png`); on Trinkets, with no `icon`, this mod's generic one (the sparkle of `trinket/trinket`), never the missing-texture checkerboard. The log warns that both slots are unknown and that their size creates them, as expected. Luck while worn |
 | `blocks/test_ore.json` | `block`, light, `harvest_level` (iron pickaxe or better to drop), sound, map colour, tags, smelted into `test_gem` |
 | `blocks/test_machine.json` | directional block, per-face textures, a recipe that asks for tags (`#c:ingots/iron`, `#c:gems/test`) |
 | `blocks/test_sand.json` | falling block, stonecutting |
@@ -35,9 +36,9 @@ together), and only covers what is new in 1.1.0. See its README.
 | `gear/test_tools.json` | `tool_set`, held effect, hoe `till_radius` |
 | `gear/test_weapons.json` | `weapon_set`: sword (smithing), bow, crossbow, shield |
 | `gear/test_dagger.json` | an individual `sword`, `damage_multiplier` |
-| `gear/test_buckler.json` | an individual `shield` with its own texture (steel-blue front, gold rim and diamond, dark back, leather handle) and `shield_particle` as a reference (lapis block). The `weapon_set` shield keeps `minecraft:item/shield`, which must still draw vanilla's shield with no warning |
-| `gear/test_armor.json` | `armor_set`, armor layers, piece effects, set bonus, all three resistance layers, a per-piece override, `trimmable` |
-| `gear/test_gecko_armor.json` | GeckoLib 3D armor (`geo/test_gecko_armor.geo.json`, a vanilla texture) with flat layers as the fallback |
+| `gear/test_buckler.json` | an individual `shield` with its own texture (steel-blue front, gold rim and diamond, dark back, leather handle) and `shield_particle` as a reference (lapis block). The `weapon_set` shield keeps `minecraft:item/shield`, which must still draw vanilla's shield with no warning. The buckler has `accepts_banners: true` and takes a banner in the crafting grid; the `weapon_set` shield leaves it out (off by default) and refuses it |
+| `gear/test_armor.json` | `armor_set`, armor layers, piece effects, set bonus, all three resistance layers, a per-piece override, `trimmable`, `helmet_overlay` from a file (`textures/test_visor.png`: a dark teal rim around a clear oval) |
+| `gear/test_gecko_armor.json` | GeckoLib 3D armor (`geo/test_gecko_armor.geo.json`, a vanilla texture) with flat layers as the fallback; `helmet_overlay` as a reference (`minecraft:misc/powder_snow_outline`, the frost of powder snow) |
 | `gear/test_invisible_armor.json` | `armor_layers: "transparent"`: worn, the armor draws nothing; not trimmable (the default) |
 | `containers/test_barrel.json` | barrel, open-lid texture, `particle` as a reference (gold block) |
 | `containers/test_chest.json` | chest, double chests, single/left/right textures |
@@ -45,6 +46,8 @@ together), and only covers what is new in 1.1.0. See its README.
 | `containers/test_backpack.json` | backpack, `item` + `item_open` (the tied bundle, open while its screen is), `accessory_slots` in both forms (`back` → Trinkets `chest/back`; `chest/necklace` → Curios `necklace`; `charm`, which this mod creates on Trinkets as `charm/charm`) |
 | `containers/test_satchel.json` | a second backpack, 9 slots, with one slot each mod lacks, which this mod creates there: Trinkets `head/face` (a new Curios `face` slot on NeoForge) and Curios `bracelet` (new Trinkets `hand/wrist` on Fabric), plus `hands`, which Curios has once and Trinkets once per hand (`hand/glove` only, as it asks for one); with the two backpacks on different slots, each Trinkets tooltip names its own slots |
 | `patches/test_tag_patches.json` | `tag_patch` on damage types, which `test_armor` resists |
+| `patches/test_piglin_loved.json` | `tag_patch` that adds and removes at once: sticks join `#minecraft:piglin_loved`, clocks leave it. `/execute if items entity @s weapon.mainhand #minecraft:piglin_loved` passes with a stick, fails with a clock; a piglin picks up a thrown stick and ignores a clock. The log warns that it removes from a tag this mod does not own, as expected |
+| `patches/test_untrimmable_leather.json` | `remove` of an inherited member: the leather helmet leaves `#minecraft:trimmable_armor` (it was only there through `#minecraft:head_armor`), so the smithing table refuses a trim on it while the leather chestplate still takes one. Same expected warning |
 | `patches/test_item_tag_patch.json` | `tag_patch` on items: amethyst joins `#c:gems/test` |
 | `patches/test_recipe_patch.json` | `recipe_patch`: add (plus a Create passthrough that must be skipped without Create), remove, remove_output, replace |
 | `packs/test_pack.zip` | a content pack: `test_coin`, with its JSON and texture inside the zip. Built from `zip-src/test_pack` |

@@ -6,18 +6,23 @@ import com.github.arrivedbog593.customgear.data.ContainerContentData;
 import com.github.arrivedbog593.customgear.data.ItemData;
 import com.github.arrivedbog593.customgear.platform.Services;
 import com.github.arrivedbog593.customgear.resources.PackSink;
+import com.github.arrivedbog593.customgear.resources.TextureLoader;
+import com.github.arrivedbog593.customgear.resources.TextureRef;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -97,14 +102,16 @@ public final class AccessorySlotLoader {
                 || Services.PLATFORM.isModLoaded("cclayer");
         boolean layerPocket = compatLayer && Services.PLATFORM.isModLoaded("curios");
         Slots out = new Slots(new TreeSet<>(), new TreeSet<>(), new TreeSet<>(),
-                new TreeMap<>(), new TreeMap<>(), new TreeMap<>(), compatLayer, layerPocket);
+                new TreeMap<>(), new TreeMap<>(), new TreeMap<>(), new TreeMap<>(), new TreeSet<>(),
+                new TreeMap<>(), new TreeMap<>(),
+                compatLayer, layerPocket);
 
         for (ContainerContentData data : containers) {
             if (data.container == null) continue;
-            addSlots(tags, data.id, data.container.accessorySlotEntries(), out);
+            addSlots(pack, tags, data.id, data.container.accessorySlotEntries(), out);
         }
         for (ItemData data : items) {
-            addSlots(tags, data.id, data.accessorySlotEntries(), out);
+            addSlots(pack, tags, data.id, data.accessorySlotEntries(), out);
         }
 
         // Under OUR namespace for Curios, which scans every namespace for these;
@@ -120,6 +127,7 @@ public final class AccessorySlotLoader {
         writeCuriosSlots(pack, out, created);
         writeTrinketsSlots(pack, out, created);
         writeAccessoriesSlots(pack, out, created);
+        writeSlotNames(pack, out);
         accessoriesMinimums = Map.copyOf(out.accessoriesSizes());
 
         if (!out.curios().isEmpty() || !out.trinkets().isEmpty() || !out.accessories().isEmpty()) {
@@ -134,11 +142,19 @@ public final class AccessorySlotLoader {
         }
     }
 
-    /** What one load collects, so the per-item step takes one argument and not eight. */
+    /**
+     * What one load collects, so the per-item step takes one argument and not
+     * twelve. {@code names}: language file ("curios:lang/en_us.json") → key → text.
+     * {@code namedTrinkets}: Trinkets slots a pack invents and names.
+     * {@code curiosIcons}, {@code trinketsIcons}: slot → the icon its entry
+     * gives, resolved (see resolveIcon).
+     */
     private record Slots(Set<String> curios, Set<String> trinkets, Set<String> accessories,
                          Map<String, Integer> curiosSizes, Map<String, Integer> trinketsSizes,
-                         Map<String, Integer> accessoriesSizes, boolean compatLayer,
-                         boolean layerPocket) {}
+                         Map<String, Integer> accessoriesSizes,
+                         Map<ResourceLocation, Map<String, String>> names, Set<String> namedTrinkets,
+                         Map<String, String> curiosIcons, Map<String, String> trinketsIcons,
+                         boolean compatLayer, boolean layerPocket) {}
 
     /**
      * Puts one item in each mod's tag for every slot it declares, and records
@@ -156,7 +172,7 @@ public final class AccessorySlotLoader {
      * in the tags of both hands, so it fits a slot another mod gives the off
      * hand. Accessories, like Curios, has one slot for both hands.
      */
-    private static void addSlots(TagFileBuilder tags, String id, List<AccessorySlotEntry> entries,
+    private static void addSlots(PackSink pack, TagFileBuilder tags, String id, List<AccessorySlotEntry> entries,
                                  Slots out) {
         for (AccessorySlotEntry entry : entries) {
             if (entry == null) continue;
@@ -215,7 +231,112 @@ public final class AccessorySlotLoader {
                 out.trinkets().add(trinkets);
                 out.trinketsSizes().merge(trinkets, share, Math::max);
             }
+
+            // Known slots already have a name in all three (UniversalParser warns).
+            if (entry.names() != null && !AccessorySlots.isKnown(slot)) {
+                addNames(id, slot, entry.names(), curios, trinketsSlots, accessories, out);
+            }
+            // Only a size makes this mod write the slot, so only then an icon
+            // (UniversalParser warns otherwise).
+            if (entry.icon() != null && size != null && !AccessorySlots.isKnown(slot)) {
+                String icon = resolveIcon(pack, id, slot, entry.icon());
+                if (icon != null) {
+                    if (curios != null) out.curiosIcons().putIfAbsent(curios, icon);
+                    for (String trinkets : trinketsSlots) out.trinketsIcons().putIfAbsent(trinkets, icon);
+                }
+            }
         }
+    }
+
+    /**
+     * The name of a slot the pack invents, under the language key each mod
+     * draws it with: Curios {@code curios.identifier.<slot>} (without one it
+     * shows the id, capitalized), Trinkets {@code trinkets.slot.<group>.<slot>}
+     * and Accessories {@code accessories.slot.<slot>}, with ':' as '.'.
+     * <p>
+     * The one place a name goes through a language file: the mods draw these
+     * themselves, so a literal from the JSON cannot reach them. The text still
+     * comes from the JSON, in any language. When two items name the same slot
+     * differently, the first one loaded wins.
+     */
+    private static void addNames(String id, String slot, Map<String, String> names, @Nullable String curios,
+                                 List<String> trinketsSlots, @Nullable String accessories, Slots out) {
+        List<String[]> keys = new ArrayList<>(); // {namespace, key}
+        if (curios != null) keys.add(new String[]{"curios", "curios.identifier." + curios});
+        for (String trinkets : trinketsSlots) {
+            keys.add(new String[]{"trinkets", "trinkets.slot." + trinkets.replace('/', '.')});
+            // Accessories' compatibility layer turns a Trinkets slot it does not
+            // know into the Accessories slot "trinket_group_<group>-<slot>"
+            // (TrinketsWrappingUtils.trinketsToAccessories_SlotEither), named
+            // by that slot's own key. Written always: without the layer nobody
+            // reads it.
+            String[] groupAndSlot = trinkets.split("/", 2);
+            keys.add(new String[]{"accessories", "accessories.slot.trinket_group_"
+                    + groupAndSlot[0] + "-" + groupAndSlot[1]});
+            out.namedTrinkets().add(trinkets);
+        }
+        if (accessories != null) {
+            keys.add(new String[]{"accessories", "accessories.slot." + accessories.replace(':', '.')});
+        }
+        names.forEach((lang, text) -> {
+            if (lang == null || text == null) return;
+            String code = lang.toLowerCase(java.util.Locale.ROOT);
+            for (String[] key : keys) {
+                ResourceLocation file = ResourceLocation.fromNamespaceAndPath(key[0], "lang/" + code + ".json");
+                String previous = out.names().computeIfAbsent(file, f -> new TreeMap<>()).putIfAbsent(key[1], text);
+                if (previous != null && !previous.equals(text)) {
+                    LOGGER.warn("[CustomGear] Item '{}': slot '{}' is already named \"{}\" in {} by "
+                            + "another item; \"{}\" is ignored.", id, slot, previous, code, text);
+                    return;
+                }
+            }
+        });
+    }
+
+    /**
+     * An entry's icon as Curios and Trinkets name it: a reference as written
+     * ("minecraft:item/rabbit_hide"; Curios looks it up in the block atlas,
+     * which holds every block/ and item/ texture, Trinkets reads the PNG), or a
+     * file of the pack, copied into textures/gui/slots/curios/, which this
+     * mod's atlases/blocks.json adds to the block atlas for Curios. Null when
+     * it cannot be used; the reason is logged.
+     */
+    private static @Nullable String resolveIcon(PackSink pack, String id, String slot, String value) {
+        switch (TextureRef.kindOf(value)) {
+            case REFERENCE -> {
+                if (value.contains("textures/") || value.endsWith(".png")) {
+                    LOGGER.error("[CustomGear] Item '{}': icon '{}' of slot '{}' is a full asset path, "
+                            + "but it takes the short form of a texture — write it as "
+                            + "'minecraft:item/rabbit_hide'.", id, value, slot);
+                    return null;
+                }
+                return value;
+            }
+            case FILE -> {
+                Optional<Path> path = TextureLoader.resolveUserResource(value);
+                if (path.isEmpty()) {
+                    LOGGER.error("[CustomGear] Item '{}': icon of slot '{}' not found in the config "
+                            + "folder or any pack zip: {}", id, slot, value);
+                    return null;
+                }
+                String name = "custom_" + slot.replace('/', '_').replace(':', '_');
+                pack.addTexture(ResourceLocation.fromNamespaceAndPath("customgear",
+                        "textures/gui/slots/curios/" + name + ".png"), path.get());
+                return "customgear:gui/slots/curios/" + name;
+            }
+            default -> {
+                return null; // UniversalParser already said why
+            }
+        }
+    }
+
+    /** One language file per mod and language, beside the mods' own (all of them load). */
+    private static void writeSlotNames(PackSink pack, Slots out) {
+        out.names().forEach((file, entries) -> {
+            JsonObject root = new JsonObject();
+            entries.forEach(root::addProperty);
+            write(pack, file, root);
+        });
     }
 
     /**
@@ -238,6 +359,10 @@ public final class AccessorySlotLoader {
                 validators.add("curios:tag");
                 root.add("validators", validators);
                 created.add("Curios " + slot);
+            }
+            if (own == null && out.curiosIcons().containsKey(slot)) {
+                // Without one, Curios draws its own generic slot icon.
+                root.addProperty("icon", out.curiosIcons().get(slot));
             }
             if (size != null) root.addProperty("size", size);
             write(pack, ResourceLocation.fromNamespaceAndPath("customgear", "curios/slots/" + slot + ".json"), root);
@@ -269,6 +394,20 @@ public final class AccessorySlotLoader {
                 created.add("Trinkets " + slot);
                 String group = slot.substring(0, slot.indexOf('/'));
                 if (AccessorySlots.TRINKETS_NEW_GROUPS.containsKey(group)) newGroups.add(group);
+            } else {
+                // A slot the pack invents, created by this size file (no own
+                // definition, so there is a size: see the continue above). Trinkets'
+                // default icon is "", which it draws as the missing-texture
+                // checkerboard ("Failed to load texture: minecraft:textures/.png"),
+                // so: the entry's own icon, or, when the pack named the slot,
+                // this mod's generic one, as Curios falls back to its own. Not
+                // for a slot with a size alone: it may be another mod's, and
+                // this pack, on top of all others, would replace that icon.
+                String icon = out.trinketsIcons().get(slot);
+                if (icon == null && out.namedTrinkets().contains(slot)) {
+                    icon = AccessorySlots.TRINKETS_CREATED.get(AccessorySlots.GENERIC_TRINKETS).icon();
+                }
+                if (icon != null) root.addProperty("icon", icon);
             }
             if (size != null) root.addProperty("amount", size);
             write(pack, ResourceLocation.fromNamespaceAndPath("trinkets", "slots/" + slot + ".json"), root);

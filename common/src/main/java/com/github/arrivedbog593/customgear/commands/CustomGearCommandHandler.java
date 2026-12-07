@@ -35,6 +35,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static com.github.arrivedbog593.customgear.CustomGear.DYNAMIC_PACK;
@@ -43,8 +44,16 @@ public class CustomGearCommandHandler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("CustomGear");
 
+    /** Counted from the end of the last reload, which may take seconds itself. */
     private static final long RELOAD_COOLDOWN_MS = 5_000L;
     private static final AtomicLong lastReloadTime = new AtomicLong(0L);
+    /**
+     * True while a reload runs. ReloadCommand.reloadPacks, called from the
+     * server thread, waits for the data pack reload with managedBlock, which
+     * keeps running queued tasks — another /customgear reload among them — so
+     * without this a second reload could start inside the first.
+     */
+    private static final AtomicBoolean reloading = new AtomicBoolean(false);
     /** Only to compare two lists of recipe patches; never written anywhere. */
     private static final com.google.gson.Gson PATCH_GSON = new com.google.gson.Gson();
 
@@ -59,16 +68,20 @@ public class CustomGearCommandHandler {
                         .executes(context -> {
                             CommandSourceStack source = context.getSource();
 
-                            // FIX: cooldown anti-spam
-                            long now = System.currentTimeMillis();
-                            long last = lastReloadTime.get();
-                            long remaining = RELOAD_COOLDOWN_MS - (now - last);
+                            if (reloading.get()) {
+                                source.sendFailure(Component.translatable("customgear.command.reload.running"));
+                                return 0;
+                            }
+                            long remaining = RELOAD_COOLDOWN_MS - (System.currentTimeMillis() - lastReloadTime.get());
                             if (remaining > 0) {
                                 source.sendFailure(Component.translatable(
                                         "customgear.command.reload.cooldown", remaining / 1000 + 1));
                                 return 0;
                             }
-                            lastReloadTime.set(now);
+                            if (!reloading.compareAndSet(false, true)) {
+                                source.sendFailure(Component.translatable("customgear.command.reload.running"));
+                                return 0;
+                            }
 
                             try {
                                 Path customgear = CustomGear.configFolder();
@@ -209,6 +222,9 @@ public class CustomGearCommandHandler {
                                 // The full detail only goes to the server log
                                 LOGGER.error("[CustomGear] Reload failed", e);
                                 return 0;
+                            } finally {
+                                lastReloadTime.set(System.currentTimeMillis());
+                                reloading.set(false);
                             }
                         })
                 )

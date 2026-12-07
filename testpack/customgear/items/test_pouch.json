@@ -1,0 +1,17 @@
+{
+  "id": "test_pouch",
+  "type": "item",
+  "names": {
+    "en_us": "Test Pouch",
+    "es_es": "Faltriquera de Prueba",
+    "es_mx": "Faltriquera de Prueba"
+  },
+  "accessory_slots": [
+    { "slot": "test_pouch", "size": 1, "icon": "textures/test_pouch_slot.png", "names": { "en_us": "Pouch", "es_es": "Faltriquera", "es_mx": "Faltriquera", "fr_fr": "Bourse" } },
+    { "slot": "legs/test_pouch", "size": 1, "names": { "en_us": "Pouch", "es_es": "Faltriquera", "es_mx": "Faltriquera", "fr_fr": "Bourse" } }
+  ],
+  "worn_effects": [ { "effect": "minecraft:luck", "amplifier": 0 } ],
+  "texture": {
+    "refs": { "item": "minecraft:item/rabbit_hide" }
+  }
+}

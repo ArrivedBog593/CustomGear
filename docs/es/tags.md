@@ -106,6 +106,10 @@ añadirlo no cambia nada, hay que quitarlo:
 Cuando el mismo ID se añade y se quita, **gana la eliminación** — añadir puede
 venir de una regla general, quitar siempre es deliberado. Un aviso nombra el ID.
 
+> Los tags de vanilla no pueden quitar entradas; NeoForge y Fabric API añaden
+> cada uno una forma, y Custom Gear escribe las dos, así que quitar funciona en
+> los dos loaders.
+
 > `/customgear reload` aplica los cambios de tags: si cambió un tag, recarga
 > él mismo los datapacks. Ver [Comandos](commands.md).
 

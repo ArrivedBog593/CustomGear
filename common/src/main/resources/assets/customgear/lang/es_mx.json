@@ -75,6 +75,7 @@
   "gui.curios.page": "Página %d de %d",
   "customgear.command.reload.error": "✗ Error al recargar",
   "customgear.command.reload.cooldown": "[CustomGear] Reload en enfriamiento. Espera %ss.",
+  "customgear.command.reload.running": "[CustomGear] Ya hay un reload en curso.",
   "customgear.command.dump.success": "[CustomGear] %s archivos volcados en %s",
   "customgear.command.dump.error": "[CustomGear] El volcado falló — revisa el log del servidor para más detalles",
   "customgear.command.recipes.header": "[CustomGear] Recetas cuyo resultado principal es %s (%s):",

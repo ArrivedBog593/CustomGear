@@ -103,6 +103,26 @@ go in the right Accessories slot with or without that layer. With the layer
 installed, Curios and Trinkets are views of Accessories, and the slots a worn
 backpack or amulet is looked for in are Accessories' own.
 
+### Icons of the slots this mod creates
+
+The slots marked \* in the table draw icons Custom Gear ships, 16×16 PNGs a
+resource pack can replace like any other texture. A GUI pack that recolors
+other mods' slot icons (Mandala's GUI and the like) does not know these, so
+they keep their default look next to the recolored ones; add these paths to the
+pack to match:
+
+| Slot                         | File in a resource pack                                      |
+|------------------------------|--------------------------------------------------------------|
+| Curios `face`, `anklet`, `feet` | `assets/customgear/textures/gui/slots/curios/<slot>.png`   |
+| Trinkets wrist (main hand)   | `assets/customgear/textures/gui/slots/trinkets/wrist.png`    |
+| Trinkets wrist (off hand)    | `assets/customgear/textures/gui/slots/trinkets/wrist_mirrored.png` |
+| Trinkets `trinket/trinket`   | `assets/customgear/textures/gui/slots/trinkets/trinket.png`  |
+| Accessories `pocket`         | `assets/customgear/textures/gui/slots/accessories/pocket.png` |
+
+Trinkets' `charm/charm` uses the charm icon Trinkets itself ships, and with
+Accessories' compatibility layer installed `pocket` uses the layer's, so a pack
+for those mods already covers both.
+
 ## How many of a slot
 
 The three mods give one of each slot unless a mod asks for more (Accessories
@@ -147,7 +167,39 @@ order and what fits in the slot stay as the mod that ships it defines them.
 Use a size only on a slot some mod defines (or this mod creates, see the
 table). On Curios and Trinkets, a size on a slot nobody defines — a
 misspelling, or a mod that is not installed — **creates** it, as a slot with
-no icon or name of its own. The log warns about it.
+no icon of its own. The log warns about it.
+
+### Naming a slot of your own
+
+A slot you invent shows its id ("Test_pouch") unless you name it, and has no
+icon of its own. Add `names` to its entry, in any language, and optionally an
+`icon`:
+
+```json
+"accessory_slots": [
+  { "slot": "test_pouch", "size": 1, "icon": "textures/pouch_slot.png",
+    "names": { "en_us": "Pouch", "es_mx": "Faltriquera" } },
+  { "slot": "legs/test_pouch", "size": 1, "names": { "en_us": "Pouch", "es_mx": "Faltriquera" } }
+]
+```
+
+The first entry is the slot on Curios and Accessories, the second on Trinkets,
+where every slot belongs to a group. A language you leave out shows the
+English name. The three mods draw slot names and icons themselves, so both take
+effect after F3+T, not with `/customgear reload` alone. When two items name the
+same slot differently, the first one loaded wins and the log says so.
+
+`icon` is a 16×16 PNG of yours or another texture in the short form
+(`minecraft:item/rabbit_hide`), as in every other texture key. Draw it in the
+style of the mod that shows it: Curios' icons are a #555555 outline on
+transparency, Trinkets' a #8B8B8B shape with that outline. It needs the `size`
+that creates the slot. Without `icon`, Curios shows its generic slot icon, and
+Trinkets this mod's generic one if the slot has `names`; with neither, Trinkets
+shows the missing-texture checkerboard, since the slot could be another mod's
+and an icon from here would replace that mod's.
+
+A slot from the table already has its name and icon: `names` and `icon` on it
+are ignored, with a warning.
 
 > `/customgear reload` applies a change to `accessory_slots`, including a slot
 > the player did not have before: it appears in the same reload.

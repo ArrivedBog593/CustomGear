@@ -4,6 +4,24 @@ Solo cambios incompatibles — cosas que hacen que un JSON que funcionaba en una
 versión se comporte distinto o deje de cargar en la siguiente. Todo lo aditivo
 está en el [CHANGELOG](../../CHANGELOG_ES.md).
 
+## 1.1.0 → 1.2.0
+
+### Fabric: una armadura sin `trimmable` ya no acepta adornos
+
+En Fabric, un conjunto de armadura sin `"trimmable": true` seguía aceptando
+adornos de herrería en 1.1.0 y antes: la eliminación que lo saca de
+`#minecraft:trimmable_armor` solo se escribía como la lee NeoForge. Ahora
+funciona en los dos loaders, como siempre dijo la documentación. Un conjunto
+que deba seguir aceptando adornos en Fabric necesita `"trimmable": true`, como
+en NeoForge. El mismo arreglo hace que el `remove` de un `tag_patch` funcione en
+Fabric.
+
+### Fabric API 0.116.19 o posterior
+
+En Fabric, Custom Gear pide ahora Fabric API 0.116.19 o posterior para 1.21.1;
+antes valía cualquier versión. Con una anterior el juego no arranca y un
+mensaje dice qué versión hace falta.
+
 ## 1.0.0 → 1.1.0
 
 ### Texturas de bloque: todo va en `refs`

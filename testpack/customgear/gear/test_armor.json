@@ -56,7 +56,8 @@
       "helmet": "minecraft:item/diamond_helmet",
       "chestplate": "minecraft:item/diamond_chestplate",
       "leggings": "minecraft:item/diamond_leggings",
-      "boots": "minecraft:item/diamond_boots"
+      "boots": "minecraft:item/diamond_boots",
+      "helmet_overlay": "textures/test_visor.png"
     },
     "armor_layers": {
       "layer_1": "minecraft:models/armor/diamond_layer_1",

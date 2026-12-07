@@ -112,6 +112,31 @@ public final class ContentHasher {
         LOGGER.info("[CustomGear] Content hash captured: {}", currentHash);
     }
 
+    /**
+     * The names and icons of invented accessory slots
+     * ({@code accessory_slots[].names} and {@code .icon}), at any depth: on an
+     * item at the top, on a backpack inside "container". Only the client's
+     * language files and textures read them, like every other name and texture.
+     */
+    private static void removeSlotNames(JsonElement element) {
+        if (element.isJsonObject()) {
+            for (Map.Entry<String, JsonElement> child : element.getAsJsonObject().entrySet()) {
+                if (child.getKey().equals("accessory_slots") && child.getValue().isJsonArray()) {
+                    for (JsonElement entry : child.getValue().getAsJsonArray()) {
+                        if (entry.isJsonObject()) {
+                            entry.getAsJsonObject().remove("names");
+                            entry.getAsJsonObject().remove("icon");
+                        }
+                    }
+                } else {
+                    removeSlotNames(child.getValue());
+                }
+            }
+        } else if (element.isJsonArray()) {
+            element.getAsJsonArray().forEach(ContentHasher::removeSlotNames);
+        }
+    }
+
     /** The hash captured at the last content (re)load of this game instance. */
     public static String current() {
         return currentHash;
@@ -157,6 +182,7 @@ public final class ContentHasher {
                             JsonElement parsed = JsonParser.parseString(raw);
                             if (parsed.isJsonObject()) {
                                 COSMETIC_KEYS.forEach(parsed.getAsJsonObject()::remove);
+                                removeSlotNames(parsed);
                             }
                             out.add(GSON.toJson(canonicalize(parsed)));
                         } catch (Exception e) {

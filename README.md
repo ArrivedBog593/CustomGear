@@ -64,7 +64,7 @@ That is the whole file. Undead mobs now drop it, it is craftable, and JEI knows 
 
 ## Compatibility
 
-- Minecraft 1.21.1 · NeoForge 21.1.x, or Fabric with Fabric API
+- Minecraft 1.21.1 · NeoForge 21.1.x, or Fabric with Fabric API 0.116.19+
 - **JEI** — optional, recommended. Recipes are fully visible
 - **GeckoLib** — optional, required only for 3D armor models
 - **Curios** (NeoForge), **Trinkets** (Fabric) or **Accessories** (both) — optional, for accessory slots: amulets, rings, worn backpacks

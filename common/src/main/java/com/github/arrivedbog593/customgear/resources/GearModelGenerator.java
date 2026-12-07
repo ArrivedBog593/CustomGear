@@ -58,8 +58,13 @@ public final class GearModelGenerator {
                 && data.texture.armor3d.isComplete()) {
             loadArmor3D(pack, data);
         }
+        if ("armor_set".equals(data.type)) {
+            loadHelmetOverlay(pack, data);
+        }
 
-        if (!hasRefs(data)) {
+        // An armor whose refs only name its helmet overlay still takes the
+        // default icons, not an error per missing piece.
+        if (!hasRefs(data) || ("armor_set".equals(data.type) && !hasPieceRefs(data))) {
             generateDefaultModels(pack, data);
             // Layers are independent of refs: an armor may rely on armor_3d or
             // on vanilla's iron layers while its icons fall back.
@@ -143,6 +148,43 @@ public final class GearModelGenerator {
             if (!hasPiece(data, piece)) continue;
             loadArmorPiece(pack, data, piece);
         }
+    }
+
+    /**
+     * 'helmet_overlay': a texture drawn over the whole screen while the helmet
+     * is worn, in first person, like the carved pumpkin's blur. Only a file is
+     * copied here; a reference is resolved by client.HelmetOverlays, which can
+     * see the resources.
+     */
+    private static void loadHelmetOverlay(PackSink pack, GearData data) {
+        if (data.texture == null || data.texture.refs == null) return;
+        String value = data.texture.refs.get(HELMET_OVERLAY);
+        if (value == null) return;
+        if (!hasPiece(data, "helmet")) {
+            LOGGER.warn("[CustomGear] {}: '{}' does nothing without a helmet in 'pieces'.",
+                    owner(data), HELMET_OVERLAY);
+            return;
+        }
+        switch (TextureRef.kindOf(value)) {
+            case FILE -> {
+                Optional<Path> path = TextureLoader.resolveUserResource(value);
+                if (path.isPresent()) {
+                    pack.addTexture(helmetOverlayLoc(data.id + "_helmet"), path.get());
+                } else {
+                    LOGGER.error("[CustomGear] {}: '{}' file not found in the config folder or "
+                            + "any pack zip: {}", owner(data), HELMET_OVERLAY, value);
+                }
+            }
+            case INVALID -> TextureRef.reportInvalid(owner(data), HELMET_OVERLAY, value);
+            case REFERENCE -> { }
+        }
+    }
+
+    private static boolean hasPieceRefs(GearData data) {
+        for (String piece : ARMOR_PIECES) {
+            if (data.texture.refs.containsKey(piece)) return true;
+        }
+        return false;
     }
 
     private static void loadArmorPiece(PackSink pack, GearData data, String piece) {

@@ -108,6 +108,27 @@ esa capa o sin ella. Con la capa instalada, Curios y Trinkets son vistas de
 Accessories, y los espacios donde se busca una mochila o un amuleto puestos son
 los de Accessories.
 
+### Iconos de los espacios que crea este mod
+
+Los espacios marcados con \* en la tabla pintan iconos que trae Custom Gear,
+PNG de 16×16 que un resource pack puede sustituir como cualquier otra textura.
+Un pack de interfaz que recolorea los iconos de los espacios de otros mods
+(Mandala's GUI y similares) no conoce estos, así que se quedan con su aspecto
+por defecto al lado de los recoloreados; añade estas rutas al pack para que
+combinen:
+
+| Espacio                      | Archivo en un resource pack                                  |
+|------------------------------|--------------------------------------------------------------|
+| Curios `face`, `anklet`, `feet` | `assets/customgear/textures/gui/slots/curios/<espacio>.png` |
+| Trinkets muñeca (mano principal) | `assets/customgear/textures/gui/slots/trinkets/wrist.png` |
+| Trinkets muñeca (mano secundaria) | `assets/customgear/textures/gui/slots/trinkets/wrist_mirrored.png` |
+| Trinkets `trinket/trinket`   | `assets/customgear/textures/gui/slots/trinkets/trinket.png`  |
+| Accessories `pocket`         | `assets/customgear/textures/gui/slots/accessories/pocket.png` |
+
+El `charm/charm` de Trinkets usa el icono de amuleto que trae el propio
+Trinkets, y con la capa de compatibilidad de Accessories instalada `pocket` usa
+el de la capa, así que un pack para esos mods ya cubre los dos.
+
 ## Cuántos de un espacio
 
 Los tres mods dan uno de cada espacio salvo que un mod pida más (Accessories da
@@ -151,7 +172,41 @@ orden y lo que cabe en el espacio siguen como los define el mod que lo trae.
 Usa un tamaño solo en un espacio que algún mod defina (o que cree este mod, ver
 la tabla). En Curios y Trinkets, un tamaño en un espacio que nadie define — una
 errata, o un mod que no está instalado — lo **crea**, como un espacio sin icono
-ni nombre propios. El log lo avisa.
+propio. El log lo avisa.
+
+### Ponerle nombre a un espacio propio
+
+Un espacio que inventas muestra su id ("Test_pouch") si no le pones nombre, y
+no tiene icono propio. Añade `names` a su entrada, en cualquier idioma, y si
+quieres un `icon`:
+
+```json
+"accessory_slots": [
+  { "slot": "test_pouch", "size": 1, "icon": "textures/pouch_slot.png",
+    "names": { "en_us": "Pouch", "es_mx": "Faltriquera" } },
+  { "slot": "legs/test_pouch", "size": 1, "names": { "en_us": "Pouch", "es_mx": "Faltriquera" } }
+]
+```
+
+La primera entrada es el espacio en Curios y Accessories; la segunda, en
+Trinkets, donde todo espacio va en un grupo. Un idioma que no pongas muestra el
+nombre en inglés. Los tres mods pintan ellos mismos el nombre y el icono de los
+espacios, así que se aplican tras F3+T, no solo con `/customgear reload`. Si dos ítems
+nombran el mismo espacio de forma distinta, gana el primero que se carga y el
+log lo dice.
+
+`icon` es un PNG tuyo de 16×16 o una textura en la forma corta
+(`minecraft:item/rabbit_hide`), como en cualquier otra clave de textura.
+Dibújalo con el estilo del mod que lo muestra: los iconos de Curios son un
+contorno #555555 sobre transparente, los de Trinkets una forma #8B8B8B con ese
+contorno. Necesita el `size` que crea el espacio. Sin `icon`, Curios muestra su
+icono genérico de espacio, y Trinkets el genérico de este mod si el espacio
+tiene `names`; sin ninguno de los dos, Trinkets muestra el damero de textura
+que falta, porque el espacio podría ser de otro mod y un icono de aquí
+taparía el suyo.
+
+Un espacio de la tabla ya tiene su nombre y su icono: `names` e `icon` en él se
+ignoran, con un aviso.
 
 > `/customgear reload` aplica un cambio de `accessory_slots`, también un espacio
 > que el jugador no tenía: aparece en la misma recarga.

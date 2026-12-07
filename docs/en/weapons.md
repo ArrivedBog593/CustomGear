@@ -161,6 +161,11 @@
 Unlike the other weapons, `shield` names a **texture** in vanilla's shield
 layout, not a model. See [Shields](textures-and-models.md#shields).
 
+With `"accepts_banners": true`, the shield takes a banner in the crafting
+grid, as vanilla's does. Off by default, like `trimmable` on armor: a shield
+keeps the look you drew. Off, a shield given with patterns already set still
+shows them; only the recipe refuses it.
+
 ## Weapon Fields
 
 | Field                             | Type  | Description                                                      |
@@ -176,6 +181,7 @@ layout, not a model. See [Shields](textures-and-models.md#shields).
 | `weapons.arrow_damage_multiplier` | Float | Arrow damage multiplier (bow/crossbow). Default: 1.0             |
 | `weapons.charge_speed`            | Float | Reserved (bow/crossbow) — see the note below. Default: 1.0       |
 | `weapons.held_effects`            | List  | Effects applied when this weapon is held in hand                 |
+| `weapons.accepts_banners`         | Bool  | Whether a banner can decorate the shield in the crafting grid, as with vanilla's (shield only). Default: `false` |
 | `weapon_names`                    | Map   | Full name for each weapon per language.                          |
 
 > ⚠️ **`charge_speed` does not change the real charge time.** The vanilla

@@ -96,6 +96,7 @@ olvidas de sus metadatos.
 | `texture.refs.particle` | Texto  | (Bloques y contenedores) La textura en la que se rompe el bloque. Ver [Bloques](blocks.md#partículas-al-romper)                                                                |
 | `texture.refs.shield` | Texto  | (Escudos) La textura del escudo, con la plantilla del escudo de vanilla. Ver [Escudos](#escudos)                                                                                |
 | `texture.refs.shield_particle` | Texto  | (Escudos) En qué se rompe el escudo cuando se gasta. Ver [Escudos](#escudos)                                                                                           |
+| `texture.refs.helmet_overlay` | Texto  | (Conjuntos de armadura) Una textura sobre toda la pantalla mientras se lleva el casco. Ver [Superposición del casco](#superposición-del-casco)                         |
 
 > **Todo va en `refs`:** una textura única con la clave `all`, o una por cara
 > con las claves de cara. El objeto `faces` y la clave `block` de la 1.0.0 se
@@ -152,13 +153,42 @@ pintar encima. Una imagen cuadrada mayor (128×128, 256×256) también sirve.
   recortes lo que recortes.
 - **Los patrones de estandarte** se pintan sobre el frente dentro del borde,
   como en el escudo de vanilla, huecos incluidos: el borde, el dorso y el asa conservan tu
-  textura. La receta de estandartes de vanilla solo acepta su propio escudo,
-  así que esto solo se ve en un escudo que se da con los patrones ya puestos.
+  textura. Como con el escudo de vanilla, pon el escudo y un estandarte en la
+  mesa de crafteo para decorarlo, si el escudo dice
+  `"accepts_banners": true` (ver [Armas](weapons.md)).
 - Una referencia sin textura detrás mantiene el aspecto de vanilla y deja un
   aviso en el log. `minecraft:item/shield` se lee como el escudo de vanilla, sin
   aviso, como siempre.
 
 Las mismas claves sirven dentro de un `weapon_set`.
+
+## Superposición del casco
+
+`helmet_overlay` en los `refs` de un conjunto de armadura cubre la pantalla con
+una textura mientras se lleva su casco, como hace la calabaza tallada: una
+máscara de buceo, un visor, unas gafas de visión nocturna.
+
+```json
+"texture": {
+  "refs": {
+    "helmet": "minecraft:item/iron_helmet",
+    "helmet_overlay": "textures/diving_mask.png"
+  }
+}
+```
+
+- Se estira a toda la pantalla, sea del tamaño que sea, así que dibújala con
+  las proporciones de la pantalla (la de la calabaza de vanilla es de 256×256 y
+  también se estira). Los píxeles transparentes dejan ver el mundo; deja libre
+  el centro.
+- Solo se ve en primera persona, no a través del catalejo, por debajo de la
+  barra rápida, y se oculta con F1, como la de la calabaza.
+- Un archivo tuyo (`textures/diving_mask.png`) o una textura de otro mod o de
+  vanilla en la forma corta, como en cualquier otra clave:
+  `minecraft:misc/pumpkinblur`, `hybrid-aquatic:misc/diving_helmet_overlay`.
+- Una referencia sin textura detrás no dibuja nada y deja un aviso en el log.
+- `refs` puede nombrar solo la superposición: las piezas mantienen entonces
+  sus iconos por defecto.
 
 ## Modelos de Armadura 3D (GeckoLib)
 

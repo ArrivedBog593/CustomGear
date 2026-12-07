@@ -43,8 +43,9 @@ import java.util.Set;
  * minecraft:planks that means no wood is valid in any recipe, game-wide. There
  * is no use case worth that failure mode.
  * <p>
- * "remove" is a NeoForge extension and the only way to opt OUT of a tag another
- * pack fills. It matters for inherited tags: vanilla's trimmable_armor is the
+ * "remove" is a loader extension (NeoForge's "remove", Fabric API's
+ * "fabric:remove"; vanilla has neither) and the only way to opt OUT of a tag
+ * another pack fills. It matters for inherited tags: vanilla's trimmable_armor is the
  * union of the four slot tags, so armor lands in it just by being armor. Not
  * adding an id does nothing there — removal has to be explicit.
  */
@@ -95,7 +96,8 @@ public class TagFileBuilder {
     /**
      * Removes one content id from a tag, even when another pack added it.
      * <p>
-     * NEOFORGE extension to the tag format, not vanilla. It is the only way to
+     * A LOADER extension to the tag format, not vanilla (written for both, see
+     * emit). It is the only way to
      * opt out of an inherited tag: vanilla's trimmable_armor is the union of
      * the four slot tags, so anything in #minecraft:chest_armor is trimmable by
      * inheritance and not adding it changes nothing. Mekanism does exactly this
@@ -178,10 +180,15 @@ public class TagFileBuilder {
             // Emitted for every removal, including ids this pack also added:
             // the entry could have come from somewhere else too, and "remove"
             // is what actually takes it out of the merged tag.
+            // Under both loaders' names: NeoForge reads "remove", Fabric API
+            // "fabric:remove" (fabric-tag-api-v1, in Fabric API since 0.116.14
+            // for 1.21.1; older ones ignore it). Each ignores the other's, as vanilla's
+            // tag codec ignores unknown fields.
             if (!toRemove.isEmpty()) {
                 JsonArray removeArray = new JsonArray();
                 for (String id : toRemove) removeArray.add(id);
                 obj.add("remove", removeArray);
+                obj.add("fabric:remove", removeArray.deepCopy());
             }
 
                 // The tag's OWN namespace/path decide the file location:

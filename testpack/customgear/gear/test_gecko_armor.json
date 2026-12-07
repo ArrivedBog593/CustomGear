@@ -34,7 +34,8 @@
       "helmet": "minecraft:item/netherite_helmet",
       "chestplate": "minecraft:item/netherite_chestplate",
       "leggings": "minecraft:item/netherite_leggings",
-      "boots": "minecraft:item/netherite_boots"
+      "boots": "minecraft:item/netherite_boots",
+      "helmet_overlay": "minecraft:misc/powder_snow_outline"
     },
     "armor_layers": {
       "layer_1": "minecraft:models/armor/netherite_layer_1",

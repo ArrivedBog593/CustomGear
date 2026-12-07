@@ -21,8 +21,13 @@ neoForge {
 
     runs {
         configureEach {
-            // Named as Fabric's runs are, so the IDE lists them together.
-            ideName = "NeoForge ${it.name.capitalize()}"
+            // Custom Gear only, not in the template: no IntelliJ "Application"
+            // run configurations. Those launch the game outside Gradle, so
+            // after a clean they lose clientRunVmArgs.txt and need
+            // :neoforge:prepareClientRun by hand. The runs are started as
+            // Gradle tasks instead (:neoforge:runClient, runServer...), like
+            // Fabric's, which prepare everything themselves.
+            disableIdeRun()
             // The noinspection comments in this block: IntelliJ cannot infer
             // ModDevGradle's types and flags calls Gradle runs fine.
             //noinspection GroovyAssignabilityCheck
