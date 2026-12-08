@@ -23,17 +23,16 @@ dependencies {
         parchment("org.parchmentmc.data:parchment-${parchment_minecraft_version}:${parchment_mappings_version}@zip")
     }
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    // Custom Gear only, not in the template: the whole Fabric API goes inside
+    // the jar (jar-in-jar), so players need not install or update it. With
+    // Fabric API also in mods/, Fabric Loader keeps the newer copy of each
+    // module, so a newer one there wins and an older one is outvoted.
+    include(modImplementation("net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"))
 
     // Optional integrations: compile against them only, and test them by
     // dropping the regular jars into the run's mods/ folder (Fabric Loader
     // remaps them on the fly in the dev environment):
     // modCompileOnly "maven.modrinth:modmenu:11.0.5"
-    //
-    // Without full Fabric API, single modules can be bundled jar-in-jar, as
-    // Sodium does; players then install nothing extra, and with Fabric API
-    // present the loader picks the newer copy of each module:
-    // include(modImplementation(fabricApi.module('fabric-api-base', fabric_api_version)))
 
     // GeckoLib: 3D armor (GeckoArmorItem, compiled here as part of common/).
     modCompileOnly "software.bernie.geckolib:geckolib-fabric-${minecraft_version}:${geckolib_version}"

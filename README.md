@@ -8,7 +8,7 @@
 
 ## Install
 
-1. Install [NeoForge](https://neoforged.net/) or [Fabric](https://fabricmc.net/) (with [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api)) for Minecraft 1.21.1
+1. Install [NeoForge](https://neoforged.net/) or [Fabric](https://fabricmc.net/) for Minecraft 1.21.1 (Fabric API comes inside the mod's jar)
 2. Put the jar for your loader in your `mods/` folder: `customgear-neoforge-1.x.x+mc1.21.1.jar` or `customgear-fabric-1.x.x+mc1.21.1.jar`
 3. Launch once to generate the `customgear/` folder inside `.minecraft/`
 4. Add JSON files to `.minecraft/customgear/`, or drop a content `.zip` into `.minecraft/customgear/packs/`
@@ -64,7 +64,7 @@ That is the whole file. Undead mobs now drop it, it is craftable, and JEI knows 
 
 ## Compatibility
 
-- Minecraft 1.21.1 · NeoForge 21.1.x, or Fabric with Fabric API 0.116.19+
+- Minecraft 1.21.1 · NeoForge 21.1.x, or Fabric (Fabric API included)
 - **JEI** — optional, recommended. Recipes are fully visible
 - **GeckoLib** — optional, required only for 3D armor models
 - **Curios** (NeoForge), **Trinkets** (Fabric) or **Accessories** (both) — optional, for accessory slots: amulets, rings, worn backpacks

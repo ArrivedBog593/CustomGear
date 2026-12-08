@@ -8,7 +8,7 @@
 
 ## Instalación
 
-1. Instala [NeoForge](https://neoforged.net/) o [Fabric](https://fabricmc.net/) (con [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api)) para Minecraft 1.21.1
+1. Instala [NeoForge](https://neoforged.net/) o [Fabric](https://fabricmc.net/) para Minecraft 1.21.1 (Fabric API viene dentro del jar del mod)
 2. Coloca el jar de tu loader en tu carpeta `mods/`: `customgear-neoforge-1.x.x+mc1.21.1.jar` o `customgear-fabric-1.x.x+mc1.21.1.jar`
 3. Lanza el juego una vez para que se genere la carpeta `customgear/` dentro de `.minecraft/`
 4. Agrega tus archivos JSON en `.minecraft/customgear/`, o coloca un `.zip` de contenido en `.minecraft/customgear/packs/`
@@ -64,7 +64,7 @@ Ese es el archivo entero. Los no muertos ya lo sueltan, es fabricable, y JEI lo 
 
 ## Compatibilidad
 
-- Minecraft 1.21.1 · NeoForge 21.1.x, o Fabric con Fabric API 0.116.19+
+- Minecraft 1.21.1 · NeoForge 21.1.x, o Fabric (Fabric API incluida)
 - **JEI** — opcional, recomendado. Las recetas son completamente visibles
 - **GeckoLib** — opcional, requerido solo para modelos de armadura en 3D
 - **Curios** (NeoForge), **Trinkets** (Fabric) o **Accessories** (ambos) — opcional, para los espacios de accesorio: amuletos, anillos, mochilas puestas

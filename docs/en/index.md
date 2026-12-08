@@ -80,7 +80,7 @@ New here? [Getting Started](getting-started.md) walks through your first item.
 ## Compatibility
 
 - Minecraft 1.21.1
-- NeoForge 21.1.x, or Fabric Loader 0.16+ with Fabric API 0.116.19+
+- NeoForge 21.1.x, or Fabric Loader 0.16+ (Fabric API comes inside the mod's jar)
 - JEI (optional, recommended) — recipes are fully visible
 - GeckoLib (optional) — required only for 3D armor models
 - Curios (NeoForge), Trinkets (Fabric) or Accessories (both) (optional) — amulets, rings and backpacks can be worn in an accessory slot

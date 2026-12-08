@@ -196,7 +196,7 @@ jobs:
           # API takes for an exact match; the ID is a JSON number (as a string
           # the API rejects the whole upload). Types: requiredDependency,
           # optionalDependency, embeddedLibrary, tool, incompatible.
-          FABRIC_API='{"slug": "fabric-api", "projectID": 306612, "type": "requiredDependency"}'
+          FABRIC_API='{"slug": "fabric-api", "projectID": 306612, "type": "embeddedLibrary"}'
           # Optional integrations: 3D armor, recipe viewer, accessory slots
           # (Curios on NeoForge, Trinkets on Fabric, Accessories on both).
           GECKOLIB='{"slug": "geckolib", "projectID": 388172, "type": "optionalDependency"}'
