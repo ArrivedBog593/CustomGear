@@ -7,9 +7,10 @@ import com.github.arrivedbog593.customgear.data.ItemData;
 import com.github.arrivedbog593.customgear.data.RecipeData;
 import com.github.arrivedbog593.customgear.resources.PackSink;
 import com.google.gson.*;
-import net.minecraft.resources.ResourceLocation;
-import org.slf4j.LoggerFactory;
+import com.google.gson.JsonPrimitive;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -109,7 +110,7 @@ public class RecipeLoader {
             String     recipeId = itemId + "_" + suffix;
             JsonObject json   = buildRecipeJson(itemId, rd);
             if (json != null) {
-                ResourceLocation loc = ResourceLocation.fromNamespaceAndPath(
+                Identifier loc = Identifier.fromNamespaceAndPath(
                         "customgear", "recipe/" + recipeId + ".json");
                 pack.addRaw(loc, GSON.toJson(json).getBytes(StandardCharsets.UTF_8));
                 LOGGER.debug("[CustomGear] Generated recipe: {}", recipeId);
@@ -166,24 +167,41 @@ public class RecipeLoader {
         addModConditions(json, mods);
     }
 
-    private static void collectIngredientMods(JsonElement element, Set<String> mods) {
-        if (element.isJsonArray()) {
-            for (JsonElement child : element.getAsJsonArray()) collectIngredientMods(child, mods);
-            return;
-        }
-        if (!element.isJsonObject()) return;
-        for (Map.Entry<String, JsonElement> entry : element.getAsJsonObject().entrySet()) {
-            if (entry.getKey().equals("result")) continue; // the output is not an ingredient
-            JsonElement value = entry.getValue();
-            if (entry.getKey().equals("item") && value.isJsonPrimitive()) {
-                ResourceLocation id = ResourceLocation.tryParse(value.getAsString());
-                if (id == null) continue;
-                String ns = id.getNamespace();
-                if (!ns.equals("minecraft") && !ns.equals("customgear")) mods.add(ns);
+    /** The fields the friendly builders put ingredients in. */
+    private static final List<String> INGREDIENT_FIELDS =
+            List.of("key", "ingredients", "ingredient", "template", "base", "addition");
+
+    private static void collectIngredientMods(JsonObject json, Set<String> mods) {
+        for (String field : INGREDIENT_FIELDS) {
+            JsonElement value = json.get(field);
+            if (value == null) continue;
+            if (value.isJsonObject()) {
+                // "key": symbol → ingredient
+                for (Map.Entry<String, JsonElement> entry : value.getAsJsonObject().entrySet()) {
+                    collectIngredientMod(entry.getValue(), mods);
+                }
             } else {
-                collectIngredientMods(value, mods);
+                collectIngredientMod(value, mods);
             }
         }
+    }
+
+    /**
+     * One ingredient as 1.21.2+ writes it: an item id, "#tag", or a list of
+     * either. Tags add nothing (see requireIngredientMods).
+     */
+    private static void collectIngredientMod(JsonElement value, Set<String> mods) {
+        if (value.isJsonArray()) {
+            for (JsonElement child : value.getAsJsonArray()) collectIngredientMod(child, mods);
+            return;
+        }
+        if (!value.isJsonPrimitive()) return;
+        String text = value.getAsString();
+        if (text.startsWith("#")) return;
+        Identifier id = Identifier.tryParse(text);
+        if (id == null) return;
+        String ns = id.getNamespace();
+        if (!ns.equals("minecraft") && !ns.equals("customgear")) mods.add(ns);
     }
 
     /**
@@ -303,7 +321,7 @@ public class RecipeLoader {
 
         JsonObject key = new JsonObject();
         for (Map.Entry<String, String> entry : data.key.entrySet()) {
-            JsonObject ing = ingredient(entry.getValue(), itemId, "key '" + entry.getKey() + "'");
+            JsonElement ing = ingredient(entry.getValue(), itemId, "key '" + entry.getKey() + "'");
             if (ing == null) return null;
             key.add(entry.getKey(), ing);
         }
@@ -331,7 +349,7 @@ public class RecipeLoader {
 
         JsonArray ingredients = new JsonArray();
         for (String id : data.ingredients) {
-            JsonObject ing = ingredient(id, itemId, "ingredients");
+            JsonElement ing = ingredient(id, itemId, "ingredients");
             if (ing == null) return null;
             ingredients.add(ing);
         }
@@ -353,7 +371,7 @@ public class RecipeLoader {
         JsonObject obj = new JsonObject();
         obj.addProperty("type", type);
 
-        JsonObject ing = ingredient(data.ingredient, itemId, "ingredient");
+        JsonElement ing = ingredient(data.ingredient, itemId, "ingredient");
         if (ing == null) return null;
         obj.add("ingredient", ing);
 
@@ -399,7 +417,7 @@ public class RecipeLoader {
         JsonObject obj = new JsonObject();
         obj.addProperty("type", "minecraft:stonecutting");
 
-        JsonObject ing = ingredient(data.ingredient, itemId, "ingredient");
+        JsonElement ing = ingredient(data.ingredient, itemId, "ingredient");
         if (ing == null) return null;
         obj.add("ingredient", ing);
 
@@ -419,9 +437,9 @@ public class RecipeLoader {
         JsonObject obj = new JsonObject();
         obj.addProperty("type", "minecraft:smithing_transform");
 
-        JsonObject template = ingredient(data.template, itemId, "template");
-        JsonObject base     = ingredient(data.base,     itemId, "base");
-        JsonObject addition = ingredient(data.addition, itemId, "addition");
+        JsonElement template = ingredient(data.template, itemId, "template");
+        JsonElement base     = ingredient(data.base,     itemId, "base");
+        JsonElement addition = ingredient(data.addition, itemId, "addition");
         if (template == null || base == null || addition == null) return null;
 
         obj.add("template", template);
@@ -449,7 +467,7 @@ public class RecipeLoader {
         }
 
         String typeStr = innerType.getAsString();
-        ResourceLocation typeRl = ResourceLocation.tryParse(typeStr);
+        Identifier typeRl = Identifier.tryParse(typeStr);
         if (typeRl == null) {
             LOGGER.warn("[CustomGear] Passthrough recipe for '{}': malformed inner type '{}' — "
                     + "skipping. Expected 'namespace:path'.", itemId, typeStr);
@@ -486,16 +504,17 @@ public class RecipeLoader {
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     /**
-     * Builds a vanilla ingredient object from a config value.
+     * A vanilla ingredient from a config value. Since 1.21.2 vanilla writes an
+     * ingredient as the item id or "#tag" itself, the same text the JSON takes:
      * <ul>
-     *   <li>"minecraft:diamond"  → {"item": "minecraft:diamond"}</li>
-     *   <li>"#minecraft:planks"  → {"tag": "minecraft:planks"} (any plank)</li>
+     *   <li>"minecraft:diamond"  → "minecraft:diamond"</li>
+     *   <li>"#minecraft:planks"  → "#minecraft:planks" (any plank)</li>
      * </ul>
      * Returns null (with a clear log naming the item and the position) if the
      * resource location is syntactically invalid — vanilla would reject the
      * whole recipe file at load time with a much less helpful error.
      */
-    private static JsonObject ingredient(String value, String itemId, String where) {
+    private static JsonElement ingredient(String value, String itemId, String where) {
         if (value == null || value.isBlank()) {
             LOGGER.warn("[CustomGear] Recipe for '{}': empty ingredient in {} — skipping recipe",
                     itemId, where);
@@ -505,7 +524,7 @@ public class RecipeLoader {
         boolean isTag = value.startsWith("#");
         String rl = isTag ? value.substring(1) : value;
 
-        if (ResourceLocation.tryParse(rl) == null) {
+        if (Identifier.tryParse(rl) == null) {
             LOGGER.warn("[CustomGear] Recipe for '{}': malformed {} '{}' in {} — skipping recipe. "
                             + "Expected 'namespace:path' (e.g. 'minecraft:diamond') or "
                             + "'#namespace:tag' (e.g. '#minecraft:planks'). Only lowercase letters, "
@@ -514,9 +533,7 @@ public class RecipeLoader {
             return null;
         }
 
-        JsonObject obj = new JsonObject();
-        obj.addProperty(isTag ? "tag" : "item", rl);
-        return obj;
+        return new JsonPrimitive(isTag ? "#" + rl : rl);
     }
 
     private static JsonObject buildResult(String itemId, int count) {

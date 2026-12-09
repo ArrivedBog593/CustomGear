@@ -6,13 +6,13 @@ import com.github.arrivedbog593.customgear.items.weapons.CustomCrossbowItem;
 import com.github.arrivedbog593.customgear.registry.GearRegistry;
 import com.github.arrivedbog593.customgear.util.ArrowUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
 /**
@@ -62,7 +62,7 @@ public class ArrowDamageHandler {
         ItemStack weapon = getWeaponStack(living);
         if (weapon.isEmpty()) return;
 
-        ResourceLocation loc = BuiltInRegistries.ITEM.getKey(weapon.getItem());
+        Identifier loc = BuiltInRegistries.ITEM.getKey(weapon.getItem());
         GearData data = GearRegistry.lookupGear(loc);
         if (data == null) return;
 

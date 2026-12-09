@@ -3,6 +3,7 @@ package com.github.arrivedbog593.customgear.events;
 import com.github.arrivedbog593.customgear.data.RecipePatchData;
 import com.github.arrivedbog593.customgear.datapack.RecipeLoader;
 import com.github.arrivedbog593.customgear.datapack.RecipePatchLoader;
+import com.github.arrivedbog593.customgear.platform.Services;
 import com.github.arrivedbog593.customgear.util.RecipeQueries;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -10,18 +11,18 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeManager;
-import com.github.arrivedbog593.customgear.platform.Services;
-import org.slf4j.LoggerFactory;
+import net.minecraft.world.item.crafting.RecipeMap;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -41,12 +42,12 @@ import java.util.Set;
  * all of it the same way, and lets a replacement default to the original's
  * output.
  * <p>
- * TIMING. Each loader calls {@link #onDataLoaded} once a datapack load has
- * finished and before the recipes are sent to players — on /reload and at
- * startup alike. So clients, JEI and /customgear recipes all see the patched
- * list. NeoForge gets the new RecipeManager early (AddReloadListenerEvent)
- * and the moment it is complete late (TagsUpdatedEvent, SERVER_DATA_LOAD);
- * Fabric gets both at once (END_DATA_PACK_RELOAD and SERVER_STARTED).
+ * TIMING. {@link #patch} runs on every recipe load, on /reload and at
+ * startup alike, as the RecipeManager takes the recipes it read
+ * (mixin.RecipeManagerMixin, the same on both loaders): before it builds the
+ * recipe book and the other sets it derives from them, and before anything
+ * reaches players. So clients, JEI and /customgear recipes all see the
+ * patched list.
  */
 public final class RecipePatchHandler {
 
@@ -66,25 +67,32 @@ public final class RecipePatchHandler {
         return patches;
     }
 
-    /** Called by each loader once a datapack load has filled this RecipeManager. */
-    public static void onDataLoaded(RecipeManager recipes, HolderLookup.Provider registries) {
-        apply(recipes, registries, patches);
+    /**
+     * The recipes a load read, with the patches applied; the same map when
+     * nothing changed. {@code registries} are the RecipeManager's own, the ones
+     * it decoded these recipes with.
+     */
+    public static RecipeMap patch(RecipeMap recipes, HolderLookup.Provider registries) {
+        List<RecipeHolder<?>> patched = apply(recipes.values(), registries, patches);
+        return patched == null ? recipes : RecipeMap.create(patched);
     }
 
     // ── Apply ────────────────────────────────────────────────────────────────
 
     /** One patch's remove_output, with the recipe_types that narrow it (empty = any). */
-    private record OutputRule(Set<Item> items, Set<ResourceLocation> types) {}
+    private record OutputRule(Set<Item> items, Set<Identifier> types) {}
 
-    private static void apply(RecipeManager recipes, HolderLookup.Provider registries,
-                              List<RecipePatchData> patches) {
-        Set<ResourceLocation> byId = new LinkedHashSet<>();
+    /** The recipes left after the patches, or null when they change nothing. */
+    private static List<RecipeHolder<?>> apply(Collection<RecipeHolder<?>> recipes,
+                                               HolderLookup.Provider registries,
+                                               List<RecipePatchData> patches) {
+        Set<Identifier> byId = new LinkedHashSet<>();
         List<OutputRule> byOutput = new ArrayList<>();
-        Map<ResourceLocation, RecipePatchData.Replacement> replacements = new LinkedHashMap<>();
+        Map<Identifier, RecipePatchData.Replacement> replacements = new LinkedHashMap<>();
         for (RecipePatchData patch : patches) {
             if (patch.remove != null) {
                 for (String raw : patch.remove) {
-                    ResourceLocation id = parse(raw, "recipe id");
+                    Identifier id = parse(raw, "recipe id");
                     if (id != null) byId.add(id);
                 }
             }
@@ -92,7 +100,7 @@ public final class RecipePatchHandler {
             if (rule != null) byOutput.add(rule);
             if (patch.replace != null) {
                 for (Map.Entry<String, RecipePatchData.Replacement> entry : patch.replace.entrySet()) {
-                    ResourceLocation id = parse(entry.getKey(), "recipe id");
+                    Identifier id = parse(entry.getKey(), "recipe id");
                     if (id == null || entry.getValue() == null) continue;
                     if (replacements.putIfAbsent(id, entry.getValue()) != null) {
                         LOGGER.warn("[CustomGear] recipe_patch: '{}' is replaced by more than one patch — "
@@ -101,15 +109,15 @@ public final class RecipePatchHandler {
                 }
             }
         }
-        if (byId.isEmpty() && byOutput.isEmpty() && replacements.isEmpty()) return;
+        if (byId.isEmpty() && byOutput.isEmpty() && replacements.isEmpty()) return null;
 
         List<RecipeHolder<?>> result = new ArrayList<>();
-        Set<ResourceLocation> foundIds = new HashSet<>();
+        Set<Identifier> foundIds = new HashSet<>();
         Set<Item> foundItems = new HashSet<>();
         int removed = 0, replaced = 0;
 
-        for (RecipeHolder<?> holder : recipes.getRecipes()) {
-            ResourceLocation id = holder.id();
+        for (RecipeHolder<?> holder : recipes) {
+            Identifier id = holder.id().identifier();
 
             // Replace first: an explicit swap beats any removal that would also match.
             RecipePatchData.Replacement replacement = replacements.get(id);
@@ -146,13 +154,12 @@ public final class RecipePatchHandler {
             result.add(holder);
         }
 
-        if (removed > 0 || replaced > 0) recipes.replaceRecipes(result);
         LOGGER.info("[CustomGear] recipe_patch: {} recipes removed, {} replaced", removed, replaced);
 
-        for (ResourceLocation id : byId) {
+        for (Identifier id : byId) {
             if (!foundIds.contains(id)) warnNotFound(id, "no recipe has the id '" + id + "'");
         }
-        for (ResourceLocation id : replacements.keySet()) {
+        for (Identifier id : replacements.keySet()) {
             if (!foundIds.contains(id)) {
                 warnNotFound(id, "no recipe has the id '" + id + "', so nothing is replaced");
             }
@@ -167,6 +174,7 @@ public final class RecipePatchHandler {
                 }
             }
         }
+        return removed > 0 || replaced > 0 ? result : null;
     }
 
     // ── Replace ──────────────────────────────────────────────────────────────
@@ -180,7 +188,7 @@ public final class RecipePatchHandler {
     private static RecipeHolder<?> buildReplacement(RecipeHolder<?> original,
                                                     RecipePatchData.Replacement replacement,
                                                     HolderLookup.Provider registries) {
-        ResourceLocation id = original.id();
+        Identifier id = original.id().identifier();
         boolean passthrough = "passthrough".equals(replacement.type);
 
         String output;
@@ -192,7 +200,7 @@ public final class RecipePatchHandler {
             }
             output = id.toString(); // only names the recipe in log messages
         } else if (replacement.result != null) {
-            ResourceLocation rl = parse(replacement.result, "result item");
+            Identifier rl = parse(replacement.result, "result item");
             if (rl == null) return null;
             output = rl.toString();
         } else {
@@ -233,7 +241,10 @@ public final class RecipePatchHandler {
             return null;
         }
         LOGGER.debug("[CustomGear] recipe_patch replaced {}", id);
-        return new RecipeHolder<>(id, recipe);
+        // IntelliJ reads the wildcard in Mojang's own ResourceKey<Recipe<?>>
+        // as nullable against its @NullMarked parameter: a false alarm.
+        //noinspection NullableProblems
+        return new RecipeHolder<>(original.id(), recipe);
     }
 
     /** Evaluates the mod_loaded conditions a built recipe carries; null means none. */
@@ -256,12 +267,12 @@ public final class RecipePatchHandler {
     private static Item matchingOutput(RecipeHolder<?> holder, HolderLookup.Provider registries,
                                        List<OutputRule> rules) {
         if (rules.isEmpty()) return null;
-        ResourceLocation id = holder.id();
+        Identifier id = holder.id().identifier();
         if (id.getNamespace().equals("customgear")
                 && id.getPath().startsWith(RecipePatchLoader.PATCH_PREFIX)) return null;
 
         Item output = null;
-        ResourceLocation type = null;
+        Identifier type = null;
         for (OutputRule rule : rules) {
             if (output == null) {
                 // Computed once, and only when some rule is left to check.
@@ -279,16 +290,16 @@ public final class RecipePatchHandler {
 
         Set<Item> items = new HashSet<>();
         for (String raw : patch.removeOutput) {
-            ResourceLocation id = parse(raw, "item id");
+            Identifier id = parse(raw, "item id");
             if (id == null) continue;
             BuiltInRegistries.ITEM.getOptional(id).ifPresentOrElse(items::add,
                     () -> warnNotFound(id, "'" + id + "' in remove_output is not a registered item"));
         }
 
-        Set<ResourceLocation> types = new HashSet<>();
+        Set<Identifier> types = new HashSet<>();
         if (patch.recipeTypes != null) {
             for (String raw : patch.recipeTypes) {
-                ResourceLocation id = parse(raw, "recipe type");
+                Identifier id = parse(raw, "recipe type");
                 if (id == null) continue;
                 if (!BuiltInRegistries.RECIPE_TYPE.containsKey(id)) {
                     warnNotFound(id, "'" + id + "' in recipe_types is not a registered recipe type");
@@ -308,9 +319,9 @@ public final class RecipePatchHandler {
 
     // ── Helpers ──────────────────────────────────────────────────────────────
 
-    private static ResourceLocation parse(String raw, String what) {
+    private static Identifier parse(String raw, String what) {
         if (raw == null || raw.isBlank()) return null;
-        ResourceLocation id = ResourceLocation.tryParse(raw.trim());
+        Identifier id = Identifier.tryParse(raw.trim());
         if (id == null) {
             LOGGER.warn("[CustomGear] recipe_patch: malformed {} '{}' — skipped. "
                     + "Expected 'namespace:path'.", what, raw);
@@ -323,7 +334,7 @@ public final class RecipePatchHandler {
      * is a typo. An unloaded mod is the normal case for a patch meant for
      * several modpacks, and stays at debug.
      */
-    private static void warnNotFound(ResourceLocation id, String message) {
+    private static void warnNotFound(Identifier id, String message) {
         String ns = id.getNamespace();
         if (ns.equals("minecraft") || Services.PLATFORM.isModLoaded(ns)) {
             LOGGER.warn("[CustomGear] recipe_patch: {} although '{}' is loaded — "

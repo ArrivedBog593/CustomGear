@@ -1,6 +1,6 @@
 package com.github.arrivedbog593.customgear.platform.registration;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.function.Supplier;
 
@@ -13,5 +13,5 @@ import java.util.function.Supplier;
  */
 public interface RegistryEntry<T> extends Supplier<T> {
 
-    ResourceLocation getId();
+    Identifier getId();
 }

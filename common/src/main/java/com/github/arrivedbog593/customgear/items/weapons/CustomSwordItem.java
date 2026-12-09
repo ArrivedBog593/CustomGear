@@ -1,44 +1,32 @@
 package com.github.arrivedbog593.customgear.items.weapons;
 
-import com.github.arrivedbog593.customgear.items.DynamicDurability;
 import com.github.arrivedbog593.customgear.data.GearData;
+import com.github.arrivedbog593.customgear.items.CustomItemProperties;
+import com.github.arrivedbog593.customgear.items.DynamicDurability;
 import com.github.arrivedbog593.customgear.items.gear.CustomTier;
 import com.github.arrivedbog593.customgear.util.GearLookup;
 import com.github.arrivedbog593.customgear.util.TooltipHelper;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Map;
 
-public class CustomSwordItem extends SwordItem implements DynamicDurability {
+/** A sword: since 1.21.2 a plain Item with the sword's components, as vanilla's own. */
+public class CustomSwordItem extends Item implements DynamicDurability {
 
     private final GearData initialGearData;
 
     public CustomSwordItem(GearData data) {
-        this(data, new CustomTier(data));
-    }
-
-    private CustomSwordItem(GearData data, CustomTier tier) {
-        super(tier, buildProps(data, tier));
+        super(buildProps(data));
         this.initialGearData = data;
     }
 
-    private static Properties buildProps(GearData data, CustomTier tier) {
-        // DiggerItem's builder makes the same two modifiers as SwordItem's, but
-        // takes the damage as a float: SwordItem's takes an int and would drop
-        // the decimals of an attack_damage like 6.5.
-        Properties p = new Properties()
-                .durability(data.durability)
-                .attributes(DiggerItem.createAttributes(
-                        tier,
-                        tier.attributeDamage(),
-                        data.attackSpeed - 4
-                ));
+    private static Properties buildProps(GearData data) {
+        Properties p = CustomItemProperties.of(data.id)
+                .sword(CustomTier.material(data), CustomTier.attributeDamage(data), CustomTier.attributeSpeed(data));
         return data.fireResistant ? p.fireResistant() : p;
     }
 
@@ -91,14 +79,17 @@ public class CustomSwordItem extends SwordItem implements DynamicDurability {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack,
-                                @NotNull Item.TooltipContext context,
-                                @NotNull List<Component> tooltipComponents,
+    @SuppressWarnings("deprecation") // still how an Item adds its own lines
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context,
+                                @NotNull net.minecraft.world.item.component.TooltipDisplay display,
+                                @NotNull java.util.function.Consumer<Component> adder,
                                 @NotNull net.minecraft.world.item.TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        List<Component> tooltipComponents = new java.util.ArrayList<>();
+        super.appendHoverText(stack, context, display, adder, tooltipFlag);
         TooltipHelper.addHeldEffectsTooltip(tooltipComponents, getGearData());
         if (!TooltipHelper.detailsShown() && TooltipHelper.hasDetails(getGearData())) {
             TooltipHelper.addDetailsHint(tooltipComponents);
         }
+        tooltipComponents.forEach(adder);
     }
 }

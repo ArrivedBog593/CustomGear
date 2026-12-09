@@ -1,14 +1,16 @@
 package com.github.arrivedbog593.customgear.resources;
 
 import com.github.arrivedbog593.customgear.data.GearData;
-import net.minecraft.resources.ResourceLocation;
-import org.slf4j.LoggerFactory;
+import com.google.gson.JsonObject;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -203,10 +205,11 @@ public final class GearModelGenerator {
     /**
      * An armor piece's icon. A trimmable piece also gets vanilla's trim
      * overlay: one extra model per trim material, the icon plus that
-     * material's coloured trim pattern on top, picked by the trim_type item
-     * predicate that vanilla registers for every item. The pattern is drawn
-     * for vanilla's armor shapes, so on an icon of a different shape it can
-     * look out of place: that is the cost of reusing vanilla's trim textures.
+     * material's coloured trim pattern on top, picked in the item definition
+     * by the trim_material property, as vanilla's own armor does. The pattern
+     * is drawn for vanilla's armor shapes, so on an icon of a different shape
+     * it can look out of place: that is the cost of reusing vanilla's trim
+     * textures.
      */
     private static void generateArmorPieceModel(PackSink pack, GearData data, String itemId,
                                                 String piece, String icon) {
@@ -214,9 +217,8 @@ public final class GearModelGenerator {
             generateItemModelWithRef(pack, itemId, icon);
             return;
         }
-        StringBuilder overrides = new StringBuilder();
-        for (int i = 0; i < TRIM_MATERIALS.length; i++) {
-            String material = TRIM_MATERIALS[i];
+        Map<String, JsonObject> cases = new LinkedHashMap<>();
+        for (String material : TRIM_MATERIALS) {
             String trimModel = itemId + "_" + material + "_trim";
             String json = """
                 {
@@ -228,21 +230,16 @@ public final class GearModelGenerator {
                 }
                 """.formatted(GENERATED_PARENT, icon, piece, material);
             pack.addRaw(itemModelLoc(trimModel), json.getBytes(StandardCharsets.UTF_8));
-            if (i > 0) overrides.append(",\n");
-            overrides.append("    { \"predicate\": { \"trim_type\": ").append(TRIM_INDEXES[i])
-                    .append(" }, \"model\": \"").append(NAMESPACE).append(":item/").append(trimModel)
-                    .append("\" }");
+            cases.put("minecraft:" + material, ItemDefinitions.model(NAMESPACE + ":item/" + trimModel));
         }
-        String json = """
+        writeModel(pack, itemId, """
             {
               "parent": "%s",
-              "textures": { "layer0": "%s" },
-              "overrides": [
-            %s
-              ]
+              "textures": { "layer0": "%s" }
             }
-            """.formatted(GENERATED_PARENT, icon, overrides);
-        pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
+            """.formatted(GENERATED_PARENT, icon));
+        ItemDefinitions.write(pack, itemId, ItemDefinitions.select("minecraft:trim_material", cases,
+                ItemDefinitions.model(NAMESPACE + ":item/" + itemId)));
     }
 
     private static void loadArmorLayers(PackSink pack, GearData data) {
@@ -253,13 +250,34 @@ public final class GearModelGenerator {
             }
             return;
         }
-        loadArmorLayer(pack, data, "layer_1");
-        loadArmorLayer(pack, data, "layer_2");
+        loadArmorLayer(pack, data, ArmorLayers.LAYER_1);
+        loadArmorLayer(pack, data, ArmorLayers.LAYER_2);
+        writeEquipmentAsset(pack, data);
     }
 
     /**
-     * A worn layer, which the armor renderer reads directly rather than through
-     * a model — so a reference is left alone and only a file is copied.
+     * The equipment asset the pieces of this set name (ArmorLayers.assetId):
+     * one texture per layer type, this mod's copy of a file or another mod's
+     * texture. Without a usable layer_1 the pieces name vanilla's iron
+     * instead, and nothing is written.
+     */
+    private static void writeEquipmentAsset(PackSink pack, GearData data) {
+        if (!ArmorLayers.hasOwnAsset(data)) return;
+        String json = """
+            {
+              "layers": {
+                "humanoid": [ { "texture": "%s" } ],
+                "humanoid_leggings": [ { "texture": "%s" } ]
+              }
+            }
+            """.formatted(ArmorLayers.texture(data, ArmorLayers.LAYER_1),
+                ArmorLayers.texture(data, ArmorLayers.LAYER_2));
+        pack.addRaw(equipmentAssetLoc(data.id), json.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * A worn layer, which the equipment asset names directly rather than
+     * through a model — so a reference is left alone and only a file is copied.
      */
     private static void loadArmorLayer(PackSink pack, GearData data, String layerKey) {
         String layerNum = layerKey.split("_")[1];
@@ -269,7 +287,7 @@ public final class GearModelGenerator {
             return;
         }
         // A keyword, not a path: it makes the worn armor invisible.
-        if (value.equals("transparent")) {
+        if (value.equals(ArmorLayers.TRANSPARENT)) {
             pack.addRaw(armorTextureLoc(data.id, layerKey), TRANSPARENT_LAYER_PNG);
             return;
         }
@@ -294,16 +312,16 @@ public final class GearModelGenerator {
      */
     private static void loadArmor3D(PackSink pack, GearData data) {
         GearData.Armor3DData armor3d = data.texture.armor3d;
-        copy3DAsset(pack, armor3d.model,     "geo/armor/" + data.id + ".geo.json",              "model",     data.id);
+        copy3DAsset(pack, armor3d.model,     "geckolib/models/armor/" + data.id + ".geo.json",  "model",     data.id);
         copy3DAsset(pack, armor3d.texture,   "textures/armor/" + data.id + ".png",              "texture",   data.id);
-        copy3DAsset(pack, armor3d.animation, "animations/armor/" + data.id + ".animation.json", "animation", data.id);
+        copy3DAsset(pack, armor3d.animation, "geckolib/animations/armor/" + data.id + ".animation.json", "animation", data.id);
     }
 
     /**
      * Copies one 3D asset, unless it is a reference.
      * <p>
      * A REFERENCE points at a file already inside another mod's jar, and
-     * GeckoLib loads it by ResourceLocation just the same — so copying it would
+     * GeckoLib loads it by Identifier just the same — so copying it would
      * only duplicate it, and redistributing someone else's model is a licensing
      * question this mod has no business answering. The item reads the reference
      * directly; see GeckoArmorItem.
@@ -327,7 +345,7 @@ public final class GearModelGenerator {
                     return;
                 }
                 try {
-                    pack.addRaw(ResourceLocation.fromNamespaceAndPath(NAMESPACE, targetPath),
+                    pack.addRaw(Identifier.fromNamespaceAndPath(NAMESPACE, targetPath),
                             Files.readAllBytes(resolved.get()));
                 } catch (IOException e) {
                     LOGGER.error("[CustomGear] Could not read armor_3d.{} for '{}': {}",
@@ -384,7 +402,7 @@ public final class GearModelGenerator {
     }
 
     /**
-     * A shield. Its look is NOT in the model: the BEWLR draws vanilla's shield
+     * A shield. Its look is NOT in the model: its special renderer draws vanilla's shield
      * mesh with the texture 'shield' names (client.ShieldTextures), so a file
      * is only copied here and a reference is left for the renderer to resolve.
      * The model carries the display transforms and what the shield breaks into.
@@ -465,7 +483,7 @@ public final class GearModelGenerator {
         Resolved base = resolveGearValue(pack, owner(data), "bow",
                 data.texture.refs.get("bow"), itemId, true);
         if (base.kind() == TextureRef.Kind.INVALID) {
-            generateParentOnlyModel(pack, itemId, DEFAULT_BOW);
+            generateDefaultBow(pack, itemId, chargeSpeed(data));
             return;
         }
 
@@ -477,30 +495,19 @@ public final class GearModelGenerator {
         String p2 = frame(pack, itemId, "_pulling_2", refs, "bow_pulling_2",
                 DEFAULT_BOW_PULLING_2, DEFAULT_BOW, owner(data));
 
-        String json = """
-        {
-          %s
-          "overrides": [
-            { "predicate": { "pulling": 1 },               "model": "%s" },
-            { "predicate": { "pulling": 1, "pull": 0.65 }, "model": "%s" },
-            { "predicate": { "pulling": 1, "pull": 0.9 },  "model": "%s" }
-          ]
-        }
-        """.formatted(rangedBase(base, DEFAULT_BOW), p0, p1, p2);
-
-        pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
+        writeModel(pack, itemId, "{\n  " + rangedBase(base, DEFAULT_BOW) + "\n}\n");
+        writeBowDefinition(pack, itemId, p0, p1, p2, chargeSpeed(data));
     }
 
     /**
-     * A crossbow. Override ORDER matters — Minecraft takes the LAST match, so
-     * charged has to come after the pulling entries and firework after charged,
-     * otherwise a loaded crossbow renders as a pulling frame.
+     * A crossbow: its loaded frames first (vanilla's charge_type), then the
+     * pulling frames while it is being drawn, then the base.
      */
     private static void loadCrossbow(PackSink pack, GearData data, String itemId) {
         Resolved base = resolveGearValue(pack, owner(data), "crossbow",
                 data.texture.refs.get("crossbow"), itemId, true);
         if (base.kind() == TextureRef.Kind.INVALID) {
-            generateParentOnlyModel(pack, itemId, DEFAULT_CROSSBOW);
+            generateDefaultCrossbow(pack, itemId);
             return;
         }
 
@@ -516,24 +523,62 @@ public final class GearModelGenerator {
         String firework = frame(pack, itemId, "_firework", refs, "crossbow_firework",
                 DEFAULT_CROSSBOW_FIREWORK, DEFAULT_CROSSBOW, owner(data));
 
-        String json = """
-        {
-          %s
-          "overrides": [
-            { "predicate": { "pulling": 1 },                "model": "%s" },
-            { "predicate": { "pulling": 1, "pull": 0.58 },  "model": "%s" },
-            { "predicate": { "pulling": 1, "pull": 1.0 },   "model": "%s" },
-            { "predicate": { "charged": 1 },                "model": "%s" },
-            { "predicate": { "charged": 1, "firework": 1 }, "model": "%s" }
-          ]
-        }
-        """.formatted(rangedBase(base, DEFAULT_CROSSBOW), p0, p1, p2, arrow, firework);
-
-        pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
+        writeModel(pack, itemId, "{\n  " + rangedBase(base, DEFAULT_CROSSBOW) + "\n}\n");
+        writeCrossbowDefinition(pack, itemId, p0, p1, p2, arrow, firework);
     }
 
     /**
-     * The head of a bow or crossbow model, before its overrides.
+     * A bow's charge_speed: its own in a weapon_set (the data handed here is
+     * the set's), or the bow's. A faster bow reaches each frame sooner.
+     */
+    private static float chargeSpeed(GearData data) {
+        float speed = data.weapons != null && data.weapons.containsKey("bow")
+                ? data.weapons.get("bow").chargeSpeed
+                : data.chargeSpeed;
+        return speed > 0 ? speed : 1.0f;
+    }
+
+    /**
+     * The bow's frames, as vanilla's own definition picks them: while it is
+     * being drawn, by use_duration in seconds (scale 0.05), pulling_1 from
+     * 0.65 and pulling_2 from 0.9. charge_speed scales the seconds, as the
+     * "pull" predicate it replaces did: CustomBowItem draws in 1/charge_speed
+     * of the time.
+     */
+    private static void writeBowDefinition(PackSink pack, String itemId,
+                                           String p0, String p1, String p2, float chargeSpeed) {
+        Map<Float, JsonObject> frames = new LinkedHashMap<>();
+        frames.put(0.65f, ItemDefinitions.model(p1));
+        frames.put(0.9f, ItemDefinitions.model(p2));
+        ItemDefinitions.write(pack, itemId, ItemDefinitions.condition("minecraft:using_item",
+                ItemDefinitions.rangeDispatch("minecraft:use_duration", 0.05f * chargeSpeed,
+                        frames, ItemDefinitions.model(p0)),
+                ItemDefinitions.model(NAMESPACE + ":item/" + itemId)));
+    }
+
+    /**
+     * The crossbow's frames, as vanilla's own definition picks them: loaded
+     * with an arrow or a rocket by charge_type; otherwise, while it is being
+     * drawn, by crossbow/pull (the charge, from 0 to 1), pulling_1 from 0.58
+     * and pulling_2 from 1.0.
+     */
+    private static void writeCrossbowDefinition(PackSink pack, String itemId, String p0, String p1,
+                                                String p2, String arrow, String firework) {
+        Map<Float, JsonObject> frames = new LinkedHashMap<>();
+        frames.put(0.58f, ItemDefinitions.model(p1));
+        frames.put(1.0f, ItemDefinitions.model(p2));
+        JsonObject drawing = ItemDefinitions.condition("minecraft:using_item",
+                ItemDefinitions.rangeDispatch("minecraft:crossbow/pull", 1.0f,
+                        frames, ItemDefinitions.model(p0)),
+                ItemDefinitions.model(NAMESPACE + ":item/" + itemId));
+        Map<String, JsonObject> loaded = new LinkedHashMap<>();
+        loaded.put("arrow", ItemDefinitions.model(arrow));
+        loaded.put("rocket", ItemDefinitions.model(firework));
+        ItemDefinitions.write(pack, itemId, ItemDefinitions.select("minecraft:charge_type", loaded, drawing));
+    }
+
+    /**
+     * The head of a bow or crossbow model.
      * <p>
      * A REFERENCE names a model, as for every weapon and tool, and becomes the
      * parent: the item looks and sits in the hand like the one referenced.
@@ -544,8 +589,8 @@ public final class GearModelGenerator {
      */
     private static String rangedBase(Resolved base, String vanillaModel) {
         return base.kind() == TextureRef.Kind.REFERENCE
-                ? "\"parent\": \"" + base.value() + "\","
-                : "\"parent\": \"" + vanillaModel + "\",\n  \"textures\": { \"layer0\": \"" + base.value() + "\" },";
+                ? "\"parent\": \"" + base.value() + "\""
+                : "\"parent\": \"" + vanillaModel + "\",\n  \"textures\": { \"layer0\": \"" + base.value() + "\" }";
     }
 
     /**
@@ -617,15 +662,16 @@ public final class GearModelGenerator {
                 for (String weaponType : WEAPON_TYPES) {
                     if (!data.weapons.containsKey(weaponType)) continue;
                     String itemId = data.id + "_" + weaponType;
-                    if (weaponType.equals("shield")) {
-                        generateShieldFlatModel(pack, itemId);
-                    } else {
-                        generateParentOnlyModel(pack, itemId, getDefaultWeaponParent(weaponType));
+                    switch (weaponType) {
+                        case "shield"   -> generateShieldFlatModel(pack, itemId);
+                        case "bow"      -> generateDefaultBow(pack, itemId, chargeSpeed(data));
+                        case "crossbow" -> generateDefaultCrossbow(pack, itemId);
+                        default         -> generateParentOnlyModel(pack, itemId, DEFAULT_SWORD);
                     }
                 }
             }
-            case "bow"      -> generateBowModelWithRef(pack, data.id, DEFAULT_BOW, Map.of());
-            case "crossbow" -> generateCrossbowModelWithRef(pack, data.id, DEFAULT_CROSSBOW, Map.of());
+            case "bow"      -> generateDefaultBow(pack, data.id, chargeSpeed(data));
+            case "crossbow" -> generateDefaultCrossbow(pack, data.id);
             case "shield"   -> generateShieldFlatModel(pack, data.id);
             case "sword"    -> generateParentOnlyModel(pack, data.id, DEFAULT_SWORD);
             default         -> generateParentOnlyModel(pack, data.id, getDefaultToolModelPath(data.type));
@@ -650,40 +696,49 @@ public final class GearModelGenerator {
 
     // ── JSON model generation ─────────────────────────────────────────────────
 
+    /** models/item/&lt;itemId&gt;.json alone: a model some definition picks, not an item of its own. */
+    private static void writeModel(PackSink pack, String itemId, String json) {
+        pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
+    }
+
     public static void generateToolItemModel(PackSink pack, String itemId) {
-        String json = """
+        writeModel(pack, itemId, """
             {
               "parent": "%s",
               "textures": { "layer0": "%s:item/%s" }
             }
-            """.formatted(HANDHELD_PARENT, NAMESPACE, itemId);
-        pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
+            """.formatted(HANDHELD_PARENT, NAMESPACE, itemId));
+        ItemDefinitions.writeOwnModel(pack, itemId);
     }
 
     public static void generateGeneratedItemModel(PackSink pack, String itemId) {
-        String json = """
+        writeModel(pack, itemId, """
             {
               "parent": "%s",
               "textures": { "layer0": "%s:item/%s" }
             }
-            """.formatted(GENERATED_PARENT, NAMESPACE, itemId);
-        pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
+            """.formatted(GENERATED_PARENT, NAMESPACE, itemId));
+        ItemDefinitions.writeOwnModel(pack, itemId);
     }
 
     public static void generateItemModelWithRef(PackSink pack, String itemId, String ref) {
-        String json = """
+        writeModel(pack, itemId, flatModel(ref));
+        ItemDefinitions.writeOwnModel(pack, itemId);
+    }
+
+    private static String flatModel(String texture) {
+        return """
             {
               "parent": "%s",
               "textures": { "layer0": "%s" }
             }
-            """.formatted(GENERATED_PARENT, ref);
-        pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
+            """.formatted(GENERATED_PARENT, texture);
     }
 
     /**
-     * A backpack's model: drawn with {@code closed}, and with {@code open}
-     * while its screen is open, through the customgear:open predicate (see
-     * ClientSetup.BACKPACK_OPEN). Without an open texture it never changes.
+     * A backpack: drawn with {@code closed}, and with {@code open} while its
+     * screen is open, through the customgear:backpack_open property (see
+     * client.BackpackOpen). Without an open texture it never changes.
      * The open model lives under item/open/ so it cannot collide with an item
      * whose id happens to end in "_open".
      */
@@ -693,26 +748,33 @@ public final class GearModelGenerator {
             generateItemModelWithRef(pack, itemId, closed);
             return;
         }
-        generateItemModelWithRef(pack, "open/" + itemId, open);
-        String json = """
-            {
-              "parent": "%s",
-              "textures": { "layer0": "%s" },
-              "overrides": [
-                { "predicate": { "%s:open": 1 }, "model": "%s:item/open/%s" }
-              ]
-            }
-            """.formatted(GENERATED_PARENT, closed, NAMESPACE, NAMESPACE, itemId);
-        pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
+        writeModel(pack, "open/" + itemId, flatModel(open));
+        writeModel(pack, itemId, flatModel(closed));
+        ItemDefinitions.write(pack, itemId, ItemDefinitions.condition(BACKPACK_OPEN_PROPERTY,
+                ItemDefinitions.model(NAMESPACE + ":item/open/" + itemId),
+                ItemDefinitions.model(NAMESPACE + ":item/" + itemId)));
+    }
+
+    /**
+     * A backpack that declares no texture: vanilla's bundle, tied shut, and
+     * open (its two open models, as vanilla's bundle item) while its screen is.
+     */
+    public static void generateDefaultBackpackModels(PackSink pack, String itemId) {
+        writeModel(pack, itemId, flatModel(DEFAULT_BACKPACK));
+        JsonObject[] open = new JsonObject[DEFAULT_BACKPACK_OPEN.length];
+        for (int i = 0; i < open.length; i++) open[i] = ItemDefinitions.model(DEFAULT_BACKPACK_OPEN[i]);
+        ItemDefinitions.write(pack, itemId, ItemDefinitions.condition(BACKPACK_OPEN_PROPERTY,
+                ItemDefinitions.composite(open),
+                ItemDefinitions.model(NAMESPACE + ":item/" + itemId)));
     }
 
     public static void generateParentOnlyModel(PackSink pack, String itemId, String parent) {
-        String json = """
+        writeModel(pack, itemId, """
             {
               "parent": "%s"
             }
-            """.formatted(parent);
-        pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
+            """.formatted(parent));
+        ItemDefinitions.writeOwnModel(pack, itemId);
     }
 
     public static void generateShieldFlatModel(PackSink pack, String itemId) {
@@ -720,15 +782,17 @@ public final class GearModelGenerator {
     }
 
     /**
-     * builtin/entity hands drawing to the BEWLR; the particle is the one thing
-     * these models still decide. Both carry it: the blocking model is the one
-     * in use when a shield breaks blocking a hit.
+     * A shield is drawn by its special renderer (customgear:shield, the
+     * texture from client.ShieldTextures), as vanilla's by minecraft:shield.
+     * These models are its "base": what they still decide is how it sits in
+     * each view and the particle it breaks into. Both carry it: the blocking
+     * model is the one in use when a shield breaks blocking a hit. The item
+     * definition switches to the blocking one while the shield is in use.
      */
     public static void generateShieldFlatModel(PackSink pack, String itemId, String particle) {
         String blockingModelId = itemId + "_blocking";
         String json = """
         {
-          "parent": "builtin/entity",
           "gui_light": "front",
           "textures": { "particle": "%s" },
           "display": {
@@ -739,16 +803,12 @@ public final class GearModelGenerator {
             "gui":                   { "rotation": [15,-25,-5],  "translation": [2,3,0],       "scale": [0.65,0.65,0.65] },
             "fixed":                 { "rotation": [0,180,0],   "translation": [-4.5,4.5,-5], "scale": [0.55,0.55,0.55] },
             "ground":                { "rotation": [0,0,0],     "translation": [2,4,2],        "scale": [0.25,0.25,0.25] }
-          },
-          "overrides": [
-            { "predicate": { "blocking": 1 }, "model": "%s:item/%s" }
-          ]
+          }
         }
-        """.formatted(particle, NAMESPACE, blockingModelId);
+        """.formatted(particle);
 
         String blockingJson = """
         {
-          "parent": "builtin/entity",
           "gui_light": "front",
           "textures": { "particle": "%s" },
           "display": {
@@ -761,90 +821,36 @@ public final class GearModelGenerator {
         }
         """.formatted(particle);
 
-        pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
-        pack.addRaw(itemModelLoc(blockingModelId), blockingJson.getBytes(StandardCharsets.UTF_8));
+        writeModel(pack, itemId, json);
+        writeModel(pack, blockingModelId, blockingJson);
+        JsonObject renderer = new JsonObject();
+        renderer.addProperty("type", SHIELD_RENDERER);
+        ItemDefinitions.write(pack, itemId, ItemDefinitions.condition("minecraft:using_item",
+                special(NAMESPACE + ":item/" + blockingModelId, renderer),
+                special(NAMESPACE + ":item/" + itemId, renderer)));
     }
 
-    public static void generateBowModelWithRef(PackSink pack, String itemId,
-                                               String ref, Map<String, String> refs) {
-        String p0 = refs.getOrDefault("bow_pulling_0", DEFAULT_BOW_PULLING_0);
-        String p1 = refs.getOrDefault("bow_pulling_1", DEFAULT_BOW_PULLING_1);
-        String p2 = refs.getOrDefault("bow_pulling_2", DEFAULT_BOW_PULLING_2);
-
-        String json;
-        if (ref.equals(DEFAULT_BOW)
-                && p0.equals(DEFAULT_BOW_PULLING_0)
-                && p1.equals(DEFAULT_BOW_PULLING_1)
-                && p2.equals(DEFAULT_BOW_PULLING_2)) {
-            json = """
-            {
-              "parent": "minecraft:item/bow",
-              "overrides": [
-                { "predicate": { "pulling": 1 },               "model": "minecraft:item/bow_pulling_0" },
-                { "predicate": { "pulling": 1, "pull": 0.65 }, "model": "minecraft:item/bow_pulling_1" },
-                { "predicate": { "pulling": 1, "pull": 0.9 },  "model": "minecraft:item/bow_pulling_2" }
-              ]
-            }
-            """;
-        } else {
-            json = """
-            {
-              "parent": "minecraft:item/bow",
-              "textures": { "layer0": "%s" },
-              "overrides": [
-                { "predicate": { "pulling": 1 },               "model": "%s" },
-                { "predicate": { "pulling": 1, "pull": 0.65 }, "model": "%s" },
-                { "predicate": { "pulling": 1, "pull": 0.9 },  "model": "%s" }
-              ]
-            }
-            """.formatted(ref, p0, p1, p2);
-        }
-        pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
+    /** A "minecraft:special" model: drawn by a special renderer, posed by its base model. */
+    private static JsonObject special(String base, JsonObject renderer) {
+        JsonObject o = new JsonObject();
+        o.addProperty("type", "minecraft:special");
+        o.addProperty("base", base);
+        o.add("model", renderer.deepCopy());
+        return o;
     }
 
-    public static void generateCrossbowModelWithRef(PackSink pack, String itemId,
-                                                    String ref, Map<String, String> refs) {
-        String p0       = refs.getOrDefault("crossbow_pulling_0", DEFAULT_CROSSBOW_PULLING_0);
-        String p1       = refs.getOrDefault("crossbow_pulling_1", DEFAULT_CROSSBOW_PULLING_1);
-        String p2       = refs.getOrDefault("crossbow_pulling_2", DEFAULT_CROSSBOW_PULLING_2);
-        String arrow    = refs.getOrDefault("crossbow_arrow",     DEFAULT_CROSSBOW_ARROW);
-        String firework = refs.getOrDefault("crossbow_firework",  DEFAULT_CROSSBOW_FIREWORK);
+    /** A bow with vanilla's look: vanilla's models, this bow's charge speed. */
+    private static void generateDefaultBow(PackSink pack, String itemId, float chargeSpeed) {
+        writeModel(pack, itemId, "{ \"parent\": \"" + DEFAULT_BOW + "\" }\n");
+        writeBowDefinition(pack, itemId,
+                DEFAULT_BOW_PULLING_0, DEFAULT_BOW_PULLING_1, DEFAULT_BOW_PULLING_2, chargeSpeed);
+    }
 
-        String json;
-        if (ref.equals(DEFAULT_CROSSBOW)
-                && p0.equals(DEFAULT_CROSSBOW_PULLING_0)
-                && p1.equals(DEFAULT_CROSSBOW_PULLING_1)
-                && p2.equals(DEFAULT_CROSSBOW_PULLING_2)
-                && arrow.equals(DEFAULT_CROSSBOW_ARROW)
-                && firework.equals(DEFAULT_CROSSBOW_FIREWORK)) {
-            json = """
-            {
-              "parent": "minecraft:item/crossbow",
-              "overrides": [
-                { "predicate": { "pulling": 1 },                "model": "minecraft:item/crossbow_pulling_0" },
-                { "predicate": { "pulling": 1, "pull": 0.58 },  "model": "minecraft:item/crossbow_pulling_1" },
-                { "predicate": { "pulling": 1, "pull": 1.0 },   "model": "minecraft:item/crossbow_pulling_2" },
-                { "predicate": { "charged": 1 },                "model": "minecraft:item/crossbow_arrow" },
-                { "predicate": { "charged": 1, "firework": 1 }, "model": "minecraft:item/crossbow_firework" }
-              ]
-            }
-            """;
-        } else {
-            json = """
-            {
-              "parent": "minecraft:item/crossbow",
-              "textures": { "layer0": "%s" },
-              "overrides": [
-                { "predicate": { "pulling": 1 },                "model": "%s" },
-                { "predicate": { "pulling": 1, "pull": 0.58 },  "model": "%s" },
-                { "predicate": { "pulling": 1, "pull": 1.0 },   "model": "%s" },
-                { "predicate": { "charged": 1 },                "model": "%s" },
-                { "predicate": { "charged": 1, "firework": 1 }, "model": "%s" }
-              ]
-            }
-            """.formatted(ref, p0, p1, p2, arrow, firework);
-        }
-        pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
+    /** A crossbow with vanilla's look: vanilla's models and frames. */
+    private static void generateDefaultCrossbow(PackSink pack, String itemId) {
+        writeModel(pack, itemId, "{ \"parent\": \"" + DEFAULT_CROSSBOW + "\" }\n");
+        writeCrossbowDefinition(pack, itemId, DEFAULT_CROSSBOW_PULLING_0, DEFAULT_CROSSBOW_PULLING_1,
+                DEFAULT_CROSSBOW_PULLING_2, DEFAULT_CROSSBOW_ARROW, DEFAULT_CROSSBOW_FIREWORK);
     }
 
     // ── Validation helpers ────────────────────────────────────────────────────
@@ -887,12 +893,4 @@ public final class GearModelGenerator {
         };
     }
 
-    private static String getDefaultWeaponParent(String type) {
-        return switch (type) {
-            case "bow"      -> DEFAULT_BOW;
-            case "crossbow" -> DEFAULT_CROSSBOW;
-            case "shield"   -> DEFAULT_SHIELD;
-            default         -> DEFAULT_SWORD;
-        };
-    }
 }

@@ -7,10 +7,10 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
-import org.slf4j.LoggerFactory;
-import org.slf4j.Logger;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -80,7 +80,7 @@ public class BlockLootLoader {
         table.add("pools", pools);
 
         // 1.21 renamed the data directory to singular: loot_table/
-        ResourceLocation loc = ResourceLocation.fromNamespaceAndPath(
+        Identifier loc = Identifier.fromNamespaceAndPath(
                 "customgear", "loot_table/blocks/" + blockId + ".json");
         pack.addRaw(loc, GSON.toJson(table).getBytes(StandardCharsets.UTF_8));
         LOGGER.debug("[CustomGear] Injected loot table: {}", loc);
@@ -127,7 +127,7 @@ public class BlockLootLoader {
         table.addProperty("type", "minecraft:block");
         table.add("pools", new JsonArray());
 
-        ResourceLocation loc = ResourceLocation.fromNamespaceAndPath(
+        Identifier loc = Identifier.fromNamespaceAndPath(
                 "customgear", "loot_table/blocks/" + blockId + ".json");
         pack.addRaw(loc, GSON.toJson(table).getBytes(StandardCharsets.UTF_8));
         LOGGER.debug("[CustomGear] Injected empty loot table (drop handled in code): {}", loc);

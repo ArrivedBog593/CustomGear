@@ -1,17 +1,16 @@
 package com.github.arrivedbog593.customgear.commands;
 
 import com.github.arrivedbog593.customgear.CustomGear;
+import com.github.arrivedbog593.customgear.client.FluidBucketColors;
+import com.github.arrivedbog593.customgear.client.ShieldTextures;
 import com.github.arrivedbog593.customgear.data.BlockData;
 import com.github.arrivedbog593.customgear.data.ContainerContentData;
 import com.github.arrivedbog593.customgear.data.GearData;
 import com.github.arrivedbog593.customgear.datapack.*;
-import com.github.arrivedbog593.customgear.events.AccessorySizeHandler;
 import com.github.arrivedbog593.customgear.events.RecipePatchHandler;
 import com.github.arrivedbog593.customgear.parser.GearParser;
 import com.github.arrivedbog593.customgear.parser.UniversalParser;
 import com.github.arrivedbog593.customgear.registry.*;
-import com.github.arrivedbog593.customgear.client.FluidBucketColors;
-import com.github.arrivedbog593.customgear.client.ShieldTextures;
 import com.github.arrivedbog593.customgear.resources.ContainerTextures;
 import com.github.arrivedbog593.customgear.resources.DiskPackSink;
 import com.github.arrivedbog593.customgear.resources.TextureLoader;
@@ -19,14 +18,14 @@ import com.github.arrivedbog593.customgear.util.ContentHasher;
 import com.github.arrivedbog593.customgear.util.ContentRoots;
 import com.github.arrivedbog593.customgear.util.GlobalIdValidator;
 import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.commands.ReloadCommand;
-import net.minecraft.commands.CommandBuildContext;
-import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -64,7 +63,7 @@ public class CustomGearCommandHandler {
         dispatcher.register(Commands.literal("customgear")
                 .then(RecipesCommand.build(buildContext))
                 .then(Commands.literal("reload")
-                        .requires(src -> src.hasPermission(2))
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .executes(context -> {
                             CommandSourceStack source = context.getSource();
 
@@ -199,12 +198,6 @@ public class CustomGearCommandHandler {
                                             source);
                                 }
 
-                                // 6.5. Accessories slot sizes are not data (see
-                                // AccessorySlotLoader), so a change to one alone
-                                // reloads nothing above: apply it to everyone here.
-                                source.getServer().getPlayerList().getPlayers()
-                                        .forEach(AccessorySizeHandler::apply);
-
                                 // 7. Notify user
                                 source.sendSuccess(
                                         () -> Component.translatable(dataChanged
@@ -229,7 +222,7 @@ public class CustomGearCommandHandler {
                         })
                 )
                 .then(Commands.literal("dump")
-                        .requires(src -> src.hasPermission(2))
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .executes(context -> {
                             CommandSourceStack source = context.getSource();
                             try {
@@ -312,8 +305,8 @@ public class CustomGearCommandHandler {
      * where the map was temporarily empty and could cause NPEs in server ticks.
      */
     private static void updateGearRegistryAtomic(List<GearData> gearList) {
-        Map<ResourceLocation, GearData> newGear     = new HashMap<>();
-        Map<ResourceLocation, String>   newToolType = new HashMap<>();
+        Map<Identifier, GearData> newGear     = new HashMap<>();
+        Map<Identifier, String>   newToolType = new HashMap<>();
 
         for (GearData data : gearList) {
             switch (data.type) {
@@ -333,7 +326,7 @@ public class CustomGearCommandHandler {
                         for (String toolType : new String[]{"pickaxe", "axe", "shovel", "hoe"}) {
                             if (!data.tools.containsKey(toolType)) continue;
                             GearData derived = GearRegistry.buildDerived(data, toolType, data.tools.get(toolType));
-                            ResourceLocation loc = rl(data.id + "_" + toolType);
+                            Identifier loc = rl(data.id + "_" + toolType);
                             newGear.put(loc, derived);
                             newToolType.put(loc, toolType);
                         }
@@ -354,7 +347,7 @@ public class CustomGearCommandHandler {
         GearRegistry.atomicSwap(newGear, newToolType);
     }
 
-    private static ResourceLocation rl(String id) {
-        return ResourceLocation.fromNamespaceAndPath("customgear", id);
+    private static Identifier rl(String id) {
+        return Identifier.fromNamespaceAndPath("customgear", id);
     }
 }

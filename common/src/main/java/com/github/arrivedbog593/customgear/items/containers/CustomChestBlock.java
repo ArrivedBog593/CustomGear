@@ -11,17 +11,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ChestType;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -34,10 +33,9 @@ import java.util.List;
  * The vanilla chest shape: smaller than a full block, horizontal, with a lid
  * animated by a block entity renderer.
  * <p>
- * RENDERED BY CODE, NOT BY THE MODEL. getRenderShape returns
- * ENTITYBLOCK_ANIMATED, so the generated block model is never drawn — it exists
- * only so the block has something to point at. The geometry lives in
- * ChestRenderer, and the texture is a 64x64 unwrap rather than six faces.
+ * RENDERED BY CODE, NOT BY THE MODEL. As vanilla's chest, its block model has
+ * no geometry, only the particle it breaks into; the chest itself is drawn by
+ * ContainerRenderer, and the texture is a 64x64 unwrap rather than six faces.
  * <p>
  * TYPE IS ALWAYS DECLARED, even for a chest whose definition forbids doubling.
  * createBlockStateDefinition runs in the constructor, so a conditional property
@@ -47,7 +45,7 @@ import java.util.List;
  */
 public class CustomChestBlock extends CustomContainerBlock {
 
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<ChestType> TYPE = BlockStateProperties.CHEST_TYPE;
 
     /**
@@ -127,7 +125,8 @@ public class CustomChestBlock extends CustomContainerBlock {
     }
 
     /**
-     * Splits the inventory before the base class drops anything.
+     * Splits the inventory before the base class drops anything (it runs just
+     * before the block goes, see CustomContainerBlock.dropContents).
      * <p>
      * The upper half — slot count/2 onwards — belongs to the SHELL, regardless
      * of which side happens to be the main one. Break the shell, and it takes
@@ -137,14 +136,11 @@ public class CustomChestBlock extends CustomContainerBlock {
      * the chest that remains.
      */
     @Override
-    protected void onRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos,
-                            @NotNull BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock())
-                && canDouble()
-                && state.getValue(TYPE) != ChestType.SINGLE) {
+    void dropContents(Level level, BlockPos pos, BlockState state, CustomContainerBlockEntity be) {
+        if (canDouble() && state.getValue(TYPE) != ChestType.SINGLE) {
             splitInventory(state, level, pos);
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        super.dropContents(level, pos, state, be);
     }
 
     private void splitInventory(BlockState state, Level level, BlockPos pos) {
@@ -246,9 +242,10 @@ public class CustomChestBlock extends CustomContainerBlock {
      * single chest instead of a state that claims to have a partner.
      */
     @Override
-    protected @NotNull BlockState updateShape(@NotNull BlockState state, @NotNull Direction direction,
-                                              @NotNull BlockState neighbourState, @NotNull LevelAccessor level,
-                                              @NotNull BlockPos pos, @NotNull BlockPos neighbourPos) {
+    protected @NotNull BlockState updateShape(@NotNull BlockState state, @NotNull LevelReader level,
+                                              @NotNull ScheduledTickAccess ticks, @NotNull BlockPos pos,
+                                              @NotNull Direction direction, @NotNull BlockPos neighbourPos,
+                                              @NotNull BlockState neighbourState, @NotNull RandomSource random) {
         if (!canDouble()) return state;
 
         if (neighbourState.is(this) && direction.getAxis().isHorizontal()) {
@@ -307,15 +304,6 @@ public class CustomChestBlock extends CustomContainerBlock {
             case WEST  -> SHAPE_WEST;
             default    -> SHAPE_EAST;
         };
-    }
-
-    /**
-     * Suppresses the baked model entirely. Without this the chest renders as a
-     * cube AND as the animated model on top of it.
-     */
-    @Override
-    protected @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 
     /**

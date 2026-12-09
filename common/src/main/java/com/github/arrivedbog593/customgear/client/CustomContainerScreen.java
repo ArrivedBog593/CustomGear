@@ -5,22 +5,24 @@ import com.github.arrivedbog593.customgear.menu.CustomContainerMenu;
 import com.github.arrivedbog593.customgear.network.SortContainerPayload;
 import com.github.arrivedbog593.customgear.network.SortModePayload;
 import com.github.arrivedbog593.customgear.network.TransferItemsPayload;
+import com.github.arrivedbog593.customgear.platform.Services;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import com.github.arrivedbog593.customgear.platform.Services;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -94,8 +96,8 @@ public class CustomContainerScreen extends AbstractContainerScreen<CustomContain
     private static final int SEARCH_ANIM_MS = 200;
 
 
-    private static final ResourceLocation ICONS =
-            ResourceLocation.fromNamespaceAndPath("customgear", "textures/gui/icons.png");
+    private static final Identifier ICONS =
+            Identifier.fromNamespaceAndPath("customgear", "textures/gui/icons.png");
     private static final int ICON = 12;
     private static final int SHEET_W = 48;
     private static final int SHEET_H = 12;
@@ -126,14 +128,14 @@ public class CustomContainerScreen extends AbstractContainerScreen<CustomContain
     private static final int SLOT_DARK   = 0xFF373737;
     private static final int BAR_THUMB   = 0xFFC0C0C0;
     private static final int BAR_BEVEL   = 0xFF808080;
-    private static final int LABEL_TEXT  = 0x404040;
+    private static final int LABEL_TEXT  = 0xFF404040;
     /** Translucent whitewash over the search button while hovered. */
     private static final int HOVER_WASH  = 0x30FFFFFF;
 
     /** Search text while typing. White reads well over the sunken cell's gray. */
-    private static final int SEARCH_TEXT      = 0xFFFFFF;
+    private static final int SEARCH_TEXT      = 0xFFFFFFFF;
     /** Search text once focus is elsewhere: still legible, clearly inactive. */
-    private static final int SEARCH_TEXT_IDLE = 0xE0E0E0;
+    private static final int SEARCH_TEXT_IDLE = 0xFFE0E0E0;
 
     /** Softer than BEVEL_LIGHT: the small buttons are recessed, not raised. */
     private static final int BUTTON_LIGHT = 0xFFAAAAAA;
@@ -598,7 +600,7 @@ public class CustomContainerScreen extends AbstractContainerScreen<CustomContain
 
     /** The icon changes with Shift so the modifier is discoverable, not documented. */
     private void drawTransferButtons(GuiGraphics g, int mouseX, int mouseY) {
-        boolean all = hasShiftDown();
+        boolean all = Minecraft.getInstance().hasShiftDown();
         drawButton(g, transferInX(),  transferY(), all ? 0 : 1, mouseX, mouseY);
         drawButton(g, transferOutX(), transferY(), all ? 2 : 3, mouseX, mouseY);
     }
@@ -738,9 +740,7 @@ public class CustomContainerScreen extends AbstractContainerScreen<CustomContain
 
     /** Icon cells: 0 up solid, 1 up split, 2 down solid, 3 down split. */
     private void drawIcon(GuiGraphics g, int x, int y, int col) {
-        RenderSystem.enableBlend();
-        g.blit(ICONS, x, y, col * ICON, 0, ICON, ICON, SHEET_W, SHEET_H);
-        RenderSystem.disableBlend();
+        g.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, col * ICON, 0, ICON, ICON, SHEET_W, SHEET_H);
     }
 
     // ── Cell primitives ───────────────────────────────────────────────────────
@@ -826,7 +826,10 @@ public class CustomContainerScreen extends AbstractContainerScreen<CustomContain
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         // Mouse bindings never reach keyPressed, so the same shortcut has to be
         // checked here too — the player can move it between keyboard and mouse.
         //
@@ -834,12 +837,12 @@ public class CustomContainerScreen extends AbstractContainerScreen<CustomContain
         // "copy stack" in creative, and sorting the chest instead would take a
         // gesture the player already knows and do something else with it. Empty
         // space and the container's own grid are fair game.
-        if (CustomGearKeys.SORT.matchesMouse(button) && !overPlayerInventory()) {
+        if (CustomGearKeys.SORT.matchesMouse(event) && !overPlayerInventory()) {
             requestSort();
             playClick();
             return true;
         }
-        if (handleTransferMouse(button)) return true;
+        if (handleTransferMouse(event)) return true;
         if (overSearch(mouseX, mouseY)) {
             if (button == InputConstants.MOUSE_BUTTON_LEFT) {
                 focusSearch();
@@ -870,7 +873,7 @@ public class CustomContainerScreen extends AbstractContainerScreen<CustomContain
             }
         }
         if (button == InputConstants.MOUSE_BUTTON_LEFT) {
-            boolean all = hasShiftDown();
+            boolean all = Minecraft.getInstance().hasShiftDown();
             if (over(mouseX, mouseY, transferInX(), transferY())) {
                 Services.NETWORK.sendToServer(new TransferItemsPayload(true, all));
                 playClick();
@@ -895,7 +898,7 @@ public class CustomContainerScreen extends AbstractContainerScreen<CustomContain
             searchBox.setFocused(false);
             setFocused(null);
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     /** The vanilla UI click, so the buttons feel like the rest of the game's menus. */
@@ -905,18 +908,18 @@ public class CustomContainerScreen extends AbstractContainerScreen<CustomContain
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(@NotNull MouseButtonEvent event, double dragX, double dragY) {
         if (draggingBar) {
-            dragTo(mouseY);
+            dragTo(event.y());
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(@NotNull MouseButtonEvent event) {
         draggingBar = false;
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
 
     /**
@@ -926,21 +929,21 @@ public class CustomContainerScreen extends AbstractContainerScreen<CustomContain
      * NOT over the player's own inventory, same rule as sorting: those slots
      * belong to vanilla's gestures.
      */
-    private boolean handleTransferKeys(int keyCode, int scanCode) {
-        return handleTransfer(CustomGearKeys.TRANSFER_IN.matches(keyCode, scanCode),
-                CustomGearKeys.TRANSFER_OUT.matches(keyCode, scanCode));
+    private boolean handleTransferKeys(KeyEvent event) {
+        return handleTransfer(CustomGearKeys.TRANSFER_IN.matches(event),
+                CustomGearKeys.TRANSFER_OUT.matches(event));
     }
 
     /** {@link #handleTransferKeys} for a mouse button bound to a transfer. */
-    private boolean handleTransferMouse(int button) {
-        return handleTransfer(CustomGearKeys.TRANSFER_IN.matchesMouse(button),
-                CustomGearKeys.TRANSFER_OUT.matchesMouse(button));
+    private boolean handleTransferMouse(MouseButtonEvent event) {
+        return handleTransfer(CustomGearKeys.TRANSFER_IN.matchesMouse(event),
+                CustomGearKeys.TRANSFER_OUT.matchesMouse(event));
     }
 
     private boolean handleTransfer(boolean in, boolean out) {
         if (overPlayerInventory()) return false;
 
-        boolean all = hasShiftDown();
+        boolean all = Minecraft.getInstance().hasShiftDown();
         if (in) {
             Services.NETWORK.sendToServer(new TransferItemsPayload(true, all));
             playClick();
@@ -962,25 +965,25 @@ public class CustomContainerScreen extends AbstractContainerScreen<CustomContain
      * key, which would otherwise close the GUI on every "e".
      */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (searchBox.isFocused() && keyCode == InputConstants.KEY_ESCAPE) {
+    public boolean keyPressed(@NotNull KeyEvent event) {
+        if (searchBox.isFocused() && event.key() == InputConstants.KEY_ESCAPE) {
             searchBox.setFocused(false);
             setFocused(null);
             return true;
         }
         // Not while typing: if the binding is a letter, a letter in the search
         // field is a letter.
-        if (!searchBox.isFocused() && CustomGearKeys.SORT.matches(keyCode, scanCode)) {
+        if (!searchBox.isFocused() && CustomGearKeys.SORT.matches(event)) {
             requestSort();
             playClick();
             return true;
         }
-        if (!searchBox.isFocused() && handleTransferKeys(keyCode, scanCode)) return true;
+        if (!searchBox.isFocused() && handleTransferKeys(event)) return true;
         if (searchBox.isFocused()) {
-            if (searchBox.keyPressed(keyCode, scanCode, modifiers)) return true;
+            if (searchBox.keyPressed(event)) return true;
             if (searchBox.canConsumeInput()) return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
 
@@ -1020,7 +1023,7 @@ public class CustomContainerScreen extends AbstractContainerScreen<CustomContain
 
         // Only over the collapsed magnifier: the help would cover the field itself.
         if (!searchOccupiesStrip() && overSearch(mouseX, mouseY)) {
-            g.renderComponentTooltip(font, List.of(
+            g.setComponentTooltipForNextFrame(font, List.of(
                             Component.translatable("customgear.container.search"),
                             hint("customgear.container.search.mod", ChatFormatting.GRAY),
                             hint("customgear.container.search.tag", ChatFormatting.GRAY),
@@ -1031,13 +1034,13 @@ public class CustomContainerScreen extends AbstractContainerScreen<CustomContain
         drawTransferTooltip(g, mouseX, mouseY, transferInX(),  "in");
         drawTransferTooltip(g, mouseX, mouseY, transferOutX(), "out");
         if (over(mouseX, mouseY, sortButtonX(), sortY())) {
-            g.renderComponentTooltip(font, List.of(
+            g.setComponentTooltipForNextFrame(font, List.of(
                             Component.translatable("customgear.container.sort"),
                             hint("customgear.container.sort.reverse", ChatFormatting.DARK_GRAY)),
                     mouseX, mouseY);
         }
         if (over(mouseX, mouseY, sortCriterionX(), sortY())) {
-            g.renderComponentTooltip(font, List.of(sortCriterion.label()), mouseX, mouseY);
+            g.setComponentTooltipForNextFrame(font, List.of(sortCriterion.label()), mouseX, mouseY);
         }
     }
 
@@ -1045,14 +1048,14 @@ public class CustomContainerScreen extends AbstractContainerScreen<CustomContain
     private void drawTransferTooltip(GuiGraphics g, int mouseX, int mouseY, int x, String key) {
         if (!over(mouseX, mouseY, x, transferY())) return;
 
-        boolean all = hasShiftDown();
+        boolean all = Minecraft.getInstance().hasShiftDown();
         List<Component> lines = new ArrayList<>(2);
         lines.add(Component.translatable(
                 "customgear.container.transfer_" + key + (all ? ".all" : "")));
         if (!all) {
             lines.add(hint("customgear.container.transfer.shift", ChatFormatting.DARK_GRAY));
         }
-        g.renderComponentTooltip(font, lines, mouseX, mouseY);
+        g.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
     }
 
     /** Secondary tooltip line: dimmer than the title so the two read as a hierarchy. */

@@ -6,7 +6,7 @@ import com.github.arrivedbog593.customgear.resources.ModelConstants;
 import com.github.arrivedbog593.customgear.resources.TextureRef;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,7 +16,8 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Resolves the texture a shield's BEWLR draws vanilla's shield mesh with, or
+ * Resolves the texture a shield's special renderer (ShieldItemRenderer) draws
+ * vanilla's shield mesh with, or
  * null to keep vanilla's own atlas materials.
  * <p>
  * THE LAYOUT IS VANILLA'S. The mesh is ModelLayers.SHIELD, a 64x64 unwrap of
@@ -37,8 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * another texture) and on every client resource reload, through a listener
  * each loader registers. The second one matters: after /customgear reload a
  * new PNG only exists once F3+T reloads resources, so a lookup in between
- * caches "vanilla" — the BEWLRs are not reload listeners themselves, so their
- * onResourceManagerReload never runs.
+ * caches "vanilla" — the renderer is not a reload listener itself.
  */
 public final class ShieldTextures {
 
@@ -47,12 +47,12 @@ public final class ShieldTextures {
     /** The value the docs once showed. It never named a texture: it means vanilla's. */
     private static final String LEGACY_VANILLA = "minecraft:item/shield";
 
-    private static final Map<Item, Optional<ResourceLocation>> CACHE = new ConcurrentHashMap<>();
+    private static final Map<Item, Optional<Identifier>> CACHE = new ConcurrentHashMap<>();
 
     private ShieldTextures() {}
 
     /** The shield's own texture, or null to draw vanilla's. */
-    public static ResourceLocation forItem(CustomShieldItem item) {
+    public static Identifier forItem(CustomShieldItem item) {
         return CACHE.computeIfAbsent(item, i -> Optional.ofNullable(resolve(item))).orElse(null);
     }
 
@@ -60,15 +60,15 @@ public final class ShieldTextures {
         CACHE.clear();
     }
 
-    private static ResourceLocation resolve(CustomShieldItem item) {
+    private static Identifier resolve(CustomShieldItem item) {
         GearData data = item.getGearData();
         if (data == null || data.texture == null || data.texture.refs == null) return null;
         String value = data.texture.refs.get("shield");
         if (value == null || value.equals(LEGACY_VANILLA)) return null;
 
         TextureRef.Kind kind = TextureRef.kindOf(value);
-        ResourceLocation location = switch (kind) {
-            case REFERENCE -> ResourceLocation.tryParse(TextureRef.expandTexturePath(value));
+        Identifier location = switch (kind) {
+            case REFERENCE -> Identifier.tryParse(TextureRef.expandTexturePath(value));
             case FILE -> ModelConstants.shieldTextureLoc(BuiltInRegistries.ITEM.getKey(item).getPath());
             // The generator already said why.
             case INVALID -> null;

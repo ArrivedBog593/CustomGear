@@ -167,7 +167,7 @@ public class NeoForgeFluidHelper implements IFluidHelper {
              */
             @Override
             public float getFallDistanceModifier(@NotNull Entity entity) {
-                float before = entity.fallDistance;
+                float before = (float) entity.fallDistance;
                 if (before <= 0) return 1;
                 float kept = FluidPhysics.fallDistanceKept(live().fallDamage(), entity,
                         state -> state.getFluidType() == this);

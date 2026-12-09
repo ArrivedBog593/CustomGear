@@ -28,8 +28,15 @@ import java.util.function.Predicate;
  * <p>
  * Slots are addressed as Trinkets names them, group/slot ("chest/back"): the
  * anchors this hands out carry that id, and {@link #stackIn} reads it back.
+ * <p>
+ * The accessory helper Fabric loads (META-INF/services).
  */
 public final class TrinketsAccessoryHelper implements IAccessoryHelper {
+
+    public TrinketsAccessoryHelper() {
+        // What the generic slot this mod creates on Trinkets validates with.
+        if (!isMissing()) TrinketsAnySlot.register();
+    }
 
     private Boolean missing;
 
@@ -51,17 +58,6 @@ public final class TrinketsAccessoryHelper implements IAccessoryHelper {
             TrinketInventory inventory = group == null ? null : group.get(parts[1]);
             if (inventory != null && index >= 0 && index < inventory.getContainerSize()) {
                 return inventory.getItem(index);
-            }
-        }
-
-        // Not where plain Trinkets keeps it: Accessories' compatibility layer
-        // (BMC3) answers getEquipped, which equippedBackpacks used to find the
-        // slot, but not the group/slot inventory map. Find it the same way.
-        for (Tuple<SlotReference, ItemStack> equipped : component.get().getEquipped(stack -> true)) {
-            SlotReference reference = equipped.getA();
-            if (reference.index() == index
-                    && reference.inventory().getSlotType().getId().equals(slot)) {
-                return equipped.getB();
             }
         }
         return ItemStack.EMPTY;

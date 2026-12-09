@@ -4,12 +4,11 @@ import com.github.arrivedbog593.customgear.config.CustomGearConfig;
 import com.github.arrivedbog593.customgear.data.GearData;
 import com.github.arrivedbog593.customgear.data.ItemData;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
@@ -103,9 +102,9 @@ public class TooltipHelper {
     // Obtains the effect name from the Minecraft registry
     private static String getEffectName(String effectId) {
         try {
-            ResourceLocation rl = ResourceLocation.parse(effectId);
+            Identifier rl = Identifier.parse(effectId);
             Holder<MobEffect> holder = BuiltInRegistries.MOB_EFFECT
-                    .getHolder(rl).orElse(null);
+                    .get(rl).orElse(null);
             if (holder != null) {
                 return Component.translatable(
                         holder.value().getDescriptionId()).getString();
@@ -310,7 +309,7 @@ public class TooltipHelper {
             return Component.translatable("tooltip.customgear.dropped_by.any_mob");
         }
         if (key.startsWith("#")) {
-            ResourceLocation tag = ResourceLocation.tryParse(key.substring(1));
+            Identifier tag = Identifier.tryParse(key.substring(1));
             return tag == null
                     ? Component.literal(key)
                     : Component.translatableWithFallback(
@@ -321,7 +320,7 @@ public class TooltipHelper {
             return Component.translatable("tooltip.customgear.dropped_by.mod_mobs",
                     key.substring(0, key.length() - 2));
         }
-        ResourceLocation rl = ResourceLocation.tryParse(key);
+        Identifier rl = Identifier.tryParse(key);
         return rl == null
                 ? Component.literal(key)
                 : BuiltInRegistries.ENTITY_TYPE.getOptional(rl)
@@ -365,7 +364,7 @@ public class TooltipHelper {
     private static Component resistanceName(String key) {
         boolean isTag = key.startsWith("#");
         String clean = isTag ? key.substring(1) : key;
-        ResourceLocation rl = ResourceLocation.tryParse(clean);
+        Identifier rl = Identifier.tryParse(clean);
         if (rl == null) return Component.literal(key);
 
         // Derived lang key: tooltip.customgear.resist.<namespace>.<path>
@@ -488,12 +487,12 @@ public class TooltipHelper {
      * point of a tooltip; effects, resistances and drops hide because they grow
      * with whatever the JSON declares and can fill the screen.
      * <p>
-     * Screen is a client class. appendHoverText is only ever called client side
+     * Minecraft is a client class. appendHoverText is only ever called client side
      * in practice, which is why every mod does this, but it is worth knowing.
      */
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public static boolean detailsShown() {
-        return Screen.hasShiftDown();
+        return net.minecraft.client.Minecraft.getInstance().hasShiftDown();
     }
 
     /**

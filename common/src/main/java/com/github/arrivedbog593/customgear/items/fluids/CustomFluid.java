@@ -1,17 +1,19 @@
 package com.github.arrivedbog593.customgear.items.fluids;
 
+import com.github.arrivedbog593.customgear.Constants;
 import com.github.arrivedbog593.customgear.data.FluidBehavior;
 import com.github.arrivedbog593.customgear.data.FluidData;
 import com.github.arrivedbog593.customgear.registry.FluidRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -21,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -93,9 +96,9 @@ public abstract class CustomFluid extends FlowingFluid {
      * the same from these fluids.
      */
     @Override
-    protected boolean canConvertToSource(@NotNull Level level) {
+    protected boolean canConvertToSource(@NotNull ServerLevel level) {
         return properties.infiniteSource
-                && level.getGameRules().getBoolean(GameRules.RULE_WATER_SOURCE_CONVERSION);
+                && level.getGameRules().get(GameRules.WATER_SOURCE_CONVERSION);
     }
 
     // ── Reach ────────────────────────────────────────────────────────────────
@@ -108,7 +111,7 @@ public abstract class CustomFluid extends FlowingFluid {
      * nothing past the reach.
      */
     @Override
-    protected @NotNull FluidState getNewLiquid(@NotNull Level level, @NotNull BlockPos pos,
+    protected @NotNull FluidState getNewLiquid(@NotNull ServerLevel level, @NotNull BlockPos pos,
                                                @NotNull BlockState blockState) {
         FluidState vanilla = super.getNewLiquid(level, pos, blockState);
         if (vanilla.isSource() || (!vanilla.isEmpty() && vanilla.getValue(FALLING))) {
@@ -292,18 +295,16 @@ public abstract class CustomFluid extends FlowingFluid {
 
     /**
      * The other half of the rule above: this fluid does not flow into another
-     * one either. Water, for one, would let it in from above.
+     * one either. Water, for one, would let it in from above. Every spread,
+     * down or sideways, ends here (canSpreadTo, which did this before 1.21.2,
+     * is private now).
      */
     @Override
-    protected boolean canSpreadTo(@NotNull BlockGetter level, @NotNull BlockPos fromPos,
-                                  @NotNull BlockState fromBlockState, @NotNull Direction direction,
-                                  @NotNull BlockPos toPos, @NotNull BlockState toBlockState,
-                                  @NotNull FluidState toFluidState, @NotNull Fluid fluid) {
-        if (!toFluidState.isEmpty() && !isSame(toFluidState.getType())) {
-            return false;
-        }
-        return super.canSpreadTo(level, fromPos, fromBlockState, direction,
-                toPos, toBlockState, toFluidState, fluid);
+    protected void spreadTo(@NotNull LevelAccessor level, @NotNull BlockPos pos, @NotNull BlockState blockState,
+                            @NotNull Direction direction, @NotNull FluidState fluidState) {
+        FluidState there = blockState.getFluidState();
+        if (!there.isEmpty() && !isSame(there.getType())) return;
+        super.spreadTo(level, pos, blockState, direction, fluidState);
     }
 
     @Override
@@ -419,9 +420,10 @@ public abstract class CustomFluid extends FlowingFluid {
 
     public static LiquidBlock createBlock(Supplier<? extends FlowingFluid> fluid, FluidData data) {
         BlockBehaviour.Properties props = BlockBehaviour.Properties.of()
+                .setId(ResourceKey.create(Registries.BLOCK, Constants.id(data.id)))
                 .replaceable()      // place blocks into the fluid, like water/lava
                 .liquid()           // liquid material semantics
-                .noCollission()
+                .noCollision()
                 .strength(100f)
                 .noLootTable()
                 .pushReaction(PushReaction.DESTROY);

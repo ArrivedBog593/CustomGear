@@ -41,7 +41,7 @@ shulker necesitan un renderer, que es lo que les da su animación.
 | `container.max_columns`              | Número   | `12`            | Techo del ancho automático. Se ignora si declaras `columns`                        |
 | `container.keeps_contents`           | Booleano | según el tipo   | Si al romperlo el contenido se guarda en el objeto que suelta                      |
 | `container.openable_when_obstructed` | Booleano | según el tipo   | Si se abre con un bloque sólido estorbando                                         |
-| `container.accessory_slots`          | Lista    | vacía           | (Solo mochilas) Espacios de accesorio donde se puede llevar (Curios, Trinkets o Accessories)    |
+| `container.accessory_slots`          | Lista    | vacía           | (Solo mochilas) Espacios de accesorio donde se puede llevar (Curios o Trinkets)                 |
 | `required_tool`                      | Texto    | según el tipo   | Herramienta que lo rompe más rápido, como en un [bloque](blocks.md): `axe` para barriles y cofres, `pickaxe` para shulkers, como en vanilla. `none` para ninguna. Sin `harvest_level` se suelta igual a mano |
 
 ### Campos de bloque
@@ -137,7 +137,7 @@ La tecla busca en este orden:
 
 1. El slot activo de la barra rápida
 2. La mano izquierda
-3. Los espacios de accesorio equipados (Curios, Trinkets o Accessories)
+3. Los espacios de accesorio equipados (Curios o Trinkets)
 4. El resto del inventario, empezando por la barra
 
 Lo equipado gana sobre lo suelto a propósito — quien lleva un anillo de
@@ -151,8 +151,8 @@ pantalla se cierra sola.
 ### Espacios de accesorio
 
 `accessory_slots`, dentro de `container`, lista los espacios de accesorio donde
-se puede llevar esta mochila (Curios en NeoForge, Trinkets en Fabric,
-Accessories en los dos). Puesta, se sigue abriendo con la tecla.
+se puede llevar esta mochila (Curios en NeoForge, Trinkets en Fabric).
+Puesta, se sigue abriendo con la tecla.
 
 ```json
 {
@@ -212,10 +212,10 @@ el jar de la versión, bajo `assets/minecraft/textures/entity/`:
 `chest/normal.png`, `chest/normal_left.png`, `chest/normal_right.png` y
 `shulker/shulker.png`.
 
-Una mochila que no declara ninguna textura usa el saco de vanilla, atado y
-abierto: `minecraft:item/bundle_filled` y `minecraft:item/bundle` (en 1.21.1 los
-nombres están al revés). Con solo `item`, se ve igual abierta que cerrada. Solo
-tú ves tu mochila abierta.
+Una mochila que no declara ninguna textura usa el saco de vanilla, atado
+(`minecraft:item/bundle`) y abierto, dibujado como el saco abierto de vanilla
+(parte de atrás y de delante). Con solo `item`, se ve igual abierta que
+cerrada. Solo tú ves tu mochila abierta.
 
 Consulta [Texturas y Modelos](textures-and-models.md) para saber cómo se lee un
 valor.

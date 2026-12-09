@@ -7,8 +7,8 @@ import com.github.arrivedbog593.customgear.util.ParserUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
-import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -725,21 +725,28 @@ public class UniversalParser {
             }
             if (AccessorySlots.isMalformed(slot)) {
                 LOGGER.error("[CustomGear] {}: '{}' in 'accessory_slots' must be "
-                        + "one word (Curios 'back', Accessories 'back') or group/slot "
+                        + "one word (Curios, 'back') or group/slot "
                         + "(Trinkets, 'chest/back').", owner, slot);
                 return false;
+            }
+            // Neither mod names a slot with a namespace. A warning and not a
+            // rejection, so the rest of the definition still loads.
+            if (AccessorySlots.isNamespaced(slot)) {
+                LOGGER.warn("[CustomGear] {}: '{}' in 'accessory_slots' is ignored: a slot is "
+                        + "one word (Curios, 'back') or group/slot (Trinkets, 'chest/back'), "
+                        + "without a namespace.", owner, slot);
+                continue;
             }
             // A warning, never a rejection: another mod may have added a slot
             // type this list knows nothing about, and refusing it would break
             // a pack that is perfectly correct on that player's install.
             if (!AccessorySlots.isKnown(slot)) {
-                LOGGER.warn("[CustomGear] {}: '{}' is not one of the slots Curios, "
-                                + "Trinkets or Accessories ship (Curios: {}; Trinkets: {}; "
-                                + "Accessories: {}). It will still be emitted — another mod may "
-                                + "provide it — but check the spelling if it never appears in a slot.",
+                LOGGER.warn("[CustomGear] {}: '{}' is not one of the slots Curios or "
+                                + "Trinkets ship (Curios: {}; Trinkets: {}). It will still be "
+                                + "emitted — another mod may provide it — but check the spelling "
+                                + "if it never appears in a slot.",
                         owner, slot, String.join(", ", AccessorySlots.CURIOS_SLOTS),
-                        String.join(", ", AccessorySlots.TRINKETS_SLOTS),
-                        String.join(", ", AccessorySlots.ACCESSORIES_SLOTS));
+                        String.join(", ", AccessorySlots.TRINKETS_SLOTS));
                 // The size file is a slot DEFINITION as far as Curios and
                 // Trinkets are concerned: when nothing else defines the slot,
                 // it creates one.
@@ -755,7 +762,7 @@ public class UniversalParser {
             if (entry.names() != null) {
                 if (AccessorySlots.isKnown(slot)) {
                     LOGGER.warn("[CustomGear] {}: 'names' of '{}' in 'accessory_slots' is ignored: "
-                            + "that slot already has a name in Curios, Trinkets and Accessories. "
+                            + "that slot already has a name in Curios and Trinkets. "
                             + "'names' is for a slot your pack invents.", owner, slot);
                 } else if (entry.names().isEmpty()) {
                     LOGGER.warn("[CustomGear] {}: 'names' of '{}' in 'accessory_slots' is empty.",
@@ -774,11 +781,6 @@ public class UniversalParser {
                 } else if (TextureRef.kindOf(entry.icon()) == TextureRef.Kind.INVALID) {
                     TextureRef.reportInvalid(owner, "accessory_slots icon", entry.icon());
                 }
-            }
-            if (AccessorySlots.isNamespaced(slot)) {
-                // "aether:ring": another mod's Accessories slot, by its full id.
-                LOGGER.info("[CustomGear] {}: slot '{}' is an Accessories slot by its full "
-                        + "id, so it is only worn with Accessories.", owner, slot);
             }
         }
         return true;

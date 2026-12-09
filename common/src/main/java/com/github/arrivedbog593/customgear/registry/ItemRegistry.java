@@ -3,12 +3,12 @@ package com.github.arrivedbog593.customgear.registry;
 import com.github.arrivedbog593.customgear.data.ItemData;
 import com.github.arrivedbog593.customgear.items.items.CustomFoodItem;
 import com.github.arrivedbog593.customgear.items.items.CustomItem;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
 import com.github.arrivedbog593.customgear.platform.registration.RegistrationProvider;
-import org.slf4j.LoggerFactory;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
 import java.util.List;
@@ -26,7 +26,7 @@ public class ItemRegistry {
             RegistrationProvider.get(Registries.ITEM);
 
     /** itemId → ItemData for runtime lookups */
-    public static final Map<ResourceLocation, ItemData> ITEM_MAP = new HashMap<>();
+    public static final Map<Identifier, ItemData> ITEM_MAP = new HashMap<>();
 
     public static void register(List<ItemData> itemList) {
         for (ItemData data : itemList) {
@@ -38,7 +38,7 @@ public class ItemRegistry {
                 LOGGER.info("[CustomGear] Item registered: {}", data.id);
             }
             ITEM_MAP.put(
-                    ResourceLocation.fromNamespaceAndPath("customgear", data.id), data);
+                    Identifier.fromNamespaceAndPath("customgear", data.id), data);
         }
     }
 
@@ -49,7 +49,7 @@ public class ItemRegistry {
     public static void updateItemData(List<ItemData> itemList) {
         ITEM_MAP.clear();
         for (ItemData data : itemList) {
-            ITEM_MAP.put(ResourceLocation.fromNamespaceAndPath("customgear", data.id), data);
+            ITEM_MAP.put(Identifier.fromNamespaceAndPath("customgear", data.id), data);
         }
         LOGGER.info("[CustomGear] Updated {} items in registry", itemList.size());
     }

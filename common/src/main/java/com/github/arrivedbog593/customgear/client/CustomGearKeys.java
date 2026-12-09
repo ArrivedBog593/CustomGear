@@ -1,5 +1,6 @@
 package com.github.arrivedbog593.customgear.client;
 
+import com.github.arrivedbog593.customgear.Constants;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 
@@ -16,7 +17,12 @@ import java.util.List;
  */
 public final class CustomGearKeys {
 
-    private static final String CATEGORY = "key.categories.customgear";
+    /**
+     * The Controls screen's section for these keys, named by the language key
+     * key.category.customgear.main. Each loader registers it: NeoForge by its
+     * event, Fabric through vanilla's KeyMapping.Category.register.
+     */
+    public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Constants.id("main"));
 
     public static final KeyMapping SORT = new KeyMapping(
             "key.customgear.sort",

@@ -41,7 +41,7 @@ and a shulker need a renderer, which is what buys them their animation.
 | `container.max_columns`              | Number  | `12`         | Ceiling for the automatic width. Ignored when `columns` is declared       |
 | `container.keeps_contents`           | Boolean | by type      | Whether breaking it stores the contents in the dropped item               |
 | `container.openable_when_obstructed` | Boolean | by type      | Whether it opens with a solid block in the way                            |
-| `container.accessory_slots`          | List    | empty        | (Backpacks only) Accessory slots it can be worn in (Curios, Trinkets or Accessories) |
+| `container.accessory_slots`          | List    | empty        | (Backpacks only) Accessory slots it can be worn in (Curios or Trinkets)              |
 | `required_tool`                      | String  | by type      | Tool that breaks it faster, as on a [block](blocks.md): `axe` for barrels and chests, `pickaxe` for shulkers, like vanilla. `none` for no tool. Without a `harvest_level` it still drops by hand |
 
 ### Block fields
@@ -135,7 +135,7 @@ The keybind looks in this order:
 
 1. The selected hotbar slot
 2. The offhand
-3. Equipped accessory slots (Curios, Trinkets or Accessories)
+3. Equipped accessory slots (Curios or Trinkets)
 4. The rest of the inventory, hotbar first
 
 Equipped beats loose on purpose — someone wearing a storage ring is wearing it to
@@ -148,7 +148,7 @@ another player, pulled by a hopper, lost on death — the screen closes by itsel
 ### Accessory slots
 
 `accessory_slots`, inside `container`, lists the accessory slots this backpack
-can be worn in (Curios on NeoForge, Trinkets on Fabric, Accessories on both).
+can be worn in (Curios on NeoForge, Trinkets on Fabric).
 Worn, it still opens with the keybind.
 
 ```json
@@ -206,10 +206,10 @@ in the version jar under `assets/minecraft/textures/entity/`:
 `chest/normal.png`, `chest/normal_left.png`, `chest/normal_right.png` and
 `shulker/shulker.png`.
 
-A backpack that declares neither texture uses vanilla's bundle, tied shut and
-open: `minecraft:item/bundle_filled` and `minecraft:item/bundle` (in 1.21.1 the
-names are the wrong way round). With only `item`, it looks the same open or
-closed. Only you see your own backpack open.
+A backpack that declares neither texture uses vanilla's bundle, tied shut
+(`minecraft:item/bundle`) and open, drawn as vanilla's own open bundle (back
+and front). With only `item`, it looks the same open or closed. Only you see
+your own backpack open.
 
 See [Textures & Models](textures-and-models.md) for how a value is read.
 

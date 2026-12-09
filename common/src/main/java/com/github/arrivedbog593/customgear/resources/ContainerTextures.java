@@ -5,11 +5,11 @@ import com.github.arrivedbog593.customgear.data.ContainerData;
 import com.github.arrivedbog593.customgear.items.containers.CustomShulkerBlock;
 import com.github.arrivedbog593.customgear.registry.ContainerRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.ChestType;
-import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.file.Path;
 import java.util.Map;
@@ -29,7 +29,7 @@ import static com.github.arrivedbog593.customgear.resources.ModelConstants.DEFAU
  * whole file — exactly vanilla's unwrap.
  * <p>
  * CACHED PER BLOCK AND HALF. The renderer runs once per container per frame, and
- * building a ResourceLocation there would allocate for nothing. Cleared on
+ * building a Identifier there would allocate for nothing. Cleared on
  * reload, since a definition can name a different texture afterward.
  */
 public final class ContainerTextures {
@@ -42,21 +42,21 @@ public final class ContainerTextures {
      */
     private record Key(Block block, ChestType type) {}
 
-    private static final Map<Key, ResourceLocation> CACHE = new ConcurrentHashMap<>();
+    private static final Map<Key, Identifier> CACHE = new ConcurrentHashMap<>();
 
     private ContainerTextures() {}
 
     /** The texture for a placed container, or vanilla's when it declares none. */
-    public static ResourceLocation forBlock(Block block, ChestType type) {
+    public static Identifier forBlock(Block block, ChestType type) {
         return CACHE.computeIfAbsent(new Key(block, type), ContainerTextures::resolve);
     }
 
-    /** Items are always single, so this is the form the BEWLR calls. */
-    public static ResourceLocation forBlock(Block block) {
+    /** Items are always single, so this is the form the item's renderer calls. */
+    public static Identifier forBlock(Block block) {
         return forBlock(block, ChestType.SINGLE);
     }
     /** A shulker has one 64x64 unwrap, under the same 'single' key as a chest. */
-    public static ResourceLocation forShulker(Block block) {
+    public static Identifier forShulker(Block block) {
         return CACHE.computeIfAbsent(new Key(block, ChestType.SINGLE), ContainerTextures::resolve);
     }
 
@@ -84,7 +84,7 @@ public final class ContainerTextures {
         };
     }
 
-    private static ResourceLocation resolve(Key key) {
+    private static Identifier resolve(Key key) {
         ContainerContentData data = ContainerRegistry.CONTAINER_MAP.get(
                 BuiltInRegistries.BLOCK.getKey(key.block()));
         String fallback = key.block() instanceof CustomShulkerBlock
@@ -111,7 +111,7 @@ public final class ContainerTextures {
             // them added for free — same namespace, same assets folder, two
             // different rules to remember for no reason.
             String normalized = TextureRef.expandTexturePath(value);
-            ResourceLocation parsed = ResourceLocation.tryParse(normalized);
+            Identifier parsed = Identifier.tryParse(normalized);
             if (parsed != null) return parsed;
             LOGGER.error("[CustomGear] Container '{}': '{}' is not a valid resource location — "
                     + "using the default chest texture.", data.id, value);
@@ -132,7 +132,7 @@ public final class ContainerTextures {
 
         String path;
         if (value.contains(":")) {
-            ResourceLocation parsed = ResourceLocation.tryParse(TextureRef.expandTexturePath(value));
+            Identifier parsed = Identifier.tryParse(TextureRef.expandTexturePath(value));
             if (parsed == null) return null;
             path = parsed.toString();
         } else {
@@ -146,15 +146,15 @@ public final class ContainerTextures {
         return ns + ":" + rest.substring("textures/".length(), rest.length() - ".png".length());
     }
 
-    private static ResourceLocation packLocation(String id, ChestType type) {
+    private static Identifier packLocation(String id, ChestType type) {
         String key = keyFor(type);
         String suffix = key.equals("single") ? "" : "_" + key;
-        return ResourceLocation.fromNamespaceAndPath(
+        return Identifier.fromNamespaceAndPath(
                 ModelConstants.NAMESPACE, "textures/entity/container/" + id + suffix + ".png");
     }
 
-    private static ResourceLocation parse(String s) {
-        ResourceLocation rl = ResourceLocation.tryParse(s);
+    private static Identifier parse(String s) {
+        Identifier rl = Identifier.tryParse(s);
         if (rl == null) throw new IllegalStateException("Bad built-in texture path: " + s);
         return rl;
     }

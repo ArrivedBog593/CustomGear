@@ -6,7 +6,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -19,12 +18,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
 
-    @Shadow
-    protected int lastHurtByPlayerTime;
-
     /** Armor damage resistances, applied to the damage before anything else reads it. */
-    @ModifyVariable(method = "hurt", at = @At("HEAD"), argsOnly = true)
-    private float customgear$applyResistances(float amount, DamageSource source) {
+    @ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
+    private float customgear$applyResistances(float amount, ServerLevel level, DamageSource source) {
         return DamageResistanceHandler.modifyIncomingDamage((LivingEntity) (Object) this, source, amount);
     }
 
@@ -34,7 +30,8 @@ public abstract class LivingEntityMixin {
      */
     @Inject(method = "dropAllDeathLoot", at = @At("TAIL"))
     private void customgear$addMobDrops(ServerLevel level, DamageSource source, CallbackInfo ci) {
-        MobDropHandler.onLivingDrops((LivingEntity) (Object) this, source,
-                this.lastHurtByPlayerTime > 0, level::addFreshEntity);
+        LivingEntity self = (LivingEntity) (Object) this;
+        MobDropHandler.onLivingDrops(self, source,
+                self.getLastHurtByPlayerMemoryTime() > 0, level::addFreshEntity);
     }
 }

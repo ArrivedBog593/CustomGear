@@ -4,8 +4,8 @@ import com.github.arrivedbog593.customgear.platform.registration.RegistrationPro
 import com.github.arrivedbog593.customgear.platform.registration.RegistryEntry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,9 +21,9 @@ public class FabricRegistrationFactory implements RegistrationProvider.Factory {
     @Override
     @SuppressWarnings("unchecked")
     public <T> RegistrationProvider<T> create(ResourceKey<? extends Registry<T>> registry, String modId) {
-        Registry<T> target = (Registry<T>) BuiltInRegistries.REGISTRY.get(registry.location());
+        Registry<T> target = (Registry<T>) BuiltInRegistries.REGISTRY.getValue(registry.identifier());
         if (target == null) {
-            throw new IllegalStateException("No registry " + registry.location());
+            throw new IllegalStateException("No registry " + registry.identifier());
         }
         return new Provider<>(target, modId);
     }
@@ -43,7 +43,7 @@ public class FabricRegistrationFactory implements RegistrationProvider.Factory {
         @Override
         @SuppressWarnings("unchecked")
         public <I extends T> RegistryEntry<I> register(String name, Supplier<? extends I> supplier) {
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(modId, name);
+            Identifier id = Identifier.fromNamespaceAndPath(modId, name);
             I value = Registry.register(registry, id, supplier.get());
             Entry<I> entry = new Entry<>(id, value);
             entries.add((RegistryEntry<T>) entry);
@@ -56,7 +56,7 @@ public class FabricRegistrationFactory implements RegistrationProvider.Factory {
         }
     }
 
-    private record Entry<I>(ResourceLocation id, I value) implements RegistryEntry<I> {
+    private record Entry<I>(Identifier id, I value) implements RegistryEntry<I> {
 
         @Override
         public I get() {
@@ -64,7 +64,7 @@ public class FabricRegistrationFactory implements RegistrationProvider.Factory {
         }
 
         @Override
-        public ResourceLocation getId() {
+        public Identifier getId() {
             return id;
         }
     }

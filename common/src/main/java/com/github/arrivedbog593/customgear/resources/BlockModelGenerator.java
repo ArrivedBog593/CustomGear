@@ -6,9 +6,10 @@ import com.github.arrivedbog593.customgear.data.ContainerData;
 import com.github.arrivedbog593.customgear.data.FluidData;
 import com.github.arrivedbog593.customgear.platform.Services;
 import com.github.arrivedbog593.customgear.registry.FluidRegistry;
-import net.minecraft.resources.ResourceLocation;
-import org.slf4j.LoggerFactory;
+import com.google.gson.JsonObject;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -137,43 +138,54 @@ public final class BlockModelGenerator {
             }
         }
 
-        String json = bucketTexture != null ? """
-            {
-              "parent": "minecraft:item/generated",
-              "textures": {
-                "layer0": "%s"
-              }
-            }
-            """.formatted(bucketTexture) : defaultBucketModel(data);
-        pack.addRaw(itemModelLoc(data.id + "_bucket"), json.getBytes(StandardCharsets.UTF_8));
+        String itemId = data.id + "_bucket";
+        if (bucketTexture != null) {
+            String json = """
+                {
+                  "parent": "minecraft:item/generated",
+                  "textures": {
+                    "layer0": "%s"
+                  }
+                }
+                """.formatted(bucketTexture);
+            pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
+            ItemDefinitions.writeOwnModel(pack, itemId);
+        } else {
+            writeDefaultBucket(pack, data, itemId);
+        }
     }
 
     /**
      * A bucket holding this fluid, unless the definition names its own.
      * <p>
      * NEOFORGE draws the fluid's own still sprite inside an empty bucket
-     * through its fluid_container loader, the way mods with their own fluids
-     * do. The fluid comes from the model, and the tint from FluidBucketColors
-     * (the loader's own color handler would ask the item for a fluid
-     * capability a plain BucketItem may not have).
+     * with its fluid_container item model, the way mods with their own
+     * fluids do; it tints it itself, from the fluid the bucket holds (its
+     * fluid capability, which CustomGearNeoForge gives the bucket).
      * <p>
-     * FABRIC has no such loader: an empty bucket plus a mask of the liquid's
-     * shape, layer1. Once baked, the Fabric client's FluidBucketModel draws
-     * the fluid's sprite in the mask's shape. If it cannot, the mask stays,
-     * tinted in FluidBucketColors with the fluid's tint or, for a sprite with
-     * colors of its own, their average: a flat color, but the right one.
+     * FABRIC has no such model: an empty bucket plus a mask of the liquid's
+     * shape, layer1, drawn by the Fabric client's own item model type,
+     * customgear:fluid_bucket (FluidBucketModel), which puts the fluid's
+     * sprite in the mask's shape. If it cannot, the mask stays, colored with
+     * the fluid's tint or, for a sprite with colors of its own, their
+     * average: a flat color, but the right one. Both colors come from the
+     * customgear:fluid_bucket tint source (client.FluidBucketTint), which
+     * reads the live definition.
      */
-    private static String defaultBucketModel(FluidData data) {
+    private static void writeDefaultBucket(PackSink pack, FluidData data, String itemId) {
+        String fluid = NAMESPACE + ":" + data.id;
         if (Services.PLATFORM.hasDynamicBucketModel()) {
-            return """
-                {
-                  "parent": "neoforge:item/bucket",
-                  "loader": "neoforge:fluid_container",
-                  "fluid": "%s:%s"
-                }
-                """.formatted(NAMESPACE, data.id);
+            JsonObject textures = new JsonObject();
+            textures.addProperty("base", "minecraft:item/bucket");
+            textures.addProperty("fluid", "neoforge:item/mask/bucket_fluid");
+            JsonObject model = new JsonObject();
+            model.addProperty("type", "neoforge:fluid_container");
+            model.add("textures", textures);
+            model.addProperty("fluid", fluid);
+            ItemDefinitions.write(pack, itemId, model);
+            return;
         }
-        return """
+        String json = """
             {
               "parent": "minecraft:item/generated",
               "textures": {
@@ -182,6 +194,13 @@ public final class BlockModelGenerator {
               }
             }
             """.formatted(NAMESPACE);
+        pack.addRaw(itemModelLoc(itemId), json.getBytes(StandardCharsets.UTF_8));
+
+        JsonObject model = new JsonObject();
+        model.addProperty("type", FLUID_BUCKET_MODEL);
+        model.addProperty("model", NAMESPACE + ":item/" + itemId);
+        model.addProperty("fluid", fluid);
+        ItemDefinitions.write(pack, itemId, model);
     }
 
     /**
@@ -243,7 +262,7 @@ public final class BlockModelGenerator {
             return;
         }
 
-        pack.addTextureWithMeta(ResourceLocation.fromNamespaceAndPath(
+        pack.addTextureWithMeta(Identifier.fromNamespaceAndPath(
                 NAMESPACE, "textures/block/" + fluidId + "_" + slot + ".png"), texPath.get());
     }
 
@@ -375,6 +394,7 @@ public final class BlockModelGenerator {
             }
             """.formatted(NAMESPACE, blockId);
         pack.addRaw(itemModelLoc(blockId), json.getBytes(StandardCharsets.UTF_8));
+        ItemDefinitions.writeOwnModel(pack, blockId);
     }
 
     public static void generateBlockWithRef(PackSink pack, String blockId, String ref) {
@@ -422,7 +442,7 @@ public final class BlockModelGenerator {
      * A chest generates almost nothing: the block model is never drawn, since
      * the block reports ENTITYBLOCK_ANIMATED. The blockstate still has to exist
      * and point somewhere, or the game logs a missing-model error for every
-     * variant, and the item model is a placeholder until the BEWLR lands.
+     * variant. The item is drawn by its special renderer (writeContainerItem).
      */
     private static void loadChest(PackSink pack, ContainerContentData data) {
         String id = data.id;
@@ -442,27 +462,11 @@ public final class BlockModelGenerator {
         // Particles when the chest breaks come from this model, so it points at
         // a real texture even though its geometry is never drawn: its own
         // particle, else a piece of its texture, else vanilla's oak planks.
-        pack.addRaw(blockModelLoc(id), particleModel(particle(pack, data,
+        String particle = particle(pack, data,
                 ContainerTextures.particleSource(data) != null
-                        ? particleSprite(id) : "minecraft:block/oak_planks")));
-
-        // builtin/entity hands rendering over to the BEWLR. Parenting to the
-        // block model instead would draw the invisible placeholder above.
-        String itemModel = """
-            {
-              "parent": "builtin/entity",
-              "display": {
-                "gui":            { "rotation": [30, 45, 0],  "translation": [0, 0, 0],    "scale": [0.625, 0.625, 0.625] },
-                "ground":         { "rotation": [0, 0, 0],    "translation": [0, 3, 0],    "scale": [0.25, 0.25, 0.25] },
-                "head":           { "rotation": [0, 180, 0],  "translation": [0, 0, 0],    "scale": [1, 1, 1] },
-                "fixed":          { "rotation": [0, 180, 0],  "translation": [0, 0, 0],    "scale": [0.5, 0.5, 0.5] },
-                "thirdperson_righthand": { "rotation": [75, 315, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375] },
-                "firstperson_righthand": { "rotation": [0, 315, 0],  "translation": [0, 0, 0],   "scale": [0.4, 0.4, 0.4] },
-                "firstperson_lefthand":  { "rotation": [0, 315, 0],  "translation": [0, 0, 0],   "scale": [0.4, 0.4, 0.4] }
-              }
-            }
-            """;
-        pack.addRaw(itemModelLoc(id), itemModel.getBytes(StandardCharsets.UTF_8));
+                        ? particleSprite(id) : "minecraft:block/oak_planks");
+        pack.addRaw(blockModelLoc(id), particleModel(particle));
+        writeContainerItem(pack, id, "minecraft:item/template_chest", particle, "chest");
     }
 
     /** A model with no geometry, only the particle a chest or shulker breaks into. */
@@ -521,7 +525,7 @@ public final class BlockModelGenerator {
         java.util.Collections.sort(sources);
 
         String json = "{\n  \"sources\": [\n" + String.join(",\n", sources) + "\n  ]\n}\n";
-        pack.addRaw(ResourceLocation.withDefaultNamespace("atlases/blocks.json"),
+        pack.addRaw(Identifier.withDefaultNamespace("atlases/blocks.json"),
                 json.getBytes(StandardCharsets.UTF_8));
     }
 
@@ -660,25 +664,37 @@ public final class BlockModelGenerator {
 
         // Its own particle, else a piece of the shulker's texture, so a lime
         // shulker breaks into lime bits rather than vanilla's undyed purple.
-        pack.addRaw(blockModelLoc(id), particleModel(particle(pack, data,
+        String particle = particle(pack, data,
                 ContainerTextures.particleSource(data) != null
-                        ? particleSprite(id) : "minecraft:block/shulker_box")));
-        // builtin/entity hands rendering over to the BEWLR. Parenting to the
-        // block model instead would draw the invisible placeholder above.
-        String itemModel = """
+                        ? particleSprite(id) : "minecraft:block/shulker_box");
+        pack.addRaw(blockModelLoc(id), particleModel(particle));
+        writeContainerItem(pack, id, "minecraft:item/template_shulker_box", particle, "shulker");
+    }
+
+    /**
+     * A chest's or shulker's item. Its special renderer (customgear:container,
+     * client.render.ContainerItemRenderer) draws the same mesh and texture as
+     * the placed block. The model is only its "base": how it sits in each view,
+     * from vanilla's own template, and what it breaks into. Parenting to the
+     * block model instead would draw the invisible placeholder the block uses.
+     */
+    private static void writeContainerItem(PackSink pack, String id, String template, String particle,
+                                           String shape) {
+        String json = """
             {
-              "parent": "builtin/entity",
-              "display": {
-                "gui":            { "rotation": [30, 45, 0],  "translation": [0, 0, 0],    "scale": [0.625, 0.625, 0.625] },
-                "ground":         { "rotation": [0, 0, 0],    "translation": [0, 3, 0],    "scale": [0.25, 0.25, 0.25] },
-                "head":           { "rotation": [0, 180, 0],  "translation": [0, 0, 0],    "scale": [1, 1, 1] },
-                "fixed":          { "rotation": [0, 180, 0],  "translation": [0, 0, 0],    "scale": [0.5, 0.5, 0.5] },
-                "thirdperson_righthand": { "rotation": [75, 315, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375] },
-                "firstperson_righthand": { "rotation": [0, 315, 0],  "translation": [0, 0, 0],   "scale": [0.4, 0.4, 0.4] },
-                "firstperson_lefthand":  { "rotation": [0, 315, 0],  "translation": [0, 0, 0],   "scale": [0.4, 0.4, 0.4] }
-              }
+              "parent": "%s",
+              "textures": { "particle": "%s" }
             }
-            """;
-        pack.addRaw(itemModelLoc(id), itemModel.getBytes(StandardCharsets.UTF_8));
+            """.formatted(template, particle);
+        pack.addRaw(itemModelLoc(id), json.getBytes(StandardCharsets.UTF_8));
+
+        JsonObject renderer = new JsonObject();
+        renderer.addProperty("type", CONTAINER_RENDERER);
+        renderer.addProperty("shape", shape);
+        JsonObject special = new JsonObject();
+        special.addProperty("type", "minecraft:special");
+        special.addProperty("base", NAMESPACE + ":item/" + id);
+        special.add("model", renderer);
+        ItemDefinitions.write(pack, id, special);
     }
 }

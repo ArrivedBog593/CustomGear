@@ -1,15 +1,16 @@
 package com.github.arrivedbog593.customgear.registry;
 
 import com.github.arrivedbog593.customgear.data.BlockData;
+import com.github.arrivedbog593.customgear.items.CustomItemProperties;
 import com.github.arrivedbog593.customgear.items.blocks.*;
+import com.github.arrivedbog593.customgear.platform.registration.RegistrationProvider;
+import com.github.arrivedbog593.customgear.platform.registration.RegistryEntry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import com.github.arrivedbog593.customgear.platform.registration.RegistryEntry;
-import com.github.arrivedbog593.customgear.platform.registration.RegistrationProvider;
-import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
 import java.util.List;
@@ -45,7 +46,7 @@ public class BlockRegistry {
             RegistrationProvider.get(Registries.ITEM);
 
     /** blockId → BlockData for runtime lookups */
-    public static final Map<ResourceLocation, BlockData> BLOCK_MAP = new HashMap<>();
+    public static final Map<Identifier, BlockData> BLOCK_MAP = new HashMap<>();
 
     public static void register(List<BlockData> blockList) {
         for (BlockData data : blockList) {
@@ -73,12 +74,13 @@ public class BlockRegistry {
                     new CustomBlockItem(blockHolder.get(), blockItemProps(data)));
             LOGGER.info("[CustomGear] Block registered: {}", data.id);
         }
-        ResourceLocation loc = ResourceLocation.fromNamespaceAndPath("customgear", data.id);
+        Identifier loc = Identifier.fromNamespaceAndPath("customgear", data.id);
         BLOCK_MAP.put(loc, data);
     }
 
     private static Item.Properties blockItemProps(BlockData data) {
-        Item.Properties p = new Item.Properties();
+        // The block's own translation key, as a BlockItem had before 1.21.2.
+        Item.Properties p = CustomItemProperties.of(data.id).useBlockDescriptionPrefix();
         return data.fireResistant ? p.fireResistant() : p;
     }
 
@@ -89,7 +91,7 @@ public class BlockRegistry {
     public static void updateBlockData(List<BlockData> blockList) {
         BLOCK_MAP.clear();
         for (BlockData data : blockList) {
-            BLOCK_MAP.put(ResourceLocation.fromNamespaceAndPath("customgear", data.id), data);
+            BLOCK_MAP.put(Identifier.fromNamespaceAndPath("customgear", data.id), data);
         }
         LOGGER.info("[CustomGear] Updated {} blocks in registry", blockList.size());
     }

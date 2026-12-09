@@ -62,11 +62,16 @@ public class CustomContainerBlockItem extends BlockItem {
     }
 
     @Override
+    @SuppressWarnings("deprecation") // still how an Item adds its own lines
     public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context,
-                                @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
+                                @NotNull net.minecraft.world.item.component.TooltipDisplay display,
+                                @NotNull java.util.function.Consumer<Component> adder,
+                                @NotNull TooltipFlag flag) {
+        List<Component> tooltip = new java.util.ArrayList<>();
+        super.appendHoverText(stack, context, display, adder, flag);
         ContainerContentData d = definition();
         ContainerItemTooltip.appendHint(d, stack, tooltip);
         ContainerItemTooltip.appendContentsHeader(d, stack, tooltip);
+        tooltip.forEach(adder);
     }
 }

@@ -1,16 +1,17 @@
 package com.github.arrivedbog593.customgear.items.containers;
 
-import com.github.arrivedbog593.customgear.platform.Services;
 import com.github.arrivedbog593.customgear.data.ContainerContentData;
 import com.github.arrivedbog593.customgear.data.ContainerData;
 import com.github.arrivedbog593.customgear.data.components.ContainerContents;
 import com.github.arrivedbog593.customgear.items.blocks.CustomBlock;
+import com.github.arrivedbog593.customgear.network.ContainerOpenData;
+import com.github.arrivedbog593.customgear.platform.Services;
 import com.github.arrivedbog593.customgear.registry.ComponentRegistry;
 import com.github.arrivedbog593.customgear.registry.ContainerRegistry;
-import com.github.arrivedbog593.customgear.network.ContainerOpenData;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
@@ -25,10 +26,10 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import org.slf4j.LoggerFactory;
-import org.slf4j.Logger;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -144,44 +145,45 @@ public abstract class CustomContainerBlock extends CustomBlock implements Entity
 
     /**
      * Spills the contents on break, or stores them in the dropped item when the
-     * container keeps them.
+     * container keeps them. Called by the block entity just before the block
+     * goes (CustomContainerBlockEntity.preRemoveSideEffects): since 1.21.5 that
+     * is where a container drops what it holds, and only when the block is
+     * replaced by another, on the server, as onRemove did before.
      * <p>
      * Storing happens HERE and not through a copy_components loot function: that
      * function copies components off the block entity, and this inventory lives
      * in our own component, not on the block entity. Doing it in code also lets
      * the drop carry the exact size the block had.
      */
-    @Override
-    protected void onRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos,
-                            @NotNull BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock())) {
-            if (level.getBlockEntity(pos) instanceof CustomContainerBlockEntity be) {
-                if (container.keepsContents()) {
-                    // Vanilla drops a shulker broken in creative ONLY when it
-                    // holds something; an empty one breaks like any other block.
-                    // The loot table for these is empty, so this is the only
-                    // source, and the rule has to be applied here.
-                    boolean creative = creativeBreaks.remove(pos);
-                    if (!creative || !be.isEmpty()) {
-                        ItemStack drop = new ItemStack(this);
-                        if (!be.isEmpty()) {
-                            drop.set(ComponentRegistry.CONTAINER_CONTENTS.get(),
-                                    be.snapshot());
-                        }
-                        Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), drop);
-                    }
-                    be.clearContent();
-                    creativeBreaks.remove(pos);
-                } else {
-                    // Anything still waiting for the scheduled tick has to come
-                    // out here too: dropContents only walks the container itself.
-                    be.spillOverflow();
-                    Containers.dropContents(level, pos, be);
+    void dropContents(Level level, BlockPos pos, BlockState state, CustomContainerBlockEntity be) {
+        if (container.keepsContents()) {
+            // Vanilla drops a shulker broken in creative ONLY when it
+            // holds something; an empty one breaks like any other block.
+            // The loot table for these is empty, so this is the only
+            // source, and the rule has to be applied here.
+            boolean creative = creativeBreaks.remove(pos);
+            if (!creative || !be.isEmpty()) {
+                ItemStack drop = new ItemStack(this);
+                if (!be.isEmpty()) {
+                    drop.set(ComponentRegistry.CONTAINER_CONTENTS.get(), be.snapshot());
                 }
-                level.updateNeighbourForOutputSignal(pos, this);
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), drop);
             }
-            super.onRemove(state, level, pos, newState, movedByPiston);
+            be.clearContent();
+            creativeBreaks.remove(pos);
+        } else {
+            // Anything still waiting for the scheduled tick has to come
+            // out here too: dropContents only walks the container itself.
+            be.spillOverflow();
+            Containers.dropContents(level, pos, be);
         }
+    }
+
+    /** Comparators around it, after it is gone, as vanilla's containers. */
+    @Override
+    protected void affectNeighborsAfterRemoval(@NotNull BlockState state, @NotNull ServerLevel level,
+                                               @NotNull BlockPos pos, boolean movedByPiston) {
+        Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
 
     /**
@@ -206,7 +208,8 @@ public abstract class CustomContainerBlock extends CustomBlock implements Entity
     }
 
     @Override
-    protected int getAnalogOutputSignal(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos) {
+    protected int getAnalogOutputSignal(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos,
+                                        @NotNull Direction direction) {
         // Same redirection the menu uses: the shell half of a double chest holds
         // nothing, so a comparator against it would read zero forever.
         if (level.getBlockEntity(inventoryPos(state, pos)) instanceof CustomContainerBlockEntity be) {

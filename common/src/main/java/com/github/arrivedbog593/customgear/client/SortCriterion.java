@@ -2,7 +2,7 @@ package com.github.arrivedbog593.customgear.client;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -66,7 +66,7 @@ public enum SortCriterion {
         return stack.getHoverName().getString().toLowerCase(Locale.ROOT);
     }
 
-    private static ResourceLocation registryId(ItemStack stack) {
+    private static Identifier registryId(ItemStack stack) {
         return BuiltInRegistries.ITEM.getKey(stack.getItem());
     }
 

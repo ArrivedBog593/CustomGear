@@ -1,7 +1,5 @@
 # Every placeholder comes from gradle.properties, already escaped for a
 # double-quoted string (see multiloader-loader.gradle): keep them inside "".
-modLoader="javafml"
-loaderVersion="${loader_version_range}"
 license="${mod_license}"
 issueTrackerURL="${mod_issues_url}"
 
@@ -61,13 +59,6 @@ side="BOTH"
 modId="curios"
 type="optional"
 versionRange="[${curios_version},)"
-ordering="AFTER"
-side="BOTH"
-
-[[dependencies.${mod_id}]]
-modId="accessories"
-type="optional"
-versionRange="[${accessories_version},)"
 ordering="AFTER"
 side="BOTH"
 

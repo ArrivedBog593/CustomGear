@@ -1,11 +1,11 @@
 package com.github.arrivedbog593.customgear.util;
 
 import com.github.arrivedbog593.customgear.data.GearData;
+import com.github.arrivedbog593.customgear.platform.Services;
 import com.github.arrivedbog593.customgear.registry.GearRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
-import com.github.arrivedbog593.customgear.platform.Services;
 
 /**
  * Centralizes the two patterns that were copy-pasted across every custom item class:
@@ -28,7 +28,7 @@ public final class GearLookup {
      * which can happen during the first tick after registration.
      */
     public static GearData getGearData(Item item, GearData initialData) {
-        ResourceLocation loc = BuiltInRegistries.ITEM.getKey(item);
+        Identifier loc = BuiltInRegistries.ITEM.getKey(item);
         GearData found = GearRegistry.lookupGear(loc);
         return found != null ? found : initialData;
     }

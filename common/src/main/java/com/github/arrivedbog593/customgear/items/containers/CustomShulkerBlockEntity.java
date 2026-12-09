@@ -95,7 +95,7 @@ public class CustomShulkerBlockEntity extends CustomContainerBlockEntity {
         if (!state.hasProperty(CustomShulkerBlock.FACING)) return;
         Direction facing = state.getValue(CustomShulkerBlock.FACING);
 
-        AABB swept = Shulker.getProgressDeltaAabb(1.0F, facing, progressOld, progress).move(pos);
+        AABB swept = Shulker.getProgressDeltaAabb(1.0F, facing, progressOld, progress, pos.getBottomCenter());
         List<Entity> caught = level.getEntities(null, swept);
         if (caught.isEmpty()) return;
 
@@ -112,7 +112,8 @@ public class CustomShulkerBlockEntity extends CustomContainerBlockEntity {
     public AABB getBoundingBox(BlockState state) {
         Direction facing = state.hasProperty(CustomShulkerBlock.FACING)
                 ? state.getValue(CustomShulkerBlock.FACING) : Direction.UP;
-        return Shulker.getProgressAabb(1.0F, facing, 0.5F * getProgress(1.0F));
+        // In the block's own space, centred on it, as vanilla's shulker box.
+        return Shulker.getProgressAabb(1.0F, facing, 0.5F * getProgress(1.0F), new Vec3(0.5, 0.0, 0.5));
     }
 
     /**

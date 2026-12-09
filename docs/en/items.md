@@ -73,9 +73,9 @@ The tooltip lists both groups when Shift is held.
 ## Accessory Slots
 
 `accessory_slots` lists the slots the item can be worn in: Curios on NeoForge,
-Trinkets on Fabric, Accessories on both. It is the same list backpacks take, and
+Trinkets on Fabric. It is the same list backpacks take, and
 `/customgear reload` applies a change to it. The slot names, how they
-translate between the three mods and how to ask for more slots are in
+translate between the two mods and how to ask for more slots are in
 [Accessory Slots](accessory-slots.md).
 
 ```json
@@ -111,7 +111,7 @@ leaves it as it was.
 | Field               | Type    | Default | Description                                                                 |
 |---------------------|---------|---------|-----------------------------------------------------------------------------|
 | `max_stack_size`    | Int     | 64, or 1 with slots or effects | How many fit in one stack, 1 to 99. See [Stack size](#stack-size) |
-| `accessory_slots`   | List    | empty   | Accessory slots the item can be worn in (Curios, Trinkets or Accessories), each a name or `{slot, size}` |
+| `accessory_slots`   | List    | empty   | Accessory slots the item can be worn in (Curios or Trinkets), each a name or `{slot, size}` |
 | `inventory_effects` | List    | —       | [Effects](common-fields.md#effect-object) while carried or worn             |
 | `worn_effects`      | List    | —       | [Effects](common-fields.md#effect-object) only while worn in an accessory slot |
 

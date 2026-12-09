@@ -1,6 +1,7 @@
 package com.github.arrivedbog593.customgear.items.items;
 
 import com.github.arrivedbog593.customgear.data.ItemData;
+import com.github.arrivedbog593.customgear.items.CustomItemProperties;
 import com.github.arrivedbog593.customgear.registry.ItemRegistry;
 import com.github.arrivedbog593.customgear.util.GearLookup;
 import com.github.arrivedbog593.customgear.util.TooltipHelper;
@@ -31,7 +32,7 @@ public class CustomItem extends Item {
     }
 
     private static Item.Properties buildProps(ItemData data) {
-        Item.Properties p = new Item.Properties().stacksTo(data.effectiveMaxStackSize());
+        Item.Properties p = CustomItemProperties.of(data.id).stacksTo(data.effectiveMaxStackSize());
         return data.fireResistant ? p.fireResistant() : p;
     }
 
@@ -59,14 +60,19 @@ public class CustomItem extends Item {
     }
 
     @Override
+    @SuppressWarnings("deprecation") // still how an Item adds its own lines
     public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context,
-                                @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
+                                @NotNull net.minecraft.world.item.component.TooltipDisplay display,
+                                @NotNull java.util.function.Consumer<Component> adder,
+                                @NotNull TooltipFlag flag) {
+        List<Component> tooltip = new java.util.ArrayList<>();
+        super.appendHoverText(stack, context, display, adder, flag);
         ItemData data = liveData(this, itemData);
         TooltipHelper.addCarriedEffectsTooltip(tooltip, data);
         TooltipHelper.appendMobDrops(data, tooltip);
         if (!TooltipHelper.detailsShown() && TooltipHelper.hasDetails(data)) {
             TooltipHelper.addDetailsHint(tooltip);
         }
+        tooltip.forEach(adder);
     }
 }

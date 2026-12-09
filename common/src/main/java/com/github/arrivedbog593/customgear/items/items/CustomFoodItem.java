@@ -1,21 +1,23 @@
 package com.github.arrivedbog593.customgear.items.items;
 
 import com.github.arrivedbog593.customgear.data.ItemData;
+import com.github.arrivedbog593.customgear.items.CustomItemProperties;
 import com.github.arrivedbog593.customgear.registry.ItemRegistry;
 import com.github.arrivedbog593.customgear.util.TooltipHelper;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import org.slf4j.LoggerFactory;
-import org.slf4j.Logger;
+import net.minecraft.world.item.component.Consumables;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Optional;
@@ -54,7 +56,12 @@ public class CustomFoodItem extends Item {
     }
 
     private static Item.Properties buildProps(ItemData data) {
-        Item.Properties p = new Item.Properties().food(buildFoodProperties(data))
+        // Since 1.21.2 eating is the consumable component: its time is the
+        // one vanilla paces the sounds and particles by. getUseDuration
+        // still reads the live definition, so a reload changes it at once.
+        Item.Properties p = CustomItemProperties.of(data.id)
+                .food(buildFoodProperties(data),
+                        Consumables.defaultFood().consumeSeconds(useTicks(data) / 20f).build())
                 .stacksTo(data.effectiveMaxStackSize());
         return data.fireResistant ? p.fireResistant() : p;
     }
@@ -71,7 +78,7 @@ public class CustomFoodItem extends Item {
                 .saturationModifier(data.saturation);
 
         if (data.alwaysEdible) builder.alwaysEdible();
-        if (data.fastFood)     builder.fast();
+        // fast_food is the eating time now (useTicks), not a food property.
 
         // Effects are NOT baked here: they are applied from live data in
         // finishUsingItem so /customgear reload can change them without a restart
@@ -88,9 +95,9 @@ public class CustomFoodItem extends Item {
             return null;
         }
         try {
-            ResourceLocation rl = ResourceLocation.parse(effectData.effect);
+            Identifier rl = Identifier.parse(effectData.effect);
             Optional<Holder.Reference<MobEffect>> holder =
-                    BuiltInRegistries.MOB_EFFECT.getHolder(rl);
+                    BuiltInRegistries.MOB_EFFECT.get(rl);
             if (holder.isEmpty()) {
                 LOGGER.warn("[CustomGear] Food effect not found in registry: '{}' — skipping",
                         effectData.effect);
@@ -107,17 +114,23 @@ public class CustomFoodItem extends Item {
 
     @Override
     public int getUseDuration(@NotNull ItemStack stack, @NotNull LivingEntity entity) {
-        ItemData data = liveData();
+        return useTicks(liveData());
+    }
+
+    /** eat_duration in seconds, or vanilla's times: 16 ticks for fast food (dried kelp), 32 otherwise. */
+    private static int useTicks(ItemData data) {
         if (data.eatDuration >= 0) return (int)(data.eatDuration * 20);
         return data.fastFood ? 16 : 32;
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack,
-                                @NotNull Item.TooltipContext context,
-                                @NotNull List<Component> tooltipComponents,
+    @SuppressWarnings("deprecation") // still how an Item adds its own lines
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context,
+                                @NotNull net.minecraft.world.item.component.TooltipDisplay display,
+                                @NotNull java.util.function.Consumer<Component> adder,
                                 @NotNull net.minecraft.world.item.TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltipComponents, flag);
+        List<Component> tooltipComponents = new java.util.ArrayList<>();
+        super.appendHoverText(stack, context, display, adder, flag);
         ItemData live = ItemRegistry.ITEM_MAP.get(BuiltInRegistries.ITEM.getKey(this));
         ItemData data = live != null ? live : itemData;
         TooltipHelper.addFoodEffectsTooltip(tooltipComponents, data);
@@ -126,6 +139,7 @@ public class CustomFoodItem extends Item {
         if (!TooltipHelper.detailsShown() && TooltipHelper.hasDetails(data)) {
             TooltipHelper.addDetailsHint(tooltipComponents);
         }
+        tooltipComponents.forEach(adder);
     }
 
     @Override

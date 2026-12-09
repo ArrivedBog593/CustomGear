@@ -1,14 +1,15 @@
 package com.github.arrivedbog593.customgear;
 
+import com.github.arrivedbog593.customgear.items.CustomItemProperties;
 import com.github.arrivedbog593.customgear.platform.Services;
+import com.github.arrivedbog593.customgear.platform.registration.RegistrationProvider;
+import com.github.arrivedbog593.customgear.platform.registration.RegistryEntry;
 import com.github.arrivedbog593.customgear.registry.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import com.github.arrivedbog593.customgear.platform.registration.RegistryEntry;
-import com.github.arrivedbog593.customgear.platform.registration.RegistrationProvider;
 
 public class CustomGearTab {
 
@@ -25,7 +26,7 @@ public class CustomGearTab {
             RegistrationProvider.get(Registries.ITEM);
 
     public static final RegistryEntry<Item> TAB_ICON =
-            ICON.register("tab_icon", () -> new Item(new Item.Properties()));
+            ICON.register("tab_icon", () -> new Item(CustomItemProperties.of("tab_icon")));
 
     public static void register() {
         TABS.register("customgear_tab", () -> Services.PLATFORM.creativeTabBuilder()

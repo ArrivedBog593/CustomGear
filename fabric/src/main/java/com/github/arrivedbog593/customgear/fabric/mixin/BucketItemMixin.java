@@ -4,7 +4,7 @@ import com.github.arrivedbog593.customgear.items.fluids.CustomFluid;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -29,11 +29,11 @@ public abstract class BucketItemMixin {
     private Fluid content;
 
     @Inject(method = "playEmptySound", at = @At("HEAD"), cancellable = true)
-    private void customgear$lavaLikeSound(@Nullable Player player, LevelAccessor level, BlockPos pos,
+    private void customgear$lavaLikeSound(@Nullable LivingEntity entity, LevelAccessor level, BlockPos pos,
                                           CallbackInfo ci) {
         if (content instanceof CustomFluid fluid && fluid.isLavaLike()) {
-            level.playSound(player, pos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 1.0F, 1.0F);
-            level.gameEvent(player, GameEvent.FLUID_PLACE, pos);
+            level.playSound(entity, pos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.gameEvent(entity, GameEvent.FLUID_PLACE, pos);
             ci.cancel();
         }
     }

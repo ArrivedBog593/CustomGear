@@ -1,15 +1,16 @@
 package com.github.arrivedbog593.customgear.items.containers;
 
-import com.github.arrivedbog593.customgear.platform.Services;
 import com.github.arrivedbog593.customgear.data.ContainerContentData;
 import com.github.arrivedbog593.customgear.menu.CustomContainerMenu;
 import com.github.arrivedbog593.customgear.network.ContainerOpenData;
+import com.github.arrivedbog593.customgear.platform.Services;
 import com.github.arrivedbog593.customgear.registry.ContainerRegistry;
 import com.github.arrivedbog593.customgear.util.LiveNames;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
@@ -18,7 +19,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -53,18 +53,18 @@ public class CustomBackpackItem extends Item {
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level,
-                                                           @NotNull Player player,
-                                                           @NotNull InteractionHand hand) {
+    public @NotNull InteractionResult use(@NotNull Level level,
+                                         @NotNull Player player,
+                                         @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (level.isClientSide()) return InteractionResultHolder.success(stack);
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
 
         BackpackAnchor anchor = hand == InteractionHand.OFF_HAND
                 ? new BackpackAnchor.Offhand()
-                : new BackpackAnchor.InventorySlot(player.getInventory().selected);
+                : new BackpackAnchor.InventorySlot(player.getInventory().getSelectedSlot());
 
         open(player, anchor, stack);
-        return InteractionResultHolder.consume(stack);
+        return InteractionResult.CONSUME;
     }
 
     /**
@@ -115,10 +115,15 @@ public class CustomBackpackItem extends Item {
     }
 
     @Override
+    @SuppressWarnings("deprecation") // still how an Item adds its own lines
     public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context,
-                                @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
+                                @NotNull net.minecraft.world.item.component.TooltipDisplay display,
+                                @NotNull java.util.function.Consumer<Component> adder,
+                                @NotNull TooltipFlag flag) {
+        List<Component> tooltip = new java.util.ArrayList<>();
+        super.appendHoverText(stack, context, display, adder, flag);
         ContainerItemTooltip.appendHint(data, stack, tooltip);
         ContainerItemTooltip.appendContentsHeader(data, stack, tooltip);
+        tooltip.forEach(adder);
     }
 }

@@ -34,7 +34,7 @@ public abstract class LivingEntityFluidMixin {
     protected abstract float getWaterSlowDown();
 
     @Shadow
-    protected abstract boolean isAffectedByFluids();
+    public abstract boolean isAffectedByFluids();
 
     /**
      * The "swim", "lava" or "sink" movement, in the place vanilla's travel
@@ -44,7 +44,7 @@ public abstract class LivingEntityFluidMixin {
     @Inject(method = "travel", at = @At("HEAD"), cancellable = true)
     private void customgear$moveInModFluid(Vec3 travelVector, CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
-        if (!self.isControlledByLocalInstance() || self.isInWater() || self.isInLava()
+        if (!self.isLocalInstanceAuthoritative() || self.isInWater() || self.isInLava()
                 || !isAffectedByFluids()) {
             return;
         }
@@ -106,8 +106,8 @@ public abstract class LivingEntityFluidMixin {
     }
 
     /** A fall that reaches a mod fluid's floor within one tick (see FluidPhysics). */
-    @ModifyVariable(method = "causeFallDamage", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-    private float customgear$landInModFluid(float fallDistance) {
-        return FluidPhysics.fallDistanceOnLanding((LivingEntity) (Object) this, fallDistance);
+    @ModifyVariable(method = "causeFallDamage", at = @At("HEAD"), argsOnly = true)
+    private double customgear$landInModFluid(double fallDistance) {
+        return FluidPhysics.fallDistanceOnLanding((LivingEntity) (Object) this, (float) fallDistance);
     }
 }

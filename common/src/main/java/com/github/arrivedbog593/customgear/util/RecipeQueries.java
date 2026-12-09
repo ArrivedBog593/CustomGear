@@ -5,15 +5,18 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
-import org.slf4j.LoggerFactory;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -28,8 +31,8 @@ import java.util.Set;
  * recipe_patch's remove-by-item, so the command always shows exactly what a
  * patch would match.
  * <p>
- * A recipe has at most one MAIN output: what it reports through
- * {@code getResultItem}. Machines with several outputs (Create's crushing,
+ * A recipe has at most one MAIN output: what it reports through its
+ * {@code display()} (getResultItem before 1.21.2). Machines with several outputs (Create's crushing,
  * Mekanism's sawmill) report only the first, so the rest — SECONDARY outputs —
  * are found by encoding the recipe back to JSON and reading its output fields.
  * A recipe that reports nothing (Mekanism's sawmill and reaction chamber)
@@ -91,34 +94,43 @@ public final class RecipeQueries {
     }
 
     /** The recipe type's id, e.g. minecraft:smelting or create:crushing. */
-    public static ResourceLocation typeId(RecipeHolder<?> holder) {
-        ResourceLocation id = BuiltInRegistries.RECIPE_TYPE.getKey(holder.value().getType());
-        return id != null ? id : ResourceLocation.withDefaultNamespace("unknown");
+    public static Identifier typeId(RecipeHolder<?> holder) {
+        Identifier id = BuiltInRegistries.RECIPE_TYPE.getKey(holder.value().getType());
+        return id != null ? id : Identifier.withDefaultNamespace("unknown");
     }
 
     // ── Internals ─────────────────────────────────────────────────────────────
 
     private static final Comparator<RecipeHolder<?>> ORDER =
             Comparator.<RecipeHolder<?>, String>comparing(h -> typeId(h).toString())
-                    .thenComparing(h -> h.id().toString());
+                    .thenComparing(h -> h.id().identifier().toString());
 
-    /** What the recipe reports as its result, or an empty stack when it can't or won't say. */
+    /**
+     * What the recipe reports as its result, or an empty stack when it can't or
+     * won't say: the first of its displays (what the recipe book shows) whose
+     * result resolves to an item. A recipe with no display — special ones, and
+     * other mods' that leave it out — says nothing, as one whose
+     * getResultItem gave nothing did before 1.21.2.
+     */
     public static ItemStack reportedResult(RecipeHolder<?> holder, HolderLookup.Provider registries) {
         try {
-            ItemStack result = holder.value().getResultItem(registries);
-            // Declared non-null, but this runs on every mod's recipes and one broken
-            // mod returning null must not take the command and recipe_patch down.
-            //noinspection ConstantValue
-            return result == null ? ItemStack.EMPTY : result;
+            ContextMap context = new ContextMap.Builder()
+                    .withParameter(SlotDisplayContext.REGISTRIES, registries)
+                    .create(SlotDisplayContext.CONTEXT);
+            for (RecipeDisplay display : holder.value().display()) {
+                ItemStack result = display.result().resolveForFirstStack(context);
+                if (!result.isEmpty()) return result;
+            }
+            return ItemStack.EMPTY;
         } catch (Exception e) {
             // Some mods build the result from the crafting input and throw without one.
-            LOGGER.debug("[CustomGear] Recipe {} did not report a result: {}", holder.id(), e.toString());
+            LOGGER.debug("[CustomGear] Recipe {} did not report a result: {}", holder.id().identifier(), e.toString());
             return ItemStack.EMPTY;
         }
     }
 
     private static boolean isVanillaSerializer(RecipeHolder<?> holder) {
-        ResourceLocation id = BuiltInRegistries.RECIPE_SERIALIZER.getKey(holder.value().getSerializer());
+        Identifier id = BuiltInRegistries.RECIPE_SERIALIZER.getKey(holder.value().getSerializer());
         return id != null && id.getNamespace().equals("minecraft");
     }
 
@@ -151,7 +163,7 @@ public final class RecipeQueries {
                     .result().orElse(null);
             if (json != null && json.isJsonObject()) collectFields(json.getAsJsonObject(), false, false, out);
         } catch (Exception e) {
-            LOGGER.debug("[CustomGear] Recipe {} could not be read as JSON: {}", holder.id(), e.toString());
+            LOGGER.debug("[CustomGear] Recipe {} could not be read as JSON: {}", holder.id().identifier(), e.toString());
         }
         return out;
     }
@@ -199,7 +211,7 @@ public final class RecipeQueries {
     }
 
     private static void addItem(String id, boolean secondary, JsonOutputs out) {
-        ResourceLocation location = ResourceLocation.tryParse(id);
+        Identifier location = Identifier.tryParse(id);
         if (location == null) return;
         BuiltInRegistries.ITEM.getOptional(location)
                 .filter(item -> item != Items.AIR)

@@ -2,6 +2,7 @@ package com.github.arrivedbog593.customgear.registry;
 
 import com.github.arrivedbog593.customgear.Constants;
 import com.github.arrivedbog593.customgear.data.FluidData;
+import com.github.arrivedbog593.customgear.items.CustomItemProperties;
 import com.github.arrivedbog593.customgear.items.fluids.CustomBucketItem;
 import com.github.arrivedbog593.customgear.items.fluids.CustomFluid;
 import com.github.arrivedbog593.customgear.platform.Services;
@@ -9,7 +10,7 @@ import com.github.arrivedbog593.customgear.platform.registration.RegistrationPro
 import com.github.arrivedbog593.customgear.platform.registration.RegistryEntry;
 import com.github.arrivedbog593.customgear.resources.TextureRef;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -23,6 +24,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Registers fluids loaded from JSON.
@@ -45,7 +47,7 @@ public class FluidRegistry {
     public static final RegistrationProvider<Item> FLUID_BUCKETS =
             RegistrationProvider.get(Registries.ITEM);
 
-    public static final Map<ResourceLocation, FluidData> FLUID_MAP = new HashMap<>();
+    public static final Map<Identifier, FluidData> FLUID_MAP = new HashMap<>();
 
     /** Every registered fluid, for the client to attach its rendering to. */
     public static final List<RegisteredFluid> REGISTERED = new ArrayList<>();
@@ -56,10 +58,10 @@ public class FluidRegistry {
                                   RegistryEntry<LiquidBlock> block,
                                   CustomFluid.Properties properties) {}
 
-    private static final ResourceLocation WATER_STILL =
-            ResourceLocation.withDefaultNamespace("block/water_still");
-    private static final ResourceLocation WATER_FLOW =
-            ResourceLocation.withDefaultNamespace("block/water_flow");
+    private static final Identifier WATER_STILL =
+            Identifier.withDefaultNamespace("block/water_still");
+    private static final Identifier WATER_FLOW =
+            Identifier.withDefaultNamespace("block/water_flow");
     /** Vanilla's default water color, before biomes. */
     private static final int WATER_BLUE = 0xFF3F76E4;
 
@@ -98,7 +100,7 @@ public class FluidRegistry {
     }
 
     private static Item.Properties bucketProps(FluidData data) {
-        Item.Properties p = new Item.Properties()
+        Item.Properties p = CustomItemProperties.of(data.id + "_bucket")
                 .craftRemainder(Items.BUCKET)
                 .stacksTo(1);
         return data.fireResistant ? p.fireResistant() : p;
@@ -106,11 +108,11 @@ public class FluidRegistry {
 
     // ── Rendering, read by each loader's client setup ───────────────────────
 
-    public static ResourceLocation resolveStillTexture(FluidData data) {
+    public static Identifier resolveStillTexture(FluidData data) {
         return resolveFluidTexture(data, "still", WATER_STILL);
     }
 
-    public static ResourceLocation resolveFlowingTexture(FluidData data) {
+    public static Identifier resolveFlowingTexture(FluidData data) {
         return resolveFluidTexture(data, "flowing", WATER_FLOW);
     }
 
@@ -132,7 +134,7 @@ public class FluidRegistry {
     private static boolean drawsWaterSprite(FluidData data) {
         String still = data.texture != null && data.texture.refs != null
                 ? data.texture.refs.get("still") : null;
-        return still == null || WATER_STILL.equals(ResourceLocation.tryParse(still));
+        return still == null || Objects.equals(WATER_STILL, Identifier.tryParse(still));
     }
 
     /**
@@ -143,15 +145,15 @@ public class FluidRegistry {
      * addressed. A file was copied into the pack by the generator, so it is
      * referenced by the name derived from the id.
      */
-    private static ResourceLocation resolveFluidTexture(FluidData data, String slot,
-                                                        ResourceLocation fallback) {
+    private static Identifier resolveFluidTexture(FluidData data, String slot,
+                                                        Identifier fallback) {
         String value = data.texture != null && data.texture.refs != null
                 ? data.texture.refs.get(slot) : null;
         if (value == null) return fallback;
 
         return switch (TextureRef.kindOf(value)) {
             case REFERENCE -> {
-                ResourceLocation parsed = ResourceLocation.tryParse(value);
+                Identifier parsed = Identifier.tryParse(value);
                 yield parsed != null ? parsed : fallback;
             }
             case FILE -> Constants.id("block/" + data.id + "_" + slot);

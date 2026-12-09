@@ -3,8 +3,8 @@ package com.github.arrivedbog593.customgear.neoforge.platform;
 import com.github.arrivedbog593.customgear.platform.registration.RegistrationProvider;
 import com.github.arrivedbog593.customgear.platform.registration.RegistryEntry;
 import net.minecraft.core.Registry;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -69,7 +69,7 @@ public class NeoForgeRegistrationFactory implements RegistrationProvider.Factory
         }
 
         @Override
-        public ResourceLocation getId() {
+        public Identifier getId() {
             return holder.getId();
         }
     }

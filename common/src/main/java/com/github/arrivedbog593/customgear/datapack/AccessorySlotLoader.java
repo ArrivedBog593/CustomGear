@@ -4,7 +4,6 @@ import com.github.arrivedbog593.customgear.data.AccessorySlotEntry;
 import com.github.arrivedbog593.customgear.data.AccessorySlots;
 import com.github.arrivedbog593.customgear.data.ContainerContentData;
 import com.github.arrivedbog593.customgear.data.ItemData;
-import com.github.arrivedbog593.customgear.platform.Services;
 import com.github.arrivedbog593.customgear.resources.PackSink;
 import com.github.arrivedbog593.customgear.resources.TextureLoader;
 import com.github.arrivedbog593.customgear.resources.TextureRef;
@@ -12,7 +11,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,16 +27,16 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * Wires backpacks and worn items into the accessory mods: Curios (NeoForge),
- * Trinkets (Fabric) and Accessories (both). For each, which slots the player
- * gets and which items fit in them.
+ * Wires backpacks and worn items into the accessory mods: Curios (NeoForge)
+ * and Trinkets (Fabric). For each, which slots the player gets and which
+ * items fit in them.
  * <p>
- * DATAPACK, NOT CODE. All three accept either an item implementing their API
+ * DATAPACK, NOT CODE. Both accept either an item implementing their API
  * or datapack files, and the datapack route keeps every reference to an API
- * out of the item — which matters because all are optional. It also means a
+ * out of the item — which matters because both are optional. It also means a
  * pack author declares this in JSON like everything else.
  * <p>
- * CURIOS AND TRINKETS take two files each, and both are needed. Each mod
+ * EACH MOD takes two files, and both are needed. Each mod
  * DEFINES its preset slots but enables none of them, so without the second
  * file the first has nowhere to appear:
  * <ul>
@@ -50,13 +49,7 @@ import java.util.TreeSet;
  * lacks it: {@code data/customgear/curios/slots/<slot>.json} and
  * {@code data/trinkets/slots/<group>/<slot>.json} (see {@link AccessorySlots}).
  * <p>
- * ACCESSORIES only takes the tag, {@code data/accessories/tags/item/<slot>.json}:
- * its twelve slots are given to every player already. Its sizes cannot be
- * asked for in data without lowering or overshooting another mod's, so they
- * are kept here ({@link #accessoriesMinimums}) and applied in game by the
- * accessory helper.
- * <p>
- * Every mod's files are emitted on both loaders, installed or not. Files
+ * Both mods' files are emitted on both loaders, installed or not. Files
  * nobody reads cost nothing, and generating them conditionally would make the
  * pack differ between installs for no gain.
  */
@@ -69,18 +62,7 @@ public final class AccessorySlotLoader {
     // triggers: the files are data, so the command sees them change and runs
     // it. Curios also needs CuriosCompat's nudge on NeoForge (see there).
 
-    /**
-     * Accessories slot → the fewest the player should have, from the last
-     * load. Read by the accessory helper whenever it tops a player up.
-     */
-    private static volatile Map<String, Integer> accessoriesMinimums = Map.of();
-
     private AccessorySlotLoader() {}
-
-    /** Accessories slot → the fewest the player should have (see the class doc). */
-    public static Map<String, Integer> accessoriesMinimums() {
-        return accessoriesMinimums;
-    }
 
     /**
      * @param items plain items and food with their own accessory_slots
@@ -90,21 +72,9 @@ public final class AccessorySlotLoader {
                                List<ContainerContentData> containers, List<ItemData> items) {
         // Sorted: the pack must not depend on the order definitions happened
         // to load in.
-        // Accessories' compatibility layer would turn a Trinkets slot it does
-        // not know into a second generic slot, so with it installed
-        // trinket/trinket is not created on Trinkets. It brings its own "pocket"
-        // only from its Curios module, which runs when "curios" is loaded
-        // (not on Fabric): then this mod does not create pocket either.
-        // Known here because the pack is generated in game, on the install
-        // that will read it.
-        boolean compatLayer = Services.PLATFORM.isModLoaded("accessories_compat_layer")
-                || Services.PLATFORM.isModLoaded("tclayer")
-                || Services.PLATFORM.isModLoaded("cclayer");
-        boolean layerPocket = compatLayer && Services.PLATFORM.isModLoaded("curios");
-        Slots out = new Slots(new TreeSet<>(), new TreeSet<>(), new TreeSet<>(),
-                new TreeMap<>(), new TreeMap<>(), new TreeMap<>(), new TreeMap<>(), new TreeSet<>(),
-                new TreeMap<>(), new TreeMap<>(),
-                compatLayer, layerPocket);
+        Slots out = new Slots(new TreeSet<>(), new TreeSet<>(),
+                new TreeMap<>(), new TreeMap<>(), new TreeMap<>(), new TreeSet<>(),
+                new TreeMap<>(), new TreeMap<>());
 
         for (ContainerContentData data : containers) {
             if (data.container == null) continue;
@@ -117,24 +87,21 @@ public final class AccessorySlotLoader {
         // Under OUR namespace for Curios, which scans every namespace for these;
         // under trinkets' for Trinkets, where its loader looks.
         writeEntitySlots(pack, out.curios(), "minecraft:player",
-                ResourceLocation.fromNamespaceAndPath("customgear", "curios/entities/entities.json"));
+                Identifier.fromNamespaceAndPath("customgear", "curios/entities/entities.json"));
         writeEntitySlots(pack, out.trinkets(), "player",
-                ResourceLocation.fromNamespaceAndPath("trinkets", "entities/customgear.json"));
+                Identifier.fromNamespaceAndPath("trinkets", "entities/customgear.json"));
 
         addGenericTags(tags, out);
 
         Set<String> created = new TreeSet<>();
         writeCuriosSlots(pack, out, created);
         writeTrinketsSlots(pack, out, created);
-        writeAccessoriesSlots(pack, out, created);
         writeSlotNames(pack, out);
-        accessoriesMinimums = Map.copyOf(out.accessoriesSizes());
 
-        if (!out.curios().isEmpty() || !out.trinkets().isEmpty() || !out.accessories().isEmpty()) {
-            LOGGER.info("[CustomGear] Gave the player accessory slots — Curios: {}; Trinkets: {}; Accessories: {}",
+        if (!out.curios().isEmpty() || !out.trinkets().isEmpty()) {
+            LOGGER.info("[CustomGear] Gave the player accessory slots — Curios: {}; Trinkets: {}",
                     describe(out.curios(), out.curiosSizes()),
-                    describe(out.trinkets(), out.trinketsSizes()),
-                    describe(out.accessories(), out.accessoriesSizes()));
+                    describe(out.trinkets(), out.trinketsSizes()));
         }
         if (!created.isEmpty()) {
             LOGGER.info("[CustomGear] Created the accessory slots these mods do not ship: {}",
@@ -144,17 +111,15 @@ public final class AccessorySlotLoader {
 
     /**
      * What one load collects, so the per-item step takes one argument and not
-     * twelve. {@code names}: language file ("curios:lang/en_us.json") → key → text.
+     * eight. {@code names}: language file ("curios:lang/en_us.json") → key → text.
      * {@code namedTrinkets}: Trinkets slots a pack invents and names.
      * {@code curiosIcons}, {@code trinketsIcons}: slot → the icon its entry
      * gives, resolved (see resolveIcon).
      */
-    private record Slots(Set<String> curios, Set<String> trinkets, Set<String> accessories,
+    private record Slots(Set<String> curios, Set<String> trinkets,
                          Map<String, Integer> curiosSizes, Map<String, Integer> trinketsSizes,
-                         Map<String, Integer> accessoriesSizes,
-                         Map<ResourceLocation, Map<String, String>> names, Set<String> namedTrinkets,
-                         Map<String, String> curiosIcons, Map<String, String> trinketsIcons,
-                         boolean compatLayer, boolean layerPocket) {}
+                         Map<Identifier, Map<String, String>> names, Set<String> namedTrinkets,
+                         Map<String, String> curiosIcons, Map<String, String> trinketsIcons) {}
 
     /**
      * Puts one item in each mod's tag for every slot it declares, and records
@@ -163,64 +128,47 @@ public final class AccessorySlotLoader {
      * A size is a minimum, merged with Math.max: across our own items here, and
      * against other mods by Curios and Trinkets themselves, which both keep the
      * largest size declared for a slot unless a file says "replace".
-     * Accessories gets it in game instead (see the class doc).
      * <p>
      * ONE CURIOS SLOT, TWO TRINKETS SLOTS. Curios' ring, hands and bracelet
      * belong to no hand; Trinkets has one of each per hand. The player gets as
      * many in total as on Curios, the main hand first: no size or 1 is the
      * main hand only, 2 is one per hand, 3 is two and one. The item still goes
      * in the tags of both hands, so it fits a slot another mod gives the off
-     * hand. Accessories, like Curios, has one slot for both hands.
+     * hand.
      */
     private static void addSlots(PackSink pack, TagFileBuilder tags, String id, List<AccessorySlotEntry> entries,
                                  Slots out) {
         for (AccessorySlotEntry entry : entries) {
             if (entry == null) continue;
             String slot = entry.slot();
-            if (slot == null || slot.isBlank() || AccessorySlots.isMalformed(slot)) continue;
+            if (slot == null || slot.isBlank() || AccessorySlots.isMalformed(slot)
+                    || AccessorySlots.isNamespaced(slot)) continue;
             Integer size = entry.size() != null && entry.size() >= 1 ? entry.size() : null;
 
-            // Declaring the generic slot means "fits every slot", on every mod:
+            // Declaring the generic slot means "fits every slot", on both mods:
             // Curios' curios:curio already does that (its tag validator takes
-            // a slot's own tag or curio's), and Trinkets and Accessories have
-            // a tag that does the same. The generic slot's own tag is still
-            // written below, so the slot itself exists and takes the item.
-            if (AccessorySlots.GENERIC_ACCESSORIES.equals(AccessorySlots.toAccessories(slot))) {
-                tags.add("item", ResourceLocation.parse(AccessorySlots.WILDCARD_TRINKETS),
-                        "customgear:" + id, true);
-                tags.add("item", ResourceLocation.parse(AccessorySlots.WILDCARD_ACCESSORIES),
+            // a slot's own tag or curio's), and Trinkets has a tag that does
+            // the same. The generic slot's own tag is still written below, so
+            // the slot itself exists and takes the item.
+            if (AccessorySlots.GENERIC_CURIOS.equals(AccessorySlots.toCurios(slot))) {
+                tags.add("item", Identifier.parse(AccessorySlots.WILDCARD_TRINKETS),
                         "customgear:" + id, true);
             }
 
             String curios = AccessorySlots.toCurios(slot);
             if (curios != null) {
                 out.curios().add(curios);
-                tags.add("item", ResourceLocation.fromNamespaceAndPath("curios", curios),
+                tags.add("item", Identifier.fromNamespaceAndPath("curios", curios),
                         "customgear:" + id, true);
                 if (size != null) out.curiosSizes().merge(curios, size, Math::max);
             }
 
-            String accessories = AccessorySlots.toAccessories(slot);
-            if (accessories != null) {
-                out.accessories().add(accessories);
-                // An Accessories slot from another mod can carry a namespace
-                // ("aether:ring"); its tag lives under that namespace.
-                ResourceLocation tag = accessories.contains(":")
-                        ? ResourceLocation.parse(accessories)
-                        : ResourceLocation.fromNamespaceAndPath("accessories", accessories);
-                tags.add("item", tag, "customgear:" + id, true);
-                if (size != null) out.accessoriesSizes().merge(accessories, size, Math::max);
-            }
-
             // In Curios' order of hands: main hand first (see the method doc).
             List<String> trinketsSlots = AccessorySlots.toTrinkets(slot);
-            if (out.compatLayer() && trinketsSlots.contains(AccessorySlots.GENERIC_TRINKETS)) {
-                trinketsSlots = List.of(); // the layer's pocket stands for it (see loadAll)
-            }
             int hands = trinketsSlots.size();
             for (int i = 0; i < hands; i++) {
                 String trinkets = trinketsSlots.get(i);
-                tags.add("item", ResourceLocation.fromNamespaceAndPath("trinkets", trinkets),
+                tags.add("item", Identifier.fromNamespaceAndPath("trinkets", trinkets),
                         "customgear:" + id, true);
                 if (size == null) {
                     if (i == 0) out.trinkets().add(trinkets);
@@ -232,9 +180,9 @@ public final class AccessorySlotLoader {
                 out.trinketsSizes().merge(trinkets, share, Math::max);
             }
 
-            // Known slots already have a name in all three (UniversalParser warns).
+            // Known slots already have a name in both (UniversalParser warns).
             if (entry.names() != null && !AccessorySlots.isKnown(slot)) {
-                addNames(id, slot, entry.names(), curios, trinketsSlots, accessories, out);
+                addNames(id, slot, entry.names(), curios, trinketsSlots, out);
             }
             // Only a size makes this mod write the slot, so only then an icon
             // (UniversalParser warns otherwise).
@@ -251,8 +199,7 @@ public final class AccessorySlotLoader {
     /**
      * The name of a slot the pack invents, under the language key each mod
      * draws it with: Curios {@code curios.identifier.<slot>} (without one it
-     * shows the id, capitalized), Trinkets {@code trinkets.slot.<group>.<slot>}
-     * and Accessories {@code accessories.slot.<slot>}, with ':' as '.'.
+     * shows the id, capitalized) and Trinkets {@code trinkets.slot.<group>.<slot>}.
      * <p>
      * The one place a name goes through a language file: the mods draw these
      * themselves, so a literal from the JSON cannot reach them. The text still
@@ -260,29 +207,18 @@ public final class AccessorySlotLoader {
      * differently, the first one loaded wins.
      */
     private static void addNames(String id, String slot, Map<String, String> names, @Nullable String curios,
-                                 List<String> trinketsSlots, @Nullable String accessories, Slots out) {
+                                 List<String> trinketsSlots, Slots out) {
         List<String[]> keys = new ArrayList<>(); // {namespace, key}
         if (curios != null) keys.add(new String[]{"curios", "curios.identifier." + curios});
         for (String trinkets : trinketsSlots) {
             keys.add(new String[]{"trinkets", "trinkets.slot." + trinkets.replace('/', '.')});
-            // Accessories' compatibility layer turns a Trinkets slot it does not
-            // know into the Accessories slot "trinket_group_<group>-<slot>"
-            // (TrinketsWrappingUtils.trinketsToAccessories_SlotEither), named
-            // by that slot's own key. Written always: without the layer nobody
-            // reads it.
-            String[] groupAndSlot = trinkets.split("/", 2);
-            keys.add(new String[]{"accessories", "accessories.slot.trinket_group_"
-                    + groupAndSlot[0] + "-" + groupAndSlot[1]});
             out.namedTrinkets().add(trinkets);
-        }
-        if (accessories != null) {
-            keys.add(new String[]{"accessories", "accessories.slot." + accessories.replace(':', '.')});
         }
         names.forEach((lang, text) -> {
             if (lang == null || text == null) return;
             String code = lang.toLowerCase(java.util.Locale.ROOT);
             for (String[] key : keys) {
-                ResourceLocation file = ResourceLocation.fromNamespaceAndPath(key[0], "lang/" + code + ".json");
+                Identifier file = Identifier.fromNamespaceAndPath(key[0], "lang/" + code + ".json");
                 String previous = out.names().computeIfAbsent(file, f -> new TreeMap<>()).putIfAbsent(key[1], text);
                 if (previous != null && !previous.equals(text)) {
                     LOGGER.warn("[CustomGear] Item '{}': slot '{}' is already named \"{}\" in {} by "
@@ -319,8 +255,8 @@ public final class AccessorySlotLoader {
                             + "folder or any pack zip: {}", id, slot, value);
                     return null;
                 }
-                String name = "custom_" + slot.replace('/', '_').replace(':', '_');
-                pack.addTexture(ResourceLocation.fromNamespaceAndPath("customgear",
+                String name = "custom_" + slot.replace('/', '_');
+                pack.addTexture(Identifier.fromNamespaceAndPath("customgear",
                         "textures/gui/slots/curios/" + name + ".png"), path.get());
                 return "customgear:gui/slots/curios/" + name;
             }
@@ -365,7 +301,7 @@ public final class AccessorySlotLoader {
                 root.addProperty("icon", out.curiosIcons().get(slot));
             }
             if (size != null) root.addProperty("size", size);
-            write(pack, ResourceLocation.fromNamespaceAndPath("customgear", "curios/slots/" + slot + ".json"), root);
+            write(pack, Identifier.fromNamespaceAndPath("customgear", "curios/slots/" + slot + ".json"), root);
         }
     }
 
@@ -410,12 +346,12 @@ public final class AccessorySlotLoader {
                 if (icon != null) root.addProperty("icon", icon);
             }
             if (size != null) root.addProperty("amount", size);
-            write(pack, ResourceLocation.fromNamespaceAndPath("trinkets", "slots/" + slot + ".json"), root);
+            write(pack, Identifier.fromNamespaceAndPath("trinkets", "slots/" + slot + ".json"), root);
         }
         for (String group : newGroups) {
             JsonObject root = new JsonObject();
             root.addProperty("order", AccessorySlots.TRINKETS_NEW_GROUPS.get(group));
-            write(pack, ResourceLocation.fromNamespaceAndPath("trinkets", "slots/" + group + "/group.json"), root);
+            write(pack, Identifier.fromNamespaceAndPath("trinkets", "slots/" + group + "/group.json"), root);
         }
     }
 
@@ -427,78 +363,16 @@ public final class AccessorySlotLoader {
      */
     private static void addGenericTags(TagFileBuilder tags, Slots out) {
         if (out.trinkets().contains(AccessorySlots.GENERIC_TRINKETS)) {
-            ResourceLocation generic = ResourceLocation.fromNamespaceAndPath(
+            Identifier generic = Identifier.fromNamespaceAndPath(
                     "trinkets", AccessorySlots.GENERIC_TRINKETS);
             for (String slot : AccessorySlots.TRINKETS_SLOTS) {
                 if (slot.equals(AccessorySlots.GENERIC_TRINKETS)) continue;
                 tags.add("item", generic, "#trinkets:" + slot, false);
             }
         }
-        if (out.accessories().contains(AccessorySlots.GENERIC_ACCESSORIES)) {
-            ResourceLocation generic = ResourceLocation.fromNamespaceAndPath(
-                    "accessories", AccessorySlots.GENERIC_ACCESSORIES);
-            for (String slot : AccessorySlots.ACCESSORIES_SLOTS) {
-                if (slot.equals(AccessorySlots.GENERIC_ACCESSORIES)) continue;
-                tags.add("item", generic, "#accessories:" + slot, false);
-            }
-        }
     }
 
-    /**
-     * Accessories gives every player its slots already, so only a slot this
-     * mod creates there needs files: its definition, the player getting it,
-     * and a place in Accessories' "misc" group, as its compatibility layer
-     * does for the same slot. Not when that layer brings it (see loadAll).
-     * Not even when the layer's own data pack for it fails to load (seen in
-     * Better MC BMC5, NeoForge): with the layer, Curios' inventory is a view
-     * of Accessories' containers, and a "pocket" from this mod there made
-     * Curios throw when Inmis read it at login, so the player could not join.
-     */
-    private static void writeAccessoriesSlots(PackSink pack, Slots out, Set<String> created) {
-        if (out.layerPocket()) return;
-        Set<String> slots = new TreeSet<>();
-        for (String slot : out.accessories()) {
-            AccessorySlots.Created own = AccessorySlots.ACCESSORIES_CREATED.get(slot);
-            if (own == null) continue;
-            slots.add(slot);
-
-            JsonObject root = new JsonObject();
-            root.addProperty("replace", false);
-            root.addProperty("amount", 1);
-            root.addProperty("operation", "set");
-            root.addProperty("order", own.order());
-            // The layer ships the pocket icon whether or not it brings the slot
-            // (on Fabric it never does), so with it installed the slot shows
-            // the layer's own file and not this mod's copy.
-            boolean layerIcon = out.compatLayer() && slot.equals(AccessorySlots.GENERIC_ACCESSORIES);
-            root.addProperty("icon", layerIcon ? AccessorySlots.LAYER_POCKET_ICON : own.icon());
-            JsonArray validators = new JsonArray();
-            if (slot.equals(AccessorySlots.GENERIC_ACCESSORIES)) validators.add(AccessorySlots.ANY_SLOT);
-            validators.add("accessories:tag");
-            validators.add("accessories:component");
-            root.add("validators", validators);
-            write(pack, ResourceLocation.fromNamespaceAndPath("customgear", "accessories/slot/" + slot + ".json"), root);
-            created.add("Accessories " + slot);
-        }
-        if (slots.isEmpty()) return;
-
-        JsonObject entity = new JsonObject();
-        entity.addProperty("replace", false);
-        JsonArray entities = new JsonArray();
-        entities.add("minecraft:player");
-        entity.add("entities", entities);
-        JsonArray slotArray = new JsonArray();
-        slots.forEach(slotArray::add);
-        entity.add("slots", slotArray);
-        write(pack, ResourceLocation.fromNamespaceAndPath("customgear", "accessories/entity/customgear.json"), entity);
-
-        JsonObject group = new JsonObject();
-        group.addProperty("replace", false);
-        group.add("slots", slotArray.deepCopy());
-        write(pack, ResourceLocation.fromNamespaceAndPath("customgear", "accessories/group/misc.json"), group);
-    }
-
-    private static void write(PackSink pack, ResourceLocation location, JsonObject root) {
+    private static void write(PackSink pack, Identifier location, JsonObject root) {
         pack.addRaw(location, GSON.toJson(root).getBytes(StandardCharsets.UTF_8));
     }
 
@@ -515,7 +389,7 @@ public final class AccessorySlotLoader {
 
     /** Assigns the slots to the player. Defining them is the slot files' job. */
     private static void writeEntitySlots(PackSink pack, Set<String> slots, String player,
-                                         ResourceLocation location) {
+                                         Identifier location) {
         if (slots.isEmpty()) return;
 
         JsonObject root = new JsonObject();

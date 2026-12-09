@@ -10,9 +10,9 @@ import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import org.slf4j.LoggerFactory;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -380,12 +380,12 @@ public class GearParser {
                     owner, effectData.effect, effectData.amplifier, ParserUtils.MAX_AMPLIFIER);
             return false;
         }
-        ResourceLocation rl = ResourceLocation.tryParse(effectData.effect);
+        Identifier rl = Identifier.tryParse(effectData.effect);
         if (rl == null) {
             LOGGER.warn("[CustomGear] {}: invalid effect id '{}'.", owner, effectData.effect);
             return false;
         }
-        if (rl.getNamespace().equals("minecraft") && BuiltInRegistries.MOB_EFFECT.getHolder(rl).isEmpty()) {
+        if (rl.getNamespace().equals("minecraft") && BuiltInRegistries.MOB_EFFECT.get(rl).isEmpty()) {
             LOGGER.warn("[CustomGear] {}: effect '{}' does not exist in vanilla.", owner, effectData.effect);
             return false;
         }
@@ -406,7 +406,7 @@ public class GearParser {
                 }
             } else {
                 String key = e.getKey().startsWith("#") ? e.getKey().substring(1) : e.getKey();
-                if (ResourceLocation.tryParse(key) == null) {
+                if (Identifier.tryParse(key) == null) {
                     LOGGER.warn("[CustomGear] Gear '{}' ({}): malformed damage type '{}' — it never "
                             + "matches.", id, where, e.getKey());
                 }

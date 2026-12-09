@@ -11,12 +11,6 @@
     "slots": 27,
     "accessory_slots": ["back", "chest/necklace", "charm"]
   },
-  "texture": {
-    "refs": {
-      "item": "minecraft:item/bundle_filled",
-      "item_open": "minecraft:item/bundle"
-    }
-  },
   "recipe": {
     "type": "shaped",
     "pattern": ["LSL", "LGL", "LLL"],

@@ -4,6 +4,30 @@ Solo cambios incompatibles — cosas que hacen que un JSON que funcionaba en una
 versión se comporte distinto o deje de cargar en la siguiente. Todo lo aditivo
 está en el [CHANGELOG](../../CHANGELOG_ES.md).
 
+## Minecraft 1.21.1 → 1.21.11
+
+### Espacios de accesorio: solo Curios y Trinkets
+
+El mod Accessories no existe para Minecraft 1.21.11, así que en 1.21.11 Custom
+Gear funciona solo con Curios (NeoForge) y Trinkets (Fabric). En
+`accessory_slots`, los nombres que solo usaba Accessories ya no se traducen a
+los otros dos; escribe el nombre de Curios o de Trinkets:
+
+| Nombre de Accessories | Curios     | Trinkets                         |
+|-----------------------|------------|----------------------------------|
+| `hat`                 | `head`     | `head/hat`                       |
+| `cape`                | `body`     | `chest/cape`                     |
+| `hand`                | `hands`    | `hand/glove`                     |
+| `wrist`               | `bracelet` | `hand/wrist`                     |
+| `shoes`               | `feet`     | `feet/shoes`                     |
+| `pocket`              | `curio`    | `trinket/trinket`                |
+
+Los nombres que Accessories comparte con Curios (`face`, `necklace`, `back`,
+`ring`, `belt`, `anklet`, `charm`) siguen funcionando. Un nombre antiguo no se
+rechaza: como cualquier nombre que no traen los dos mods, se usa tal como está
+escrito y el log avisa. Un nombre con namespace (`aether:ring`) se ignora, con
+un aviso.
+
 ## 1.1.0 → 1.2.0
 
 ### Fabric: una armadura sin `trimmable` ya no acepta adornos

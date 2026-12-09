@@ -16,15 +16,25 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(LocalPlayer.class)
 public abstract class LocalPlayerFluidMixin {
 
-    @WrapOperation(method = "aiStep", at = @At(value = "INVOKE",
+    // Since 1.21.6 aiStep only sneaks down with these; the sprint checks have
+    // methods of their own.
+    @WrapOperation(method = {"aiStep", "shouldStopSwimSprinting"}, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/player/LocalPlayer;isInWater()Z"))
     private boolean customgear$inSwimmableFluid(LocalPlayer self, Operation<Boolean> original) {
         return original.call(self) || FluidImmersion.swimmable(self) != null;
     }
 
-    @WrapOperation(method = "aiStep", at = @At(value = "INVOKE",
+    @WrapOperation(method = "canStartSprinting", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/player/LocalPlayer;isUnderWater()Z"))
     private boolean customgear$underSwimmableFluid(LocalPlayer self, Operation<Boolean> original) {
         return original.call(self) || FluidImmersion.underSwimmable(self);
+    }
+
+    /** No sprint at a swimmable mod fluid's surface, as at water's: in it, but not under it. */
+    @WrapOperation(method = "isSprintingPossible", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/player/LocalPlayer;isInShallowWater()Z"))
+    private boolean customgear$shallowSwimmableFluid(LocalPlayer self, Operation<Boolean> original) {
+        if (original.call(self)) return true;
+        return FluidImmersion.swimmable(self) != null && !self.isUnderWater() && !FluidImmersion.underSwimmable(self);
     }
 }

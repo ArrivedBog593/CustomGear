@@ -13,11 +13,9 @@ import com.github.arrivedbog593.customgear.platform.registration.RegistryEntry;
 import com.github.arrivedbog593.customgear.registry.ContainerRegistry;
 import com.github.arrivedbog593.customgear.registry.FluidRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.fluids.capability.wrappers.FluidBucketWrapper;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
-import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -27,17 +25,16 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.transfer.fluid.BucketResourceHandler;
+import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 
 /**
  * NeoForge finds this class by its @Mod annotation. Loads the content through
@@ -46,9 +43,6 @@ import net.neoforged.neoforge.items.wrapper.InvWrapper;
 @Mod(Constants.MOD_ID)
 public class CustomGearNeoForge {
 
-    /** RecipeManager of the datapack load in progress, until its tags are bound. */
-    private static volatile RecipeManager loadingRecipes;
-
     public CustomGearNeoForge(IEventBus modBus) {
         CustomGear.init();
 
@@ -56,7 +50,7 @@ public class CustomGearNeoForge {
         modBus.addListener(NeoForgeNetworking::registerPayloads);
         modBus.addListener(NeoForgeNetworking::registerConfigurationTasks);
         modBus.addListener(RegisterCapabilitiesEvent.class, CustomGearNeoForge::onRegisterCapabilities);
-        if (FMLEnvironment.dist.isClient()) {
+        if (FMLEnvironment.getDist().isClient()) {
             NeoForgeClient.init(modBus);
         }
 
@@ -70,25 +64,11 @@ public class CustomGearNeoForge {
                 CuriosAccessoryHelper.beforeCuriosDatapackSync(event.getPlayerList().getPlayers());
             }
         });
-        // Accessories slot sizes (AccessorySizeHandler). LOWEST: after
-        // Accessories has rebuilt the slots from the new data. The sync for
-        // one player is the one on joining, left to PlayerLoggedInEvent,
-        // which waits for the client; so is the respawn.
-        game.addListener(EventPriority.LOWEST, OnDatapackSyncEvent.class, event -> {
-            if (event.getPlayer() == null) {
-                event.getPlayerList().getPlayers().forEach(AccessorySizeHandler::apply);
-            }
-        });
-        game.addListener(PlayerEvent.PlayerLoggedInEvent.class, event ->
-                AccessorySizeHandler.applySoon(event.getEntity()));
-        game.addListener(PlayerEvent.PlayerRespawnEvent.class, event ->
-                AccessorySizeHandler.applySoon(event.getEntity()));
         game.addListener(PlayerTickEvent.Post.class, event -> {
             // First: what it removes, the other two put back in the same tick.
             CarriedEffectHandler.onPlayerTick(event.getEntity());
             SetBonusHandler.onPlayerTick(event.getEntity());
             HeldEffectHandler.onPlayerTick(event.getEntity());
-            AccessorySizeHandler.onPlayerTick(event.getEntity());
         });
         game.addListener(PlayerEvent.PlayerLoggedOutEvent.class, event -> {
             CarriedEffectHandler.onPlayerLoggedOut(event.getEntity());
@@ -107,19 +87,8 @@ public class CustomGearNeoForge {
         // the FluidType never saw inside (see FluidPhysics).
         game.addListener(LivingFallEvent.class, event ->
                 event.setDistance(FluidPhysics.fallDistanceOnLanding(
-                        event.getEntity(), event.getDistance())));
+                        event.getEntity(), (float) event.getDistance())));
 
-        // recipe_patch: AddReloadListenerEvent hands over the new RecipeManager
-        // before it is filled; TagsUpdatedEvent (SERVER_DATA_LOAD) fires once
-        // the whole load has finished and before the recipes reach players.
-        game.addListener(AddReloadListenerEvent.class, event ->
-                loadingRecipes = event.getServerResources().getRecipeManager());
-        game.addListener(TagsUpdatedEvent.class, event -> {
-            if (event.getUpdateCause() != TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD) return;
-            RecipeManager recipes = loadingRecipes;
-            loadingRecipes = null;
-            if (recipes != null) RecipePatchHandler.onDataLoaded(recipes, event.getRegistryAccess());
-        });
     }
 
     /**
@@ -146,12 +115,12 @@ public class CustomGearNeoForge {
      */
     private static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
         for (RegistryEntry<Block> entry : ContainerRegistry.BLOCKS.getEntries()) {
-            event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, be, side) -> {
+            event.registerBlock(Capabilities.Item.BLOCK, (level, pos, state, be, side) -> {
                 BlockPos target = state.getBlock() instanceof CustomContainerBlock block
                         ? block.inventoryPos(state, pos)
                         : pos;
                 return level.getBlockEntity(target) instanceof CustomContainerBlockEntity c
-                        ? new InvWrapper(c)
+                        ? VanillaContainerWrapper.of(c)
                         : null;
             }, entry.get());
         }
@@ -159,10 +128,11 @@ public class CustomGearNeoForge {
         // NeoForge gives the fluid handler only to items whose class IS
         // BucketItem, and the buckets are a subclass (CustomBucketItem, for
         // their live name). Without it, tanks could not fill or empty them,
-        // and the neoforge:fluid_container model would draw them empty.
+        // and the neoforge:fluid_container model would draw them empty and
+        // untinted (it reads both the fluid and its tint from this).
         for (RegistryEntry<Item> entry : FluidRegistry.FLUID_BUCKETS.getEntries()) {
-            event.registerItem(Capabilities.FluidHandler.ITEM,
-                    (stack, ctx) -> new FluidBucketWrapper(stack), entry.get());
+            event.registerItem(Capabilities.Fluid.ITEM,
+                    (stack, access) -> new BucketResourceHandler(access), entry.get());
         }
     }
 }

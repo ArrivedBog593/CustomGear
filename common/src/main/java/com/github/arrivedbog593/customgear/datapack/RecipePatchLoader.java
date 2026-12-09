@@ -6,9 +6,9 @@ import com.github.arrivedbog593.customgear.resources.PackSink;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
-import org.slf4j.LoggerFactory;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
@@ -34,13 +34,13 @@ public class RecipePatchLoader {
     public static final String PATCH_PREFIX = "patch/";
 
     public static void loadAll(PackSink pack, List<RecipePatchData> patches) {
-        Map<ResourceLocation, Integer> perItem = new HashMap<>();
+        Map<Identifier, Integer> perItem = new HashMap<>();
         int count = 0;
 
         for (RecipePatchData patch : patches) {
             if (patch.add == null) continue;
             for (Map.Entry<String, List<RecipeData>> entry : patch.add.entrySet()) {
-                ResourceLocation output = ResourceLocation.tryParse(entry.getKey().trim());
+                Identifier output = Identifier.tryParse(entry.getKey().trim());
                 if (output == null) {
                     LOGGER.warn("[CustomGear] recipe_patch add: malformed item id '{}' — skipping its "
                             + "recipes. Expected 'namespace:path'.", entry.getKey());
@@ -57,7 +57,7 @@ public class RecipePatchLoader {
                     int n = perItem.merge(output, 1, Integer::sum);
                     String path = PATCH_PREFIX + output.getNamespace() + "/" + output.getPath()
                             + (n == 1 ? "_recipe" : "_recipe_" + n);
-                    pack.addRaw(ResourceLocation.fromNamespaceAndPath("customgear", "recipe/" + path + ".json"),
+                    pack.addRaw(Identifier.fromNamespaceAndPath("customgear", "recipe/" + path + ".json"),
                             GSON.toJson(json).getBytes(StandardCharsets.UTF_8));
                     LOGGER.debug("[CustomGear] recipe_patch added customgear:{}", path);
                     count++;
@@ -74,7 +74,7 @@ public class RecipePatchLoader {
      * the mod is absent. Passthrough already has one from its type, and its
      * result is inside its json, not the key.
      */
-    private static void requireOutputMod(JsonObject json, RecipeData recipe, ResourceLocation output) {
+    private static void requireOutputMod(JsonObject json, RecipeData recipe, Identifier output) {
         String ns = output.getNamespace();
         if ("passthrough".equals(recipe.type) || ns.equals("minecraft") || ns.equals("customgear")) return;
 

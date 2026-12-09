@@ -3,6 +3,7 @@ package com.github.arrivedbog593.customgear.events;
 import com.github.arrivedbog593.customgear.data.GearData;
 import com.github.arrivedbog593.customgear.items.gear.CustomArmorItem;
 import com.github.arrivedbog593.customgear.util.EffectUtils;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -51,7 +52,10 @@ public class SetBonusHandler {
         Map<String, GearData> setDataMap = new HashMap<>();
         List<PieceInfo> equippedPieces = new ArrayList<>();
 
-        for (ItemStack stack : player.getArmorSlots()) {
+        // The four humanoid armor slots, what getArmorSlots() was before 1.21.5.
+        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+            if (slot.getType() != EquipmentSlot.Type.HUMANOID_ARMOR) continue;
+            ItemStack stack = player.getItemBySlot(slot);
             if (stack.getItem() instanceof CustomArmorItem armorItem) {
                 GearData data = armorItem.getGearDataDirect();
                 String piece = armorItem.getPiece();

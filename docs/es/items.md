@@ -74,9 +74,9 @@ El tooltip muestra los dos grupos al mantener Shift.
 ## Espacios de accesorio
 
 `accessory_slots` lista los espacios donde se puede llevar puesto el ítem:
-Curios en NeoForge, Trinkets en Fabric, Accessories en los dos. Es la misma lista que aceptan las
+Curios en NeoForge, Trinkets en Fabric. Es la misma lista que aceptan las
 mochilas, y `/customgear reload` aplica sus cambios. Los nombres de los
-espacios, cómo se traducen entre los tres mods y cómo pedir más espacios están
+espacios, cómo se traducen entre los dos mods y cómo pedir más espacios están
 en [Espacios de accesorio](accessory-slots.md).
 
 ```json
@@ -112,7 +112,7 @@ cambiarlo — o darle a un ítem su primer efecto — necesita reiniciar.
 | Campo               | Tipo    | Por defecto | Descripción                                                                 |
 |---------------------|---------|-------------|-----------------------------------------------------------------------------|
 | `max_stack_size`    | Int     | 64, o 1 con espacios o efectos | Cuántos caben en un stack, de 1 a 99. Ver [Tamaño del stack](#tamaño-del-stack) |
-| `accessory_slots`   | Lista   | vacía       | Espacios de accesorio donde se puede llevar puesto (Curios, Trinkets o Accessories), cada uno un nombre o `{slot, size}` |
+| `accessory_slots`   | Lista   | vacía       | Espacios de accesorio donde se puede llevar puesto (Curios o Trinkets), cada uno un nombre o `{slot, size}` |
 | `inventory_effects` | Lista   | —           | [Efectos](common-fields.md#objeto-de-efecto) al llevarlo encima o puesto     |
 | `worn_effects`      | Lista   | —           | [Efectos](common-fields.md#objeto-de-efecto) solo puesto en un espacio de accesorio |
 

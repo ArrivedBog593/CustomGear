@@ -2,8 +2,8 @@ package com.github.arrivedbog593.customgear.resources;
 
 import com.github.arrivedbog593.customgear.data.*;
 import com.github.arrivedbog593.customgear.util.ContentRoots;
-import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -87,8 +87,8 @@ public final class TextureLoader {
         String open = data.texture != null && data.texture.refs != null
                 ? data.texture.refs.get("item_open") : null;
         if (closed == null && open == null) {
-            closed = DEFAULT_BACKPACK;
-            open = DEFAULT_BACKPACK_OPEN;
+            GearModelGenerator.generateDefaultBackpackModels(pack, data.id);
+            return;
         }
 
         String closedTexture = closed != null

@@ -2,24 +2,26 @@ package com.github.arrivedbog593.customgear.registry;
 
 import com.github.arrivedbog593.customgear.data.ContainerContentData;
 import com.github.arrivedbog593.customgear.data.ContainerData;
+import com.github.arrivedbog593.customgear.items.CustomItemProperties;
 import com.github.arrivedbog593.customgear.items.containers.*;
+import com.github.arrivedbog593.customgear.platform.registration.RegistrationProvider;
+import com.github.arrivedbog593.customgear.platform.registration.RegistryEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import com.github.arrivedbog593.customgear.platform.registration.RegistryEntry;
-import com.github.arrivedbog593.customgear.platform.registration.RegistrationProvider;
-import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Registers containers: storage that exists either as a placeable block
@@ -74,17 +76,14 @@ public class ContainerRegistry {
      */
     public static RegistryEntry<BlockEntityType<CustomContainerBlockEntity>> CONTAINER_BE;
 
-    // build(null): the data-fixer type is null for every mod, and for vanilla too.
-    @SuppressWarnings("DataFlowIssue")
+    /**
+     * Built as vanilla builds its own (BlockEntityType.register): its
+     * constructor, opened by the access transformer and widener, since the
+     * builder of before 1.21.2 is gone.
+     */
     private static BlockEntityType<CustomContainerBlockEntity> buildBlockEntityType() {
-        return BlockEntityType.Builder.of(
-                ContainerRegistry::blockEntityFor,
-                BLOCK_HOLDERS.stream()
-                        .map(RegistryEntry::get)
-                        .toArray(Block[]::new)
-                // The DFU Type is always null for mods: only Mojang registers
-                // data-fixer types, and vanilla passes null here too.
-        ).build(null);
+        return new BlockEntityType<>(ContainerRegistry::blockEntityFor,
+                BLOCK_HOLDERS.stream().map(RegistryEntry::get).collect(Collectors.toUnmodifiableSet()));
     }
 
     /** The block decides which block entity class backs it. */
@@ -106,7 +105,7 @@ public class ContainerRegistry {
      * container; here absence means exactly one thing — the definition is gone —
      * which is what orphan rescue keys off.
      */
-    public static final Map<ResourceLocation, ContainerContentData> CONTAINER_MAP = new HashMap<>();
+    public static final Map<Identifier, ContainerContentData> CONTAINER_MAP = new HashMap<>();
 
     public static void register(List<ContainerContentData> containerList) {
         for (ContainerContentData data : containerList) {
@@ -126,7 +125,7 @@ public class ContainerRegistry {
                 BLOCKS.register(data.id, () -> blockFor(data));
         BLOCK_HOLDERS.add(blockHolder);
         ITEMS.register(data.id, () -> itemFor(data, blockHolder.get()));
-        CONTAINER_MAP.put(ResourceLocation.fromNamespaceAndPath("customgear", data.id), data);
+        CONTAINER_MAP.put(Identifier.fromNamespaceAndPath("customgear", data.id), data);
         LOGGER.info("[CustomGear] Container registered: {} ({}, {} slots)",
                 data.id, data.container.kind(), data.container.slots);
     }
@@ -137,26 +136,20 @@ public class ContainerRegistry {
      * something the block entity type would choke on.
      */
     private static void registerCarriedContainer(ContainerContentData data) {
-        ITEMS.register(data.id, () -> new CustomBackpackItem(data, containerItemProps(data)));
-        CONTAINER_MAP.put(ResourceLocation.fromNamespaceAndPath("customgear", data.id), data);
+        ITEMS.register(data.id, () -> new CustomBackpackItem(data, containerItemProps(data, false)));
+        CONTAINER_MAP.put(Identifier.fromNamespaceAndPath("customgear", data.id), data);
         LOGGER.info("[CustomGear] Container registered: {} (backpack, {} slots)",
                 data.id, data.container.slots);
     }
 
     /**
-     * Only the shapes drawn by a renderer need their own BlockItem. A barrel is
-     * a baked model like any block, so a plain BlockItem draws it correctly and
-     * a subclass would only add a redundant client extension.
+     * The same item class for every shape: since 1.21.4 what draws a chest's
+     * or shulker's item is its item definition (a special renderer, see
+     * BlockModelGenerator.writeContainerItem), not a class to hang an item
+     * renderer on.
      */
     private static BlockItem itemFor(ContainerContentData data, Block block) {
-        Item.Properties props = containerItemProps(data);
-        if (ContainerData.KIND_CHEST.equals(data.container.kind())) {
-            return new CustomChestBlockItem(block, props);
-        }
-        if (ContainerData.KIND_SHULKER.equals(data.container.kind())) {
-            return new CustomShulkerBlockItem(block, props);
-        }
-        return new CustomContainerBlockItem(block, props);
+        return new CustomContainerBlockItem(block, containerItemProps(data, true));
     }
 
     /**
@@ -187,8 +180,11 @@ public class ContainerRegistry {
      * cannot stack conditionally on its components, so vanilla's shulker box is
      * stacksTo(1) whether it holds anything or not, and so is this.
      */
-    private static Item.Properties containerItemProps(ContainerContentData data) {
-        Item.Properties p = new Item.Properties();
+    private static Item.Properties containerItemProps(ContainerContentData data, boolean blockItem) {
+        // A placed container's item keeps its block's translation key, as a
+        // BlockItem did before 1.21.2; a backpack is an item of its own.
+        Item.Properties p = CustomItemProperties.of(data.id);
+        if (blockItem) p = p.useBlockDescriptionPrefix();
         if (data.fireResistant) p = p.fireResistant();
         return data.container.keepsContents() ? p.stacksTo(1) : p;
     }
@@ -201,7 +197,7 @@ public class ContainerRegistry {
     public static void updateContainerData(List<ContainerContentData> containerList) {
         CONTAINER_MAP.clear();
         for (ContainerContentData data : containerList) {
-            CONTAINER_MAP.put(ResourceLocation.fromNamespaceAndPath("customgear", data.id), data);
+            CONTAINER_MAP.put(Identifier.fromNamespaceAndPath("customgear", data.id), data);
         }
         LOGGER.info("[CustomGear] Updated {} containers in registry", containerList.size());
     }

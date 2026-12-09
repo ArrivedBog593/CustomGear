@@ -4,12 +4,13 @@ import com.github.arrivedbog593.customgear.data.GearData;
 import com.github.arrivedbog593.customgear.items.gear.CustomArmorItem;
 import com.github.arrivedbog593.customgear.resources.ModelConstants;
 import com.github.arrivedbog593.customgear.resources.TextureRef;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -43,7 +44,7 @@ public final class HelmetOverlays {
 
     private record Key(Item item, String value) {}
 
-    private static final Map<Key, Optional<ResourceLocation>> CACHE = new ConcurrentHashMap<>();
+    private static final Map<Key, Optional<Identifier>> CACHE = new ConcurrentHashMap<>();
 
     private HelmetOverlays() {}
 
@@ -68,26 +69,21 @@ public final class HelmetOverlays {
         if (data == null || data.texture == null || data.texture.refs == null) return;
         String value = data.texture.refs.get(ModelConstants.HELMET_OVERLAY);
         if (value == null) return;
-        ResourceLocation texture = CACHE.computeIfAbsent(new Key(helmet, value),
+        Identifier texture = CACHE.computeIfAbsent(new Key(helmet, value),
                 key -> Optional.ofNullable(resolve(helmet, data.id, value))).orElse(null);
         if (texture == null) return;
 
-        // Vanilla's renderTextureOverlay, which is private.
-        RenderSystem.disableDepthTest();
-        RenderSystem.depthMask(false);
-        RenderSystem.enableBlend();
-        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-        graphics.blit(texture, 0, 0, -90, 0.0F, 0.0F, graphics.guiWidth(), graphics.guiHeight(),
-                graphics.guiWidth(), graphics.guiHeight());
-        RenderSystem.disableBlend();
-        RenderSystem.depthMask(true);
-        RenderSystem.enableDepthTest();
+        // Vanilla's renderTextureOverlay, which is private: since 1.21.6 the
+        // pipeline carries the blending, and the color is the last argument.
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, 0, 0, 0.0F, 0.0F,
+                graphics.guiWidth(), graphics.guiHeight(), graphics.guiWidth(), graphics.guiHeight(),
+                ARGB.white(1.0F));
     }
 
-    private static ResourceLocation resolve(CustomArmorItem helmet, String gearId, String value) {
+    private static Identifier resolve(CustomArmorItem helmet, String gearId, String value) {
         TextureRef.Kind kind = TextureRef.kindOf(value);
-        ResourceLocation location = switch (kind) {
-            case REFERENCE -> ResourceLocation.tryParse(TextureRef.expandTexturePath(value));
+        Identifier location = switch (kind) {
+            case REFERENCE -> Identifier.tryParse(TextureRef.expandTexturePath(value));
             case FILE -> ModelConstants.helmetOverlayLoc(BuiltInRegistries.ITEM.getKey(helmet).getPath());
             // The generator already said why.
             case INVALID -> null;

@@ -1,18 +1,21 @@
 package com.github.arrivedbog593.customgear.items.weapons;
 
-import com.github.arrivedbog593.customgear.events.ArrowDamageHandler;
-import com.github.arrivedbog593.customgear.items.DynamicDurability;
 import com.github.arrivedbog593.customgear.data.GearData;
+import com.github.arrivedbog593.customgear.events.ArrowDamageHandler;
+import com.github.arrivedbog593.customgear.items.CustomItemProperties;
+import com.github.arrivedbog593.customgear.items.DynamicDurability;
 import com.github.arrivedbog593.customgear.util.ArrowUtils;
 import com.github.arrivedbog593.customgear.util.GearLookup;
 import com.github.arrivedbog593.customgear.util.TooltipHelper;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
@@ -28,7 +31,11 @@ public class CustomCrossbowItem extends CrossbowItem implements DynamicDurabilit
     }
 
     private static Properties buildProps(GearData data) {
-        Properties p = new Properties().durability(data.durability);
+        // As vanilla's crossbow: enchantable 1, and an empty load to start from.
+        Properties p = CustomItemProperties.of(data.id)
+                .durability(data.durability)
+                .component(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY)
+                .enchantable(1);
         return data.fireResistant ? p.fireResistant() : p;
     }
 
@@ -56,16 +63,19 @@ public class CustomCrossbowItem extends CrossbowItem implements DynamicDurabilit
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack,
-                                @NotNull Item.TooltipContext context,
-                                @NotNull List<Component> tooltipComponents,
+    @SuppressWarnings("deprecation") // still how an Item adds its own lines
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context,
+                                @NotNull net.minecraft.world.item.component.TooltipDisplay display,
+                                @NotNull java.util.function.Consumer<Component> adder,
                                 @NotNull net.minecraft.world.item.TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltipComponents, flag);
+        List<Component> tooltipComponents = new java.util.ArrayList<>();
+        super.appendHoverText(stack, context, display, adder, flag);
         TooltipHelper.addBowTooltip(tooltipComponents, getGearData());
         TooltipHelper.addHeldEffectsTooltip(tooltipComponents, getGearData());
         if (!TooltipHelper.detailsShown() && TooltipHelper.hasDetails(getGearData())) {
             TooltipHelper.addDetailsHint(tooltipComponents);
         }
+        tooltipComponents.forEach(adder);
     }
 
     /**

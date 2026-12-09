@@ -67,7 +67,7 @@ Ese es el archivo entero. Los no muertos ya lo sueltan, es fabricable, y JEI lo 
 - Minecraft 1.21.1 · NeoForge 21.1.x, o Fabric (Fabric API incluida)
 - **JEI** — opcional, recomendado. Las recetas son completamente visibles
 - **GeckoLib** — opcional, requerido solo para modelos de armadura en 3D
-- **Curios** (NeoForge), **Trinkets** (Fabric) o **Accessories** (ambos) — opcional, para los espacios de accesorio: amuletos, anillos, mochilas puestas
+- **Curios** (NeoForge) o **Trinkets** (Fabric) — opcional, para los espacios de accesorio: amuletos, anillos, mochilas puestas
 - Referencia modelos, usa ingredientes y etiqueta contenido de cualquier mod instalado
 - Los encantamientos de otros mods funcionan automáticamente en ítems encantables
 - El servidor y los clientes deben usar la misma versión del mod, el mismo loader y archivos coincidentes (verificado al conectar)

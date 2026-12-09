@@ -8,7 +8,7 @@ import com.github.arrivedbog593.customgear.registry.FluidRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 
 import java.util.Map;
@@ -37,7 +37,7 @@ public final class LiveNames {
      * block. Anything else keeps its translated name.
      */
     public static MutableComponent block(Block block) {
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+        Identifier id = BuiltInRegistries.BLOCK.getKey(block);
         BlockData data = BlockRegistry.BLOCK_MAP.get(id);
         if (data == null) data = ContainerRegistry.CONTAINER_MAP.get(id);
         if (data != null) return Component.literal(pick(data.names, data.id));

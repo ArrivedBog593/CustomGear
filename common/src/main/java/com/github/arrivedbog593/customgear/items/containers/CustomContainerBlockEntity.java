@@ -2,22 +2,22 @@ package com.github.arrivedbog593.customgear.items.containers;
 
 import com.github.arrivedbog593.customgear.data.ContainerContentData;
 import com.github.arrivedbog593.customgear.data.components.ContainerContents;
+import com.github.arrivedbog593.customgear.menu.CustomContainerMenu;
 import com.github.arrivedbog593.customgear.registry.ComponentRegistry;
 import com.github.arrivedbog593.customgear.registry.ContainerRegistry;
 import com.github.arrivedbog593.customgear.util.LiveNames;
-import com.github.arrivedbog593.customgear.menu.CustomContainerMenu;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
+import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -27,10 +27,12 @@ import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ChestType;
-import org.slf4j.LoggerFactory;
-import org.slf4j.Logger;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -143,22 +145,17 @@ public abstract class CustomContainerBlockEntity extends BaseContainerBlockEntit
     }
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(@NotNull ValueInput input) {
+        super.loadAdditional(input);
         this.orphaned = (size == 0);
 
         // NOT ContainerHelper: it writes the slot index as a BYTE, so anything
         // past slot 255 is lost. That is where a 300-slot container dropped to
         // ~256 slots' worth of items on world save while the ITEM kept all of
         // them — the item uses ContainerContents, the block entity did not.
-        ContainerContents stored = tag.contains("Contents")
-                ? ContainerContents.CODEC
-                .parse(registries.createSerializationContext(NbtOps.INSTANCE),
-                        tag.get("Contents"))
-                .resultOrPartial(err -> LOGGER.error(
-                        "[CustomGear] Could not read container contents: {}", err))
-                .orElse(ContainerContents.EMPTY)
-                : ContainerContents.EMPTY;
+        // ValueInput carries the registries and reports a value it cannot read.
+        ContainerContents stored = input.read("Contents", ContainerContents.CODEC)
+                .orElse(ContainerContents.EMPTY);
 
         if (orphaned) {
             // No configured size to trim against: keep everything so the rescue
@@ -176,24 +173,19 @@ public abstract class CustomContainerBlockEntity extends BaseContainerBlockEntit
             this.pendingSpill = stored.overflow(target);
         }
 
-        this.sortCriterion = tag.getByte("SortCriterion");
-        this.sortDescending = tag.getBoolean("SortDescending");
-        this.joined = tag.getBoolean("Joined");
+        this.sortCriterion = input.getByteOr("SortCriterion", (byte) 0);
+        this.sortDescending = input.getBooleanOr("SortDescending", false);
+        this.joined = input.getBooleanOr("Joined", false);
     }
 
     @Override
-    protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
-        super.saveAdditional(tag, registries);
-        ContainerContents.CODEC
-                .encodeStart(registries.createSerializationContext(NbtOps.INSTANCE),
-                        snapshot())
-                .resultOrPartial(err -> LOGGER.error(
-                        "[CustomGear] Could not write container contents: {}", err))
-                .ifPresent(t -> tag.put("Contents", t));
+    protected void saveAdditional(@NotNull ValueOutput output) {
+        super.saveAdditional(output);
+        output.store("Contents", ContainerContents.CODEC, snapshot());
 
-        tag.putByte("SortCriterion", sortCriterion);
-        tag.putBoolean("SortDescending", sortDescending);
-        tag.putBoolean("Joined", joined);
+        output.putByte("SortCriterion", sortCriterion);
+        output.putBoolean("SortDescending", sortDescending);
+        output.putBoolean("Joined", joined);
     }
 
     @Override
@@ -462,23 +454,24 @@ public abstract class CustomContainerBlockEntity extends BaseContainerBlockEntit
         }
 
         @Override
-        protected boolean isOwnContainer(@NotNull Player player) {
+        public boolean isOwnContainer(@NotNull Player player) {
             return player.containerMenu instanceof CustomContainerMenu menu
                     && menu.getContainer() == CustomContainerBlockEntity.this;
         }
     };
 
     @Override
-    public void startOpen(@NotNull Player player) {
-        if (!isRemoved() && !player.isSpectator() && level != null) {
-            openersCounter.incrementOpeners(player, level, worldPosition, getBlockState());
+    public void startOpen(@NotNull ContainerUser user) {
+        if (!isRemoved() && !user.getLivingEntity().isSpectator() && level != null) {
+            openersCounter.incrementOpeners(user.getLivingEntity(), level, worldPosition, getBlockState(),
+                    user.getContainerInteractionRange());
         }
     }
 
     @Override
-    public void stopOpen(@NotNull Player player) {
-        if (!isRemoved() && !player.isSpectator() && level != null) {
-            openersCounter.decrementOpeners(player, level, worldPosition, getBlockState());
+    public void stopOpen(@NotNull ContainerUser user) {
+        if (!isRemoved() && !user.getLivingEntity().isSpectator() && level != null) {
+            openersCounter.decrementOpeners(user.getLivingEntity(), level, worldPosition, getBlockState());
         }
     }
 
@@ -505,7 +498,7 @@ public abstract class CustomContainerBlockEntity extends BaseContainerBlockEntit
     private void playOpenSound(BlockState state, SoundEvent sound) {
         if (level == null) return;
         Vec3i normal = state.hasProperty(BlockStateProperties.FACING)
-                ? state.getValue(BlockStateProperties.FACING).getNormal()
+                ? state.getValue(BlockStateProperties.FACING).getUnitVec3i()
                 : Vec3i.ZERO;
         level.playSound(null,
                 worldPosition.getX() + 0.5 + normal.getX() / 2.0,
@@ -555,34 +548,58 @@ public abstract class CustomContainerBlockEntity extends BaseContainerBlockEntit
     }
 
     /**
-     * What Ctrl+pick puts inside the copied item.
-     * <p>
-     * Only two things call this — the server's pick-block handler and vanilla's
-     * own shulker drop — so overriding it does not touch how the world is saved.
-     * saveWithFullMetadata, which chunk serialisation uses, is final and keeps
-     * writing the whole inventory.
+     * The block is about to be replaced by another: drop what it holds, or the
+     * container itself with its contents (CustomContainerBlock.dropContents).
+     * Not super's, which would spill everything whatever the definition says.
+     */
+    @Override
+    public void preRemoveSideEffects(@NotNull BlockPos pos, @NotNull BlockState state) {
+        if (level != null && state.getBlock() instanceof CustomContainerBlock block) {
+            block.dropContents(level, pos, state, this);
+        }
+    }
+
+    /**
+     * What Ctrl+pick puts inside the copied item, as components: the server's
+     * pick-block handler saves the block entity (minus removeComponentsFromTag)
+     * as block_entity_data, then applies collectComponents. Nothing that saves
+     * the world calls this.
      * <p>
      * HALF OF A DOUBLE CHEST COPIES ITS OWN HALF. In vanilla each half really
      * holds its 27 slots, so picking one gives you those. Here the main half
      * holds all 2N and the shell holds nothing, so without this picking the main
      * would hand you BOTH halves — duplicating them, since the original keeps
      * them — and picking the shell would hand you an empty chest.
+     * <p>
+     * A single container writes the same component, and vanilla's
+     * minecraft:container is taken back out: applied on placement, it fights
+     * with what the mod reads. One way in and one way out, whether the
+     * container is half of a pair or not.
      */
     @Override
-    public void saveToItem(@NotNull ItemStack stack, HolderLookup.@NotNull Provider registries) {
+    protected void collectImplicitComponents(@NotNull DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(DataComponents.CONTAINER, null);
         ContainerContents half = halfForPick();
         if (half != null) {
-            stack.set(ComponentRegistry.CONTAINER_CONTENTS.get(), half);
-            return;
+            components.set(ComponentRegistry.CONTAINER_CONTENTS.get(), half);
+        } else if (!isEmpty()) {
+            components.set(ComponentRegistry.CONTAINER_CONTENTS.get(), snapshot());
         }
+    }
 
-        // A single container writes the same component, for the same reason: the
-        // default path attaches minecraft:container alongside block_entity_data,
-        // and applying that on placement fights with what the mod reads. One way
-        // in and one way out, whether the container is half of a pair or not.
-        if (!isEmpty()) {
-            stack.set(ComponentRegistry.CONTAINER_CONTENTS.get(), snapshot());
-        }
+    /**
+     * Kept out of a picked copy's block_entity_data: the contents travel as the
+     * component above; the sort settings and Joined belong to this block, not
+     * to a copy (Joined is the state of the pair: see CustomChestBlock).
+     */
+    @Override
+    public void removeComponentsFromTag(@NotNull ValueOutput output) {
+        super.removeComponentsFromTag(output);
+        output.discard("Contents");
+        output.discard("SortCriterion");
+        output.discard("SortDescending");
+        output.discard("Joined");
     }
 
     /**

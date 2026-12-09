@@ -47,8 +47,8 @@
       "boots":      "minecraft:item/diamond_boots"
     },
     "armor_layers": {
-      "layer_1": "minecraft:models/armor/diamond_layer_1",
-      "layer_2": "minecraft:models/armor/diamond_layer_2"
+      "layer_1": "minecraft:diamond",
+      "layer_2": "minecraft:diamond"
     }
   },
   "recipes": {
@@ -59,6 +59,12 @@
   }
 }
 ```
+
+`armor_layers` nombra la textura puesta por su nombre a secas: `minecraft:diamond`
+es la armadura de diamante de vanilla, y la de otro mod funciona igual
+(`othermod:ruby`). La forma más larga de versiones anteriores,
+`minecraft:models/armor/diamond_layer_1`, sigue valiendo. Ver
+[Texturas y Modelos](textures-and-models.md).
 
 ## Conjunto de Armadura con Modelo 3D y Resistencias — Ejemplo Completo
 

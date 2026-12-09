@@ -2,7 +2,7 @@
   "itemGroup.customgear": "Custom Gear",
   "item.customgear.tab_icon": "Custom Gear",
 
-  "key.categories.customgear": "Custom Gear",
+  "key.category.customgear.main": "Custom Gear",
   "key.customgear.open_backpack": "Open backpack",
   "key.customgear.sort": "Sort container",
   "key.customgear.transfer_in": "Transfer to container",
@@ -22,7 +22,6 @@
   "trinkets.slot.offhand.wrist": "Wrist",
   "trinkets.slot.charm.charm": "Charm",
   "trinkets.slot.trinket.trinket": "Trinket",
-  "accessories.slot.pocket": "Pocket",
   "customgear.command.reload.error": "✗ Error reloading",
   "customgear.command.reload.cooldown": "[CustomGear] Reload on cooldown. Wait %ss.",
   "customgear.command.reload.running": "[CustomGear] A reload is already running.",

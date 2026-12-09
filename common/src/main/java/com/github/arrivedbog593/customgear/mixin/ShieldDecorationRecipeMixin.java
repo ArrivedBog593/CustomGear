@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
  * asks for exactly Items.SHIELD, in matches and again in assemble; neither
  * loader changes that. Everything else stays vanilla's: one banner, one shield
  * with no patterns yet, and the result is the shield with the banner's
- * patterns and base color, which CustomShieldBEWLR already draws. Only for a
+ * patterns and base color, which ShieldItemRenderer already draws. Only for a
  * shield whose definition says "accepts_banners": true (off by default, like
  * trimmable), read live so /customgear reload changes it.
  */

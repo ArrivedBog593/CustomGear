@@ -1,9 +1,9 @@
 package com.github.arrivedbog593.customgear.datapack;
 
 import com.github.arrivedbog593.customgear.data.BlockData;
-import net.minecraft.resources.ResourceLocation;
-import org.slf4j.LoggerFactory;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -117,8 +117,8 @@ public class BlockTagLoader {
         for (String blockId : needsDiamond)   tags.add("block", mc("needs_diamond_tool"), blockId, true);
     }
 
-    private static ResourceLocation mc(String path) {
-        return ResourceLocation.fromNamespaceAndPath("minecraft", path);
+    private static Identifier mc(String path) {
+        return Identifier.fromNamespaceAndPath("minecraft", path);
     }
 
 }

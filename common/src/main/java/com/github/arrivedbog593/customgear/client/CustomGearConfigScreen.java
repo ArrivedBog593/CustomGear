@@ -57,9 +57,9 @@ public class CustomGearConfigScreen extends Screen {
         y += HEADER_GAP;
         this.addRenderableWidget(
                 CycleButton.builder((LevelNumerals style) -> Component.translatable(
-                                "config.customgear.level_numerals." + style.name().toLowerCase(Locale.ROOT)))
+                                "config.customgear.level_numerals." + style.name().toLowerCase(Locale.ROOT)),
+                                CustomGearConfig.LEVEL_NUMERALS.get())
                         .withValues(LevelNumerals.values())
-                        .withInitialValue(CustomGearConfig.LEVEL_NUMERALS.get())
                         .withTooltip(style -> Tooltip.create(
                                 Component.translatable("config.customgear.level_numerals.tooltip")))
                         .create(x, y, BUTTON_WIDTH, BUTTON_HEIGHT,
@@ -86,17 +86,15 @@ public class CustomGearConfigScreen extends Screen {
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, 12, 0xFFFFFF);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 12, 0xFFFFFFFF);
         for (Header header : headers) {
-            graphics.drawCenteredString(this.font, header.text(), this.width / 2, header.y(), 0xFFFF55);
+            graphics.drawCenteredString(this.font, header.text(), this.width / 2, header.y(), 0xFFFFFF55);
         }
     }
 
     @Override
     public void onClose() {
         CustomGearConfig.saveClient();
-        if (this.minecraft != null) {
-            this.minecraft.setScreen(this.parent);
-        }
+        this.minecraft.setScreen(this.parent);
     }
 }

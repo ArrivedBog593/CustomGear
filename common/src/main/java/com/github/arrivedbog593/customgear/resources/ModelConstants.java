@@ -1,6 +1,6 @@
 package com.github.arrivedbog593.customgear.resources;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Shared constants and path helper methods used by all model generators.
@@ -13,7 +13,8 @@ public final class ModelConstants {
     public static final String NAMESPACE = "customgear";
 
     // ── Path constants ────────────────────────────────────────────────────────
-    public static final String ARMOR_TEXTURE_PATH = "textures/models/armor/";
+    /** Where a worn layer's texture goes: textures/entity/equipment/<layer type>/<name>.png. */
+    public static final String EQUIPMENT_TEXTURE_PATH = "textures/entity/equipment/";
     public static final String ITEM_TEXTURE_PATH  = "textures/item/";
     public static final String BLOCK_TEXTURE_PATH = "textures/block/";
     public static final String MODELS_ITEM_PATH   = "models/item/";
@@ -38,16 +39,17 @@ public final class ModelConstants {
     public static final String DEFAULT_BLOCK      = "minecraft:block/stone";
     public static final String DEFAULT_BOW        = "minecraft:item/bow";
     public static final String DEFAULT_CROSSBOW   = "minecraft:item/crossbow";
-    public static final String DEFAULT_SHIELD     = "minecraft:item/shield";
     /** What a shield breaks into without its own: vanilla's shield model's particle. */
     public static final String DEFAULT_SHIELD_PARTICLE = "minecraft:block/dark_oak_planks";
     /**
-     * Default textures for a backpack: vanilla's bundle, closed and tied, and
-     * open while its screen is. The names mislead: in 1.21.1 "bundle" is the
-     * open sack and "bundle_filled" the closed one.
+     * A backpack's default look: vanilla's bundle, closed and tied, and open
+     * while its screen is. Since 1.21.2 the open bundle is two models, back
+     * and front, drawn together as vanilla's own bundle item draws them
+     * (1.21.1's "bundle_filled" is gone; its "bundle" was the open sack).
      */
-    public static final String DEFAULT_BACKPACK      = "minecraft:item/bundle_filled";
-    public static final String DEFAULT_BACKPACK_OPEN = "minecraft:item/bundle";
+    public static final String DEFAULT_BACKPACK = "minecraft:item/bundle";
+    public static final String[] DEFAULT_BACKPACK_OPEN = {
+            "minecraft:item/bundle_open_back", "minecraft:item/bundle_open_front"};
 
     // ── Default pulling/charged model constants ───────────────────────────────
     public static final String DEFAULT_BOW_PULLING_0      = "minecraft:item/bow_pulling_0";
@@ -66,30 +68,55 @@ public final class ModelConstants {
     public static final String HELMET_OVERLAY = "helmet_overlay";
 
     /**
-     * Vanilla's trim materials and the trim_type value each one's item model
-     * is chosen by, as in vanilla's own armor models (1.21.1). A trimmable
-     * piece's icon gets one overlay model per material. The "_darker"
-     * palettes vanilla uses when armor and trim share a material are left
-     * out: they only exist for vanilla's own armor materials.
+     * Vanilla's trim materials, as in its own armor item definitions
+     * (1.21.11): a trimmable piece's icon gets one overlay model per
+     * material, chosen by the trim_material property (minecraft:&lt;material&gt;).
+     * The "_darker" palettes vanilla uses when armor and trim share a
+     * material are left out: they only exist for vanilla's own armor materials.
      */
     public static final String[] TRIM_MATERIALS = {
             "quartz", "iron", "netherite", "redstone", "copper",
-            "gold", "emerald", "diamond", "lapis", "amethyst"};
-    public static final String[] TRIM_INDEXES = {
-            "0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9", "1.0"};
+            "gold", "emerald", "diamond", "lapis", "amethyst", "resin"};
+    /**
+     * The conditional item model property a backpack's definition switches
+     * on: true while that stack's screen is open (client.BackpackOpen).
+     */
+    public static final String BACKPACK_OPEN_PROPERTY = "customgear:backpack_open";
+    /** The item tint source that colors a fluid's default bucket (client.FluidBucketTint). */
+    public static final String FLUID_BUCKET_TINT = "customgear:fluid_bucket";
+    /**
+     * The item model type that draws a fluid's default bucket on Fabric
+     * (fabric.client.FluidBucketModel); NeoForge uses its fluid_container.
+     */
+    public static final String FLUID_BUCKET_MODEL = "customgear:fluid_bucket";
+    /** The special model renderer that draws this mod's shields (client.render.ShieldItemRenderer). */
+    public static final String SHIELD_RENDERER = "customgear:shield";
+    /** The special model renderer that draws chest- and shulker-shaped containers' items. */
+    public static final String CONTAINER_RENDERER = "customgear:container";
     public static final String[] TOOL_TYPES   = {"pickaxe", "axe", "shovel", "hoe"};
     public static final String[] WEAPON_TYPES = {"sword", "bow", "crossbow", "shield"};
     public static final String[] LANGS        = {"en_us", "es_mx", "es_es"};
 
     // ── Path helper methods ───────────────────────────────────────────────────
 
-    public static ResourceLocation armorTextureLoc(String gearId, String layer) {
-        return ResourceLocation.fromNamespaceAndPath(
-                NAMESPACE, ARMOR_TEXTURE_PATH + gearId + "_" + layer + ".png");
+    /**
+     * This mod's copy of a worn layer, where the equipment asset reads it
+     * (see ArmorLayers): layer_1 is the "humanoid" layer type, layer_2
+     * "humanoid_leggings".
+     */
+    public static Identifier armorTextureLoc(String gearId, String layer) {
+        String type = ArmorLayers.LAYER_2.equals(layer) ? "humanoid_leggings" : "humanoid";
+        return Identifier.fromNamespaceAndPath(
+                NAMESPACE, EQUIPMENT_TEXTURE_PATH + type + "/" + gearId + ".png");
     }
 
-    public static ResourceLocation itemTextureLoc(String itemId) {
-        return ResourceLocation.fromNamespaceAndPath(
+    /** The equipment asset of an armor set with layers of its own (see ArmorLayers). */
+    public static Identifier equipmentAssetLoc(String gearId) {
+        return Identifier.fromNamespaceAndPath(NAMESPACE, "equipment/" + gearId + ".json");
+    }
+
+    public static Identifier itemTextureLoc(String itemId) {
+        return Identifier.fromNamespaceAndPath(
                 NAMESPACE, ITEM_TEXTURE_PATH + itemId + ".png");
     }
 
@@ -98,8 +125,8 @@ public final class ModelConstants {
      * entity/shield/: vanilla's shield_patterns atlas stitches that whole
      * directory, in every namespace, as banner patterns.
      */
-    public static ResourceLocation shieldTextureLoc(String itemId) {
-        return ResourceLocation.fromNamespaceAndPath(
+    public static Identifier shieldTextureLoc(String itemId) {
+        return Identifier.fromNamespaceAndPath(
                 NAMESPACE, "textures/entity/custom_shield/" + itemId + ".png");
     }
 
@@ -108,33 +135,33 @@ public final class ModelConstants {
      * the PNG over the whole screen like vanilla's pumpkin blur (in misc/ as
      * that one is), never stitched into an atlas.
      */
-    public static ResourceLocation helmetOverlayLoc(String itemId) {
-        return ResourceLocation.fromNamespaceAndPath(
+    public static Identifier helmetOverlayLoc(String itemId) {
+        return Identifier.fromNamespaceAndPath(
                 NAMESPACE, "textures/misc/helmet_overlay/" + itemId + ".png");
     }
 
-    public static ResourceLocation blockTextureLoc(String blockId) {
-        return ResourceLocation.fromNamespaceAndPath(
+    public static Identifier blockTextureLoc(String blockId) {
+        return Identifier.fromNamespaceAndPath(
                 NAMESPACE, BLOCK_TEXTURE_PATH + blockId + ".png");
     }
 
-    public static ResourceLocation itemModelLoc(String itemId) {
-        return ResourceLocation.fromNamespaceAndPath(
+    public static Identifier itemModelLoc(String itemId) {
+        return Identifier.fromNamespaceAndPath(
                 NAMESPACE, MODELS_ITEM_PATH + itemId + ".json");
     }
 
-    public static ResourceLocation blockModelLoc(String blockId) {
-        return ResourceLocation.fromNamespaceAndPath(
+    public static Identifier blockModelLoc(String blockId) {
+        return Identifier.fromNamespaceAndPath(
                 NAMESPACE, BLOCK_MODEL_PATH + blockId + ".json");
     }
 
-    public static ResourceLocation blockStateLoc(String blockId) {
-        return ResourceLocation.fromNamespaceAndPath(
+    public static Identifier blockStateLoc(String blockId) {
+        return Identifier.fromNamespaceAndPath(
                 NAMESPACE, "blockstates/" + blockId + ".json");
     }
 
-    public static ResourceLocation langLoc(String lang) {
-        return ResourceLocation.fromNamespaceAndPath(
+    public static Identifier langLoc(String lang) {
+        return Identifier.fromNamespaceAndPath(
                 NAMESPACE, LANG_PATH + lang + ".json");
     }
 

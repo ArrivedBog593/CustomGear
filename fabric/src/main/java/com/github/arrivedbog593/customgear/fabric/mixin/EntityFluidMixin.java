@@ -4,7 +4,7 @@ import com.github.arrivedbog593.customgear.fabric.FluidImmersion;
 import com.github.arrivedbog593.customgear.items.fluids.CustomFluid;
 import com.github.arrivedbog593.customgear.items.fluids.FluidPhysics;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.level.material.FluidState;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class EntityFluidMixin implements FluidImmersion {
 
     @Shadow
-    public float fallDistance;
+    public double fallDistance;
 
     @Unique
     private FluidPhysics.Immersion customgear$immersion;
@@ -51,7 +51,7 @@ public abstract class EntityFluidMixin implements FluidImmersion {
     private void customgear$modFluids(CallbackInfoReturnable<Boolean> cir) {
         Entity self = (Entity) (Object) this;
         customgear$immersion = FluidPhysics.scanAndPush(self);
-        if (customgear$immersion != null && fallDistance > 0 && !(self.getVehicle() instanceof Boat)) {
+        if (customgear$immersion != null && fallDistance > 0 && !(self.getVehicle() instanceof AbstractBoat)) {
             CustomFluid fluid = customgear$immersion.fluid();
             fallDistance = FluidPhysics.fallDistanceKept(FluidPhysics.behaviorOf(fluid).fallDamage(),
                     self, (FluidState state) -> fluid.isSame(state.getType()));

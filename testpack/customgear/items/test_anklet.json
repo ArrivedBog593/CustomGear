@@ -6,9 +6,9 @@
     "es_es": "Tobillera de Prueba",
     "es_mx": "Tobillera de Prueba"
   },
-  "accessory_slots": ["anklet", "shoes", "curio"],
+  "accessory_slots": ["anklet", "feet/shoes", "curio"],
   "worn_effects": [ { "effect": "minecraft:speed", "amplifier": 0 } ],
   "texture": {
-    "refs": { "item": "minecraft:item/chain" }
+    "refs": { "item": "minecraft:item/iron_chain" }
   }
 }

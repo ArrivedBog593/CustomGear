@@ -9,10 +9,6 @@ replacing whatever was there (the server's `dump/` and the cache are kept).
 
 `atm10/` is a second pack, for a real modpack (All the Mods 10 – To the Sky):
 other mods' textures, effects, damage types and machines. See its README.
-`bmc3/` does the same on Fabric (Better MC BMC3), centered on accessories
-through the Accessories mod. See its README. `bmc5/` is the NeoForge
-counterpart (Better MC BMC5: Curios, Accessories and its compatibility layer
-together), and only covers what is new in 1.1.0. See its README.
 
 | File | Covers |
 |---|---|
@@ -21,8 +17,8 @@ together), and only covers what is new in 1.1.0. See its README.
 | `items/test_amulet.json` | `accessory_slots` (`necklace`): Night Vision while carried (`inventory_effects`), plus Jump Boost II only while worn (`worn_effects`) |
 | `items/test_ring.json` | `accessory_slots` (`ring`, size 4: 2 per hand on Trinkets): Regeneration I while carried or worn |
 | `items/test_charm.json` | no slots, Regeneration II while carried: with `test_ring` the highest level wins (II), without it the ring gives I again |
-| `items/test_anklet.json` | `accessory_slots` written the Accessories way (`anklet`, `shoes`, plus `curio`): Curios ships neither of the first two, so this mod creates `anklet` and `feet` there (NeoForge); on Fabric they are Trinkets' `feet/aglet` and `feet/shoes`, and `curio` creates the generic `trinket/trinket`, which `test_amulet` and `test_ring` also fit. Speed while worn |
-| `items/test_pouch.json` | a slot no mod has, with `size` and `names` (English, both Spanish and French): `test_pouch` on Curios and Accessories, `legs/test_pouch` on Trinkets. The slot shows as "Pouch" (or "Faltriquera", "Bourse") instead of its id. Icons: on Curios a drawstring pouch from a file (`icon`: `textures/test_pouch_slot.png`); on Trinkets, with no `icon`, this mod's generic one (the sparkle of `trinket/trinket`), never the missing-texture checkerboard. The log warns that both slots are unknown and that their size creates them, as expected. Luck while worn |
+| `items/test_anklet.json` | `accessory_slots` written both ways (`anklet`, `feet/shoes`, plus `curio`): Curios ships neither of the first two, so this mod creates `anklet` and `feet` there (NeoForge); on Fabric they are Trinkets' `feet/aglet` and `feet/shoes`, and `curio` creates the generic `trinket/trinket`, which `test_amulet` and `test_ring` also fit. Speed while worn |
+| `items/test_pouch.json` | a slot no mod has, with `size` and `names` (English, both Spanish and French): `test_pouch` on Curios, `legs/test_pouch` on Trinkets. The slot shows as "Pouch" (or "Faltriquera", "Bourse") instead of its id. Icons: on Curios a drawstring pouch from a file (`icon`: `textures/test_pouch_slot.png`); on Trinkets, with no `icon`, this mod's generic one (the sparkle of `trinket/trinket`), never the missing-texture checkerboard. The log warns that both slots are unknown and that their size creates them, as expected. Luck while worn |
 | `blocks/test_ore.json` | `block`, light, `harvest_level` (iron pickaxe or better to drop), sound, map colour, tags, smelted into `test_gem` |
 | `blocks/test_machine.json` | directional block, per-face textures, a recipe that asks for tags (`#c:ingots/iron`, `#c:gems/test`) |
 | `blocks/test_sand.json` | falling block, stonecutting |
@@ -43,7 +39,7 @@ together), and only covers what is new in 1.1.0. See its README.
 | `containers/test_barrel.json` | barrel, open-lid texture, `particle` as a reference (gold block) |
 | `containers/test_chest.json` | chest, double chests, single/left/right textures |
 | `containers/test_shulker.json` | shulker, `columns`, keeps its contents, default `required_tool` (pickaxe) |
-| `containers/test_backpack.json` | backpack, `item` + `item_open` (the tied bundle, open while its screen is), `accessory_slots` in both forms (`back` → Trinkets `chest/back`; `chest/necklace` → Curios `necklace`; `charm`, which this mod creates on Trinkets as `charm/charm`) |
+| `containers/test_backpack.json` | backpack with no texture: the default look (vanilla's tied bundle, open while its screen is), `accessory_slots` in both forms (`back` → Trinkets `chest/back`; `chest/necklace` → Curios `necklace`; `charm`, which this mod creates on Trinkets as `charm/charm`) |
 | `containers/test_satchel.json` | a second backpack, 9 slots, with one slot each mod lacks, which this mod creates there: Trinkets `head/face` (a new Curios `face` slot on NeoForge) and Curios `bracelet` (new Trinkets `hand/wrist` on Fabric), plus `hands`, which Curios has once and Trinkets once per hand (`hand/glove` only, as it asks for one); with the two backpacks on different slots, each Trinkets tooltip names its own slots |
 | `patches/test_tag_patches.json` | `tag_patch` on damage types, which `test_armor` resists |
 | `patches/test_piglin_loved.json` | `tag_patch` that adds and removes at once: sticks join `#minecraft:piglin_loved`, clocks leave it. `/execute if items entity @s weapon.mainhand #minecraft:piglin_loved` passes with a stick, fails with a clock; a piglin picks up a thrown stick and ignores a clock. The log warns that it removes from a tag this mod does not own, as expected |

@@ -3,8 +3,8 @@ package com.github.arrivedbog593.customgear.items.fluids;
 import com.github.arrivedbog593.customgear.data.FluidBehavior;
 import com.github.arrivedbog593.customgear.registry.FluidRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,20 +42,22 @@ public final class FluidPhysics {
         if (behavior.preset() == FluidBehavior.Preset.WATER) return WATER_PUSH;
         // The entity's own level, not something this method opens and must close.
         //noinspection resource
-        return entity.level().dimensionType().ultraWarm() ? LAVA_PUSH_ULTRA_WARM : LAVA_PUSH;
+        return entity.level().environmentAttributes().getDimensionValue(EnvironmentAttributes.FAST_LAVA)
+                ? LAVA_PUSH_ULTRA_WARM : LAVA_PUSH;
     }
 
     // ── Breathing ────────────────────────────────────────────────────────────
 
     /**
      * Whether the entity loses air under the surface. Mobs that breathe under
-     * water in vanilla (#minecraft:can_breathe_under_water: the undead,
-     * axolotls, turtles…) breathe in these fluids too: NeoForge only asks
-     * that tag for vanilla water, and in any other fluid it would drown a
-     * skeleton. Water Breathing and conduits are checked by the loader.
+     * water in vanilla (LivingEntity.canBreatheUnderwater: the tag
+     * #minecraft:can_breathe_under_water, with the undead, axolotls,
+     * turtles…, and a baby happy ghast) breathe in these fluids too: NeoForge
+     * only asks that for vanilla water, and in any other fluid it would drown
+     * a skeleton. Water Breathing and conduits are checked by the loader.
      */
     public static boolean canDrown(FluidBehavior behavior, LivingEntity entity) {
-        return behavior.canDrown() && !entity.getType().is(EntityTypeTags.CAN_BREATHE_UNDER_WATER);
+        return behavior.canDrown() && !entity.canBreatheUnderwater();
     }
 
     // ── Movement ─────────────────────────────────────────────────────────────
@@ -314,7 +316,7 @@ public final class FluidPhysics {
                                          Predicate<FluidState> isThisFluid) {
         return switch (fallDamage.mode()) {
             case WATER -> 0;
-            case LAVA -> entity.fallDistance * LAVA_FALL_KEPT;
+            case LAVA -> (float) (entity.fallDistance * LAVA_FALL_KEPT);
             case NONE -> hitSurface(entity, 0, isThisFluid);
             case BLOCKS -> hitSurface(entity, fallDamage.blocks(), isThisFluid);
         };
@@ -344,7 +346,7 @@ public final class FluidPhysics {
         BlockPos feet = entity.blockPosition();
         if (!isThisFluid.test(level.getFluidState(feet))) {
             DIVES.remove(entity);
-            return entity.fallDistance;
+            return (float) entity.fallDistance;
         }
         BlockPos top = surfaceBlock(level, feet, isThisFluid);
         double surface = top.getY() + level.getFluidState(top).getHeight(level, top);

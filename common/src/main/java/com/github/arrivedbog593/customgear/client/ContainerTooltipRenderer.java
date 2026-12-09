@@ -20,7 +20,7 @@ public record ContainerTooltipRenderer(ContainerTooltip data) implements ClientT
     }
 
     @Override
-    public int getHeight() {
+    public int getHeight(@NotNull Font font) {
         return HEADER + rows() * CELL + (data.hidden() > 0 ? 12 : 0) + 4;
     }
 
@@ -31,7 +31,8 @@ public record ContainerTooltipRenderer(ContainerTooltip data) implements ClientT
     }
 
     @Override
-    public void renderImage(@NotNull Font font, int x, int y, @NotNull GuiGraphics g) {
+    public void renderImage(@NotNull Font font, int x, int y, int width, int height,
+                            @NotNull GuiGraphics g) {
         // Drawn here rather than as a tooltip line: vanilla inserts the image
         // immediately after the item's name, so any text line added from
         // appendHoverText lands BELOW it no matter what index it is given.
@@ -51,7 +52,7 @@ public record ContainerTooltipRenderer(ContainerTooltip data) implements ClientT
         if (data.hidden() > 0) {
             g.drawString(font,
                     Component.translatable("tooltip.customgear.container.more", data.hidden()),
-                    x, y + HEADER + rows() * CELL + 2, 0xAAAAAA, false);
+                    x, y + HEADER + rows() * CELL + 2, 0xFFAAAAAA, false);
         }
     }
 }

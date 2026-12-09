@@ -16,7 +16,7 @@
 | [Blocks](blocks.md)                         | Per-face textures, directional, gravity, mining requirements   |
 | [Fluids](fluids.md)                         | Color, spread, contact effects, burning                        |
 | [Containers](containers.md)                 | Barrels, chests, shulkers and backpacks                        |
-| [Accessory Slots](accessory-slots.md)       | Curios, Trinkets and Accessories slots for items and backpacks  |
+| [Accessory Slots](accessory-slots.md)       | Curios and Trinkets slots for items and backpacks                |
 | [Textures & Models](textures-and-models.md) | Texture values, armor layers, 3D models with GeckoLib          |
 | [Recipes](recipes.md)                       | Every recipe type, tags as ingredients, passthrough            |
 | [Recipe Examples](recipe-examples.md)       | Patches with Create, Mekanism and Botania machines             |
@@ -41,7 +41,7 @@ New here? [Getting Started](getting-started.md) walks through your first item.
 - **Weapons** — swords, bows, crossbows, and shields with custom damage, durability, and charge speed
 - **Tools** — pickaxes, axes, shovels, and hoes with mining speed, harvest tiers, and area-tilling
 - **Food items** with nutrition, saturation, eating speed, and on-eating effects
-- **Amulets and accessories** — items that give effects while carried, or worn in Curios, Trinkets or Accessories slots
+- **Amulets and accessories** — items that give effects while carried, or worn in Curios or Trinkets slots
 - **Blocks** — including directional and gravity-affected, with per-face textures, light, sounds, and mining requirements
 - **Fluids** with custom colors, contact effects, and burning behavior
 
@@ -83,7 +83,7 @@ New here? [Getting Started](getting-started.md) walks through your first item.
 - NeoForge 21.1.x, or Fabric Loader 0.16+ (Fabric API comes inside the mod's jar)
 - JEI (optional, recommended) — recipes are fully visible
 - GeckoLib (optional) — required only for 3D armor models
-- Curios (NeoForge), Trinkets (Fabric) or Accessories (both) (optional) — amulets, rings and backpacks can be worn in an accessory slot
+- Curios (NeoForge) or Trinkets (Fabric) (optional) — amulets, rings and backpacks can be worn in an accessory slot
 - Modded enchantments work automatically on enchantable items
 - Textures and models from any installed mod can be used in `texture.refs`
 - Ingredients from any installed mod can be used in recipes

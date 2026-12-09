@@ -48,13 +48,13 @@ this is the part worth reading twice:
 | Block faces         | a texture          | `minecraft:block/stone`                     |
 | Break particles     | a texture          | `minecraft:block/gold_block`                |
 | Armor pieces        | a texture          | `minecraft:item/diamond_helmet`             |
-| Armor layers        | a texture          | `othermod:models/armor/their_armor_layer_1` |
+| Armor layers        | a worn texture     | `othermod:their_armor`                      |
 | Items and food      | a texture          | `minecraft:item/apple`                      |
 | Fluids              | an atlas sprite    | `minecraft:block/lava_still`                |
 | **Tools & weapons** | **a model**        | `minecraft:item/diamond_pickaxe`            |
 | Shields             | a texture          | `minecraft:entity/shield_base_nopattern`    |
 | Chests & shulkers   | a texture          | `minecraft:entity/chest/christmas`          |
-| GeckoLib 3D armor   | a file, in full    | `othermod:geo/armor/their_armor.geo.json`   |
+| GeckoLib 3D armor   | a file, in full    | `othermod:geckolib/models/armor/their_armor.geo.json` |
 
 Tools and weapons are the odd one out on purpose: inheriting a model brings that
 item's display transforms along, which is why a referenced pickaxe sits in the
@@ -62,6 +62,11 @@ hand exactly like the one you pointed at. Writing a texture path there is
 rejected with a message saying so. Shields are the exception among weapons:
 they have no item model to inherit, so `shield` names a texture (see
 [Shields](#shields)).
+
+An armor layer names the worn texture by its bare name: `minecraft:diamond` is
+`textures/entity/equipment/humanoid/diamond.png` for `layer_1` and
+`humanoid_leggings/diamond.png` for `layer_2`. The longer forms of older
+versions (`minecraft:models/armor/diamond_layer_1`) still work.
 
 Everything except GeckoLib takes the **short form** — no `textures/`, no `.png`.
 The model system adds both itself, so a full path resolves to nothing. Chests,
@@ -229,8 +234,10 @@ files in `texture.armor_3d`:
 
 These three take **full paths**, unlike everything else on this page. A file is
 written as it sits in your folder, and a reference to another mod's model is
-written out in full — `"othermod:geo/armor/their_armor.geo.json"`. GeckoLib
-loads them exactly as written, so nothing is added for you.
+written out in full — `"othermod:geckolib/models/armor/their_armor.geo.json"`,
+where GeckoLib 5 keeps models (animations go in `geckolib/animations/`). The
+path of older versions, `"othermod:geo/armor/their_armor.geo.json"`, still
+works; it names the same model.
 
 Referencing another mod's model copies nothing, which is the point: it avoids
 redistributing assets that are not yours. The cost is that the mod becomes

@@ -2,7 +2,7 @@
   "itemGroup.customgear": "Custom Gear",
   "item.customgear.tab_icon": "Custom Gear",
 
-  "key.categories.customgear": "Custom Gear",
+  "key.category.customgear.main": "Custom Gear",
   "key.customgear.open_backpack": "Abrir mochila",
   "key.customgear.sort": "Ordenar contenedor",
   "key.customgear.transfer_in": "Transferir al contenedor",
@@ -22,7 +22,6 @@
   "trinkets.slot.offhand.wrist": "Muñeca",
   "trinkets.slot.charm.charm": "Amuleto",
   "trinkets.slot.trinket.trinket": "Trinket",
-  "accessories.slot.pocket": "Bolsillo",
   "customgear.command.reload.error": "✗ Error al recargar",
   "customgear.command.reload.cooldown": "[CustomGear] Reload en enfriamiento. Espera %ss.",
   "customgear.command.reload.running": "[CustomGear] Ya hay un reload en curso.",

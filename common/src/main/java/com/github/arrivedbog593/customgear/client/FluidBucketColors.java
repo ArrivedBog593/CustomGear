@@ -4,22 +4,23 @@ import com.github.arrivedbog593.customgear.Constants;
 import com.github.arrivedbog593.customgear.data.FluidData;
 import com.github.arrivedbog593.customgear.registry.FluidRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import javax.imageio.ImageIO;
 
 /**
- * The color of the liquid in a fluid's default bucket (see
- * BlockModelGenerator.defaultBucketModel), for each loader's item color
- * handler. Layer 1 is the liquid; layer 0, the bucket, is left alone.
+ * The color of the liquid in a fluid's default bucket on Fabric (see
+ * BlockModelGenerator.writeDefaultBucket), for the customgear:fluid_bucket
+ * tint source (FluidBucketTint). Layer 1 is the liquid; layer 0, the bucket,
+ * is left alone. NeoForge's fluid_container model tints its bucket itself.
  * <p>
  * Read from the live definition on every call, so /customgear reload changes
  * it; a bucket that names its own texture has no layer 1 and never asks.
@@ -40,17 +41,9 @@ public final class FluidBucketColors {
     public static final int SPRITE_TINT_INDEX = 2;
 
     /** Average color of a still sprite, per sprite, read once. */
-    private static final Map<ResourceLocation, Integer> AVERAGES = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Integer> AVERAGES = new ConcurrentHashMap<>();
 
     private FluidBucketColors() {}
-
-    /**
-     * NeoForge: the bucket shows the sprite itself, so only the fluid's tint is
-     * missing — the blue of water's gray sprite, or the color allow_tint gives.
-     */
-    public static int dynamicModel(String fluidId, int tintIndex) {
-        return tintIndex == MASK_TINT_INDEX ? tint(fluidId) : WHITE;
-    }
 
     /**
      * Fabric: the liquid is the fluid's sprite (SPRITE_TINT_INDEX), which only
@@ -84,8 +77,8 @@ public final class FluidBucketColors {
      * straight from the resource with ImageIO rather than from the atlas,
      * whose pixel access differs between versions.
      */
-    private static int average(ResourceLocation sprite) {
-        ResourceLocation file = sprite.withPath(path -> "textures/" + path + ".png");
+    private static int average(Identifier sprite) {
+        Identifier file = sprite.withPath(path -> "textures/" + path + ".png");
         Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(file);
         if (resource.isEmpty()) return WHITE;
         try (InputStream in = resource.get().open()) {

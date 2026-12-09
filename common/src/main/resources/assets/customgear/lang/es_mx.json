@@ -2,7 +2,7 @@
   "itemGroup.customgear": "Custom Gear",
   "item.customgear.tab_icon": "Custom Gear",
 
-  "key.categories.customgear": "Custom Gear",
+  "key.category.customgear.main": "Custom Gear",
   "key.customgear.open_backpack": "Abrir mochila",
   "key.customgear.sort": "Ordenar contenedor",
   "key.customgear.transfer_in": "Transferir al contenedor",
@@ -22,7 +22,6 @@
   "trinkets.slot.offhand.wrist": "Muñeca",
   "trinkets.slot.charm.charm": "Amuleto",
   "trinkets.slot.trinket.trinket": "Trinket",
-  "accessories.slot.pocket": "Bolsillo",
   "trinkets.tooltip.slots.any": "Se puede equipar en §9cualquier§r espacio de accesorio",
   "trinkets.tooltip.slots.list": "Se puede equipar en los espacios:",
   "trinkets.tooltip.slots.single": "Se puede equipar en el espacio %d",

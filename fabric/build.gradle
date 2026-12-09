@@ -3,19 +3,6 @@ plugins {
     id 'net.fabricmc.fabric-loom-remap'
 }
 
-repositories {
-    // Accessories (AccessoriesAccessoryHelper). Only its own group comes from here.
-    exclusiveContent {
-        forRepository {
-            maven {
-                name = 'WispForest'
-                url = 'https://maven.wispforest.io/releases'
-            }
-        }
-        filter { includeGroup('io.wispforest') }
-    }
-}
-
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.layered {
@@ -38,13 +25,14 @@ dependencies {
     modCompileOnly "software.bernie.geckolib:geckolib-fabric-${minecraft_version}:${geckolib_version}"
     modLocalRuntime "software.bernie.geckolib:geckolib-fabric-${minecraft_version}:${geckolib_version}"
 
-    // Trinkets: the slots a backpack can be worn in (TrinketsAccessoryHelper).
-    modCompileOnly "dev.emi:trinkets:${trinkets_version}"
-    modLocalRuntime "dev.emi:trinkets:${trinkets_version}"
-
-    // Accessories: compiled against only. Its API is all this mod touches, so
-    // owo-lib (its own dependency) is left out.
-    modCompileOnly("io.wispforest:accessories-fabric:${accessories_version}") { transitive = false }
+    // Trinkets Updated: the slots a backpack can be worn in (TrinketsAccessoryHelper).
+    modCompileOnly "maven.modrinth:trinkets-updated:${trinkets_version}+${minecraft_version}"
+    modLocalRuntime "maven.modrinth:trinkets-updated:${trinkets_version}+${minecraft_version}"
+    // Modrinth's copy declares no dependencies, so the Cardinal Components it
+    // carries inside (TrinketComponent is one) are named here for compiling.
+    // At runtime its own nested copy is used.
+    modCompileOnly "org.ladysnake.cardinal-components-api:cardinal-components-base:${cca_version}"
+    modCompileOnly "org.ladysnake.cardinal-components-api:cardinal-components-entity:${cca_version}"
 
     // JEI: shows the generated recipes. Never compiled against.
     modLocalRuntime "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"

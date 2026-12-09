@@ -5,13 +5,14 @@ import com.github.arrivedbog593.customgear.data.FluidData;
 import com.github.arrivedbog593.customgear.registry.FluidRegistry;
 import com.github.arrivedbog593.customgear.util.EffectUtils;
 import com.github.arrivedbog593.customgear.util.LiveNames;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -20,9 +21,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
-import org.slf4j.LoggerFactory;
-import org.slf4j.Logger;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Optional;
 
@@ -58,11 +59,11 @@ public class CustomLiquidBlock extends LiquidBlock {
     private static final Logger LOGGER = LoggerFactory.getLogger("CustomGear");
 
     /** FLUID_MAP key for this fluid ("customgear:<id>"), fixed at registration. */
-    private final ResourceLocation fluidId;
+    private final Identifier fluidId;
 
     public CustomLiquidBlock(FlowingFluid fluid, Properties properties, String dataId) {
         super(fluid, properties);
-        this.fluidId = ResourceLocation.fromNamespaceAndPath("customgear", dataId);
+        this.fluidId = Identifier.fromNamespaceAndPath("customgear", dataId);
     }
 
     /** The fluid's name from the JSON, like items: renamed at once on reload. */
@@ -93,15 +94,16 @@ public class CustomLiquidBlock extends LiquidBlock {
     }
 
     @Override
-    public void entityInside(@NotNull BlockState state, @NotNull Level level,
-                             @NotNull BlockPos pos, @NotNull Entity entity) {
+    protected void entityInside(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos,
+                                @NotNull Entity entity, @NotNull InsideBlockEffectApplier applier,
+                                boolean intersects) {
         if (!level.isClientSide()) {
             FluidData data = FluidRegistry.FLUID_MAP.get(fluidId);
             if (data != null) {
                 applyContactBehavior(data, entity);
             }
         }
-        super.entityInside(state, level, pos, entity);
+        super.entityInside(state, level, pos, entity, applier, intersects);
     }
 
     private static void applyContactBehavior(FluidData data, Entity entity) {
@@ -131,9 +133,9 @@ public class CustomLiquidBlock extends LiquidBlock {
                                     int intervalTicks) {
         if (effectData.effect == null || effectData.effect.isBlank()) return;
         try {
-            ResourceLocation rl = ResourceLocation.parse(effectData.effect);
+            Identifier rl = Identifier.parse(effectData.effect);
             Optional<Holder.Reference<MobEffect>> holder =
-                    BuiltInRegistries.MOB_EFFECT.getHolder(rl);
+                    BuiltInRegistries.MOB_EFFECT.get(rl);
             if (holder.isEmpty()) {
                 LOGGER.warn("[CustomGear] Contact effect not found: '{}'", effectData.effect);
                 return;

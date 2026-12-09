@@ -10,10 +10,6 @@ caché).
 
 `atm10/` es un segundo pack, para un modpack real (All the Mods 10 – To the Sky):
 texturas, efectos, tipos de daño y máquinas de otros mods. Ver su README.
-`bmc3/` hace lo mismo en Fabric (Better MC BMC3), centrado en los accesorios a
-través del mod Accessories. Ver su README. `bmc5/` es su equivalente en
-NeoForge (Better MC BMC5: Curios, Accessories y su capa de compatibilidad
-juntos) y solo cubre lo nuevo de 1.1.0. Ver su README.
 
 | Archivo | Cubre |
 |---|---|
@@ -22,8 +18,8 @@ juntos) y solo cubre lo nuevo de 1.1.0. Ver su README.
 | `items/test_amulet.json` | `accessory_slots` (`necklace`): Visión nocturna al llevarlo encima (`inventory_effects`), y Salto II solo puesto (`worn_effects`) |
 | `items/test_ring.json` | `accessory_slots` (`ring`, tamaño 4: 2 por mano en Trinkets): Regeneración I al llevarlo encima o puesto |
 | `items/test_charm.json` | sin espacios, Regeneración II al llevarlo encima: con `test_ring` gana el nivel más alto (II), sin él el anillo vuelve a dar I |
-| `items/test_anklet.json` | `accessory_slots` escrito al estilo Accessories (`anklet`, `shoes`, más `curio`): Curios no trae ninguno de los dos primeros, así que este mod crea allí `anklet` y `feet` (NeoForge); en Fabric son `feet/aglet` y `feet/shoes` de Trinkets, y `curio` crea el genérico `trinket/trinket`, donde también entran `test_amulet` y `test_ring`. Velocidad al llevarla puesta |
-| `items/test_pouch.json` | un espacio que no tiene ningún mod, con `size` y `names` (inglés, los dos españoles y francés): `test_pouch` en Curios y Accessories, `legs/test_pouch` en Trinkets. El espacio sale como "Faltriquera" (o "Pouch", "Bourse") en vez de su id. Iconos: en Curios una bolsa con cordón desde un archivo (`icon`: `textures/test_pouch_slot.png`); en Trinkets, sin `icon`, el genérico de este mod (el destello de `trinket/trinket`), nunca el damero de textura que falta. El log avisa de que los dos espacios son desconocidos y de que su tamaño los crea, como es de esperar. Suerte al llevarla puesta |
+| `items/test_anklet.json` | `accessory_slots` escrito de las dos formas (`anklet`, `feet/shoes`, más `curio`): Curios no trae ninguno de los dos primeros, así que este mod crea allí `anklet` y `feet` (NeoForge); en Fabric son `feet/aglet` y `feet/shoes` de Trinkets, y `curio` crea el genérico `trinket/trinket`, donde también entran `test_amulet` y `test_ring`. Velocidad al llevarla puesta |
+| `items/test_pouch.json` | un espacio que no tiene ningún mod, con `size` y `names` (inglés, los dos españoles y francés): `test_pouch` en Curios, `legs/test_pouch` en Trinkets. El espacio sale como "Faltriquera" (o "Pouch", "Bourse") en vez de su id. Iconos: en Curios una bolsa con cordón desde un archivo (`icon`: `textures/test_pouch_slot.png`); en Trinkets, sin `icon`, el genérico de este mod (el destello de `trinket/trinket`), nunca el damero de textura que falta. El log avisa de que los dos espacios son desconocidos y de que su tamaño los crea, como es de esperar. Suerte al llevarla puesta |
 | `blocks/test_ore.json` | `block`, luz, `harvest_level` (pico de hierro o mejor para soltarse), sonido, color de mapa, tags, se funde en `test_gem` |
 | `blocks/test_machine.json` | bloque direccional, texturas por cara, una receta que pide tags (`#c:ingots/iron`, `#c:gems/test`) |
 | `blocks/test_sand.json` | bloque con gravedad, cortapiedras |
@@ -44,7 +40,7 @@ juntos) y solo cubre lo nuevo de 1.1.0. Ver su README.
 | `containers/test_barrel.json` | barril, textura de tapa abierta, `particle` como referencia (bloque de oro) |
 | `containers/test_chest.json` | cofre, cofres dobles, texturas single/left/right |
 | `containers/test_shulker.json` | shulker, `columns`, conserva el contenido, `required_tool` por defecto (pico) |
-| `containers/test_backpack.json` | mochila, `item` + `item_open` (el saco atado, abierto mientras su pantalla lo está), `accessory_slots` en las dos formas (`back` → Trinkets `chest/back`; `chest/necklace` → Curios `necklace`; `charm`, que este mod crea en Trinkets como `charm/charm`) |
+| `containers/test_backpack.json` | mochila sin textura: el aspecto por defecto (el saco atado de vanilla, abierto mientras su pantalla lo está), `accessory_slots` en las dos formas (`back` → Trinkets `chest/back`; `chest/necklace` → Curios `necklace`; `charm`, que este mod crea en Trinkets como `charm/charm`) |
 | `containers/test_satchel.json` | una segunda mochila, 9 huecos, con un espacio que le falta a cada mod, que este mod crea allí: Trinkets `head/face` (un espacio `face` nuevo en Curios, NeoForge) y Curios `bracelet` (`hand/wrist` nuevo en Trinkets, Fabric), más `hands`, que Curios tiene una vez y Trinkets una por mano (solo `hand/glove`, porque pide uno); con las dos mochilas en espacios distintos, el tooltip de Trinkets de cada una nombra sus espacios |
 | `patches/test_tag_patches.json` | `tag_patch` sobre tipos de daño, que `test_armor` resiste |
 | `patches/test_piglin_loved.json` | `tag_patch` que añade y quita a la vez: el palo entra en `#minecraft:piglin_loved` y el reloj sale. `/execute if items entity @s weapon.mainhand #minecraft:piglin_loved` pasa con un palo y falla con un reloj; un piglin recoge un palo que le tires e ignora un reloj. El log avisa de que quita de un tag que no es de este mod, como es de esperar |

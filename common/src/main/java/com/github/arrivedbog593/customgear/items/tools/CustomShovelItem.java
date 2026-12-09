@@ -1,7 +1,8 @@
 package com.github.arrivedbog593.customgear.items.tools;
 
-import com.github.arrivedbog593.customgear.items.DynamicDurability;
 import com.github.arrivedbog593.customgear.data.GearData;
+import com.github.arrivedbog593.customgear.items.CustomItemProperties;
+import com.github.arrivedbog593.customgear.items.DynamicDurability;
 import com.github.arrivedbog593.customgear.items.gear.CustomTier;
 import com.github.arrivedbog593.customgear.items.weapons.CustomSwordItem;
 import com.github.arrivedbog593.customgear.util.GearLookup;
@@ -19,22 +20,14 @@ public class CustomShovelItem extends ShovelItem implements DynamicDurability {
     private final GearData initialGearData;
 
     public CustomShovelItem(GearData data) {
-        this(data, new CustomTier(data));
-    }
-
-    private CustomShovelItem(GearData data, CustomTier tier) {
-        super(tier, buildProps(data, tier));
+        // The ShovelItem builds the tool's components itself, from the material.
+        super(CustomTier.material(data), CustomTier.attributeDamage(data), CustomTier.attributeSpeed(data),
+                baseProps(data));
         this.initialGearData = data;
     }
 
-    private static Properties buildProps(GearData data, CustomTier tier) {
-        Properties p = new Properties()
-                .durability(data.durability)
-                .attributes(ShovelItem.createAttributes(
-                        tier,
-                        tier.attributeDamage(),
-                        data.attackSpeed - 4
-                ));
+    private static Properties baseProps(GearData data) {
+        Properties p = CustomItemProperties.of(data.id);
         return data.fireResistant ? p.fireResistant() : p;
     }
 
@@ -55,15 +48,18 @@ public class CustomShovelItem extends ShovelItem implements DynamicDurability {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack,
-                                @NotNull Item.TooltipContext context,
-                                @NotNull List<Component> tooltipComponents,
+    @SuppressWarnings("deprecation") // still how an Item adds its own lines
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context,
+                                @NotNull net.minecraft.world.item.component.TooltipDisplay display,
+                                @NotNull java.util.function.Consumer<Component> adder,
                                 @NotNull net.minecraft.world.item.TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        List<Component> tooltipComponents = new java.util.ArrayList<>();
+        super.appendHoverText(stack, context, display, adder, tooltipFlag);
         TooltipHelper.addToolStatsTooltip(tooltipComponents, getGearData());
         TooltipHelper.addHeldEffectsTooltip(tooltipComponents, getGearData());
         if (!TooltipHelper.detailsShown() && TooltipHelper.hasDetails(getGearData())) {
             TooltipHelper.addDetailsHint(tooltipComponents);
         }
+        tooltipComponents.forEach(adder);
     }
 }

@@ -48,13 +48,13 @@ esta es la parte que conviene leer dos veces:
 | Caras de bloque          | una textura            | `minecraft:block/stone`                     |
 | Partículas al romper     | una textura            | `minecraft:block/gold_block`                |
 | Piezas de armadura       | una textura            | `minecraft:item/diamond_helmet`             |
-| Capas de armadura        | una textura            | `othermod:models/armor/su_armadura_layer_1` |
+| Capas de armadura        | una textura puesta     | `othermod:su_armadura`                      |
 | Objetos y comida         | una textura            | `minecraft:item/apple`                      |
 | Fluidos                  | un sprite del atlas    | `minecraft:block/lava_still`                |
 | **Herramientas y armas** | **un modelo**          | `minecraft:item/diamond_pickaxe`            |
 | Escudos                  | una textura            | `minecraft:entity/shield_base_nopattern`    |
 | Cofres y shulkers        | una textura            | `minecraft:entity/chest/christmas`          |
-| Armadura 3D de GeckoLib  | un archivo, completo   | `othermod:geo/armor/su_armadura.geo.json`   |
+| Armadura 3D de GeckoLib  | un archivo, completo   | `othermod:geckolib/models/armor/su_armadura.geo.json` |
 
 Las herramientas y armas son la excepción a propósito: heredar un modelo trae
 consigo las transformaciones de ese objeto, y por eso un pico referenciado se
@@ -62,6 +62,11 @@ sostiene en la mano exactamente igual que aquel al que apuntaste. Escribir ahí
 una ruta de textura se rechaza con un mensaje que lo explica. Los escudos son
 la excepción entre las armas: no tienen un modelo de objeto que heredar, así
 que `shield` nombra una textura (ver [Escudos](#escudos)).
+
+Una capa de armadura nombra la textura puesta por su nombre a secas:
+`minecraft:diamond` es `textures/entity/equipment/humanoid/diamond.png` para
+`layer_1` y `humanoid_leggings/diamond.png` para `layer_2`. Las formas más largas
+de versiones anteriores (`minecraft:models/armor/diamond_layer_1`) siguen valiendo.
 
 Todo salvo GeckoLib usa la **forma corta** — sin `textures/`, sin `.png`. El
 sistema de modelos añade ambos por su cuenta, así que una ruta completa no
@@ -232,8 +237,11 @@ Modela tu armadura en [Blockbench](https://www.blockbench.net/) con el formato
 
 Estos tres usan **rutas completas**, a diferencia de todo lo demás de esta
 página. Un archivo se escribe tal como está en tu carpeta, y una referencia al
-modelo de otro mod se escribe entera — `"othermod:geo/armor/su_armadura.geo.json"`.
-GeckoLib los carga exactamente como los escribas, así que no se les añade nada.
+modelo de otro mod se escribe entera —
+`"othermod:geckolib/models/armor/su_armadura.geo.json"`, donde GeckoLib 5 guarda
+los modelos (las animaciones van en `geckolib/animations/`). La ruta de versiones
+anteriores, `"othermod:geo/armor/su_armadura.geo.json"`, sigue valiendo: nombra
+el mismo modelo.
 
 Referenciar el modelo de otro mod no copia nada, y ese es el punto: evita
 redistribuir recursos que no son tuyos. El precio es que ese mod pasa a ser

@@ -1,13 +1,16 @@
 package com.github.arrivedbog593.customgear.items.blocks;
 
+import com.github.arrivedbog593.customgear.Constants;
 import com.github.arrivedbog593.customgear.data.BlockData;
 import com.github.arrivedbog593.customgear.util.BlockSoundResolver;
-import com.github.arrivedbog593.customgear.util.MapColorResolver;
 import com.github.arrivedbog593.customgear.util.LiveNames;
+import com.github.arrivedbog593.customgear.util.MapColorResolver;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
-import org.jetbrains.annotations.NotNull;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.function.UnaryOperator;
 
@@ -42,7 +45,11 @@ public class CustomBlock extends Block {
     }
 
     public static Properties buildProperties(BlockData data) {
+        // The id must be set before the block is built ("Block id not set"),
+        // and match the one it is registered under: every caller registers
+        // its block as customgear:<data.id>.
         Properties props = BlockBehaviour.Properties.of()
+                .setId(ResourceKey.create(Registries.BLOCK, Constants.id(data.id)))
                 .mapColor(MapColorResolver.resolve(data.mapColor))
                 .strength(data.destroyTime(), data.explosionResistance())
                 .sound(BlockSoundResolver.resolve(data.sound));

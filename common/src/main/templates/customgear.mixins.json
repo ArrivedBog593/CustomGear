@@ -4,9 +4,11 @@
   "package": "com.github.arrivedbog593.customgear.mixin",
   "compatibilityLevel": "JAVA_${java_version}",
   "mixins": [
+    "AbstractArrowAccessor",
     "GroundPathNavigationMixin",
     "ItemStackMixin",
     "LivingEntityInvoker",
+    "RecipeManagerMixin",
     "ShieldDecorationRecipeMixin",
     "WalkNodeEvaluatorMixin",
     "WaterAvoidingRandomStrollGoalMixin"

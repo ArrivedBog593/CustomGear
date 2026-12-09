@@ -16,7 +16,7 @@
 | [Bloques](blocks.md)                          | Texturas por cara, direccionales, gravedad, requisitos de minado       |
 | [Fluidos](fluids.md)                          | Color, propagación, efectos al contacto, quemado                       |
 | [Contenedores](containers.md)                 | Barriles, cofres, shulkers y mochilas                                  |
-| [Espacios de accesorio](accessory-slots.md)   | Espacios de Curios, Trinkets y Accessories para ítems y mochilas       |
+| [Espacios de accesorio](accessory-slots.md)   | Espacios de Curios y Trinkets para ítems y mochilas                    |
 | [Texturas y modelos](textures-and-models.md)  | Valores de textura, capas de armadura, modelos 3D con GeckoLib        |
 | [Recetas](recipes.md)                         | Todos los tipos de receta, tags como ingredientes, passthrough         |
 | [Ejemplos de recetas](recipe-examples.md)     | Patches con máquinas de Create, Mekanism y Botania                     |
@@ -41,7 +41,7 @@
 - **Armas** — espadas, arcos, ballestas y escudos con daño, durabilidad y velocidad de carga personalizados
 - **Herramientas** — picos, hachas, palas y azadones con velocidad de minado, niveles de cosecha y arado en área
 - **Comida** con nutrición, saturación, velocidad al comer y efectos al consumir
-- **Amuletos y accesorios** — ítems que dan efectos al llevarlos encima o puestos en espacios de Curios, Trinkets o Accessories
+- **Amuletos y accesorios** — ítems que dan efectos al llevarlos encima o puestos en espacios de Curios o Trinkets
 - **Bloques** — incluyendo direccionales y con gravedad, con texturas por cara, luz, sonidos y requisitos de minado
 - **Fluidos** con colores personalizados, efectos de contacto y comportamiento de fuego
 
@@ -83,7 +83,7 @@
 - NeoForge 21.1.x, o Fabric Loader 0.16+ (Fabric API viene dentro del jar del mod)
 - JEI (opcional, recomendado) — las recetas son completamente visibles
 - GeckoLib (opcional) — requerido solo para modelos de armadura en 3D
-- Curios (NeoForge), Trinkets (Fabric) o Accessories (ambos) (opcional) — los amuletos, anillos y mochilas pueden llevarse en un espacio de accesorio
+- Curios (NeoForge) o Trinkets (Fabric) (opcional) — los amuletos, anillos y mochilas pueden llevarse en un espacio de accesorio
 - Los encantamientos de otros mods funcionan automáticamente en ítems encantables
 - Las texturas y los modelos de cualquier mod instalado se pueden usar en `texture.refs`
 - Los ingredientes de cualquier mod instalado pueden usarse en recetas

@@ -1,39 +1,42 @@
 package com.github.arrivedbog593.customgear.fabric.client;
 
 import com.github.arrivedbog593.customgear.Constants;
-import com.github.arrivedbog593.customgear.client.FluidBucketColors;
+import com.github.arrivedbog593.customgear.client.FluidBucketTint;
 import com.github.arrivedbog593.customgear.data.FluidData;
 import com.github.arrivedbog593.customgear.registry.FluidRegistry;
-import com.mojang.datafixers.util.Either;
+import com.github.arrivedbog593.customgear.resources.ModelConstants;
 import com.mojang.math.Transformation;
-import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier;
-import net.fabricmc.fabric.api.renderer.v1.Renderer;
-import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
-import net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial;
-import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
-import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.client.color.item.Constant;
+import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockElement;
-import net.minecraft.client.renderer.block.model.BlockElementFace;
-import net.minecraft.client.renderer.block.model.BlockFaceUV;
-import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.block.model.FaceBakery;
 import net.minecraft.client.renderer.block.model.ItemModelGenerator;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.renderer.block.model.TextureSlots;
+import net.minecraft.client.renderer.item.BlockModelWrapper;
+import net.minecraft.client.renderer.item.CompositeModel;
+import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.item.ModelRenderProperties;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.resources.model.Material;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.ModelDebugName;
 import net.minecraft.client.resources.model.ModelState;
-import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.client.resources.model.ResolvedModel;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.ItemOwner;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
@@ -42,289 +45,134 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
-import java.util.function.Supplier;
 
 /**
- * A fluid's default bucket on Fabric with the fluid's own still sprite in it,
- * rebuilt after NeoForge's fluid_container (DynamicFluidContainerModel): the
- * empty bucket, then the fluid in the shape of a mask, a hair in front of it,
- * animated, tinted, and fully lit and unshaded when the fluid gives off light.
+ * customgear:fluid_bucket, a fluid's default bucket on Fabric with the
+ * fluid's own still sprite in it: the item model type that took over from the
+ * baked-model wrapper 1.21.4 removed. Rebuilt after NeoForge's fluid_container
+ * (DynamicFluidContainerModel), which Fabric has no equivalent of: the empty
+ * bucket as one layer, then the fluid's sprite in the shape of the mask as
+ * another, a hair in front of it, tinted, and fully lit and unshaded while the
+ * fluid gives off light.
  * <p>
- * BlockModelGenerator.defaultBucketModel gives Fabric an empty bucket (layer0)
- * plus a white mask of the liquid (layer1). Once that model is baked, this
- * replaces the mask's quads with ones in the same shape that sample the
- * fluid's sprite at the same pixels. The sprite lives in the block atlas like
- * the bucket, so the atlas animates it with no help.
+ * The model it names (BlockModelGenerator.writeDefaultBucket) is an empty
+ * bucket (layer0) plus a white mask of the liquid (layer1). The bucket draws
+ * from the item atlas and the fluid's sprite from the block atlas, so they
+ * cannot share a layer; the item atlas's buffer is drawn first, so the
+ * translucent liquid always blends over the bucket's gray inside. The block
+ * atlas animates the sprite with no help.
  * <p>
- * Draw order is the hard part. NeoForge draws both with a translucent render
- * type that does not sort, so the bucket always goes first and the
- * translucent fluid blends over its gray inside. Vanilla's item render type
- * sorts quads back to front by their centers, which the Fabric renderer API
- * cannot turn off: a strip of liquid whose center lay farther than the
- * bucket's one big square went first, took the depth, and the bucket's inside
- * never drew under it (the liquid showed the world through it). So the
- * bucket's front and back are cut into strips too, at the mask's edges: under
- * every strip of liquid lies a strip of bucket with the same center, a hair
- * farther away, and sorting always draws it first.
- * <p>
- * The liquid takes tint index FluidBucketColors.SPRITE_TINT_INDEX, which asks
- * only for the fluid's tint: the sprite brings its own colors. If anything is
- * off (a missing sprite, a resource pack that changed the model), the baked
- * mask model stays, tinted with a flat color.
+ * If anything is off (a missing sprite, a resource pack that changed the
+ * model), the model is drawn as it is, the mask tinted with a flat color.
+ *
+ * @param model the bucket's model, customgear:item/&lt;fluid&gt;_bucket
+ * @param fluid the fluid, customgear:&lt;id&gt;
  */
-public final class FluidBucketModel implements BakedModel {
+public record FluidBucketModel(Identifier model, Identifier fluid) implements ItemModel.Unbaked {
+
+    public static final Identifier TYPE = Identifier.parse(ModelConstants.FLUID_BUCKET_MODEL);
+    public static final MapCodec<FluidBucketModel> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            Identifier.CODEC.fieldOf("model").forGetter(FluidBucketModel::model),
+            Identifier.CODEC.fieldOf("fluid").forGetter(FluidBucketModel::fluid)
+    ).apply(instance, FluidBucketModel::new));
 
     private static final Logger LOGGER = LoggerFactory.getLogger("CustomGear");
-    private static final ResourceLocation MASK = Constants.id("item/bucket_fluid_mask");
-    private static final String BUCKET_LAYER = "layer0";
+    private static final Identifier MASK = Constants.id("item/bucket_fluid_mask");
     private static final String MASK_LAYER = "layer1";
-    private static final String BUCKET_SUFFIX = "_bucket";
-    private static final int BUCKET_TINT_INDEX = 0;
-    private static final float MIN_Z = 7.5F;
-    private static final float MAX_Z = 8.5F;
+    /** The mask's quads: ItemModelGenerator gives layerN tint index N. */
+    private static final int MASK_TINT_INDEX = 1;
     /** NeoForge's FLUID_TRANSFORM: 1.002 in z about the model's center. */
-    private static final Transformation FLUID_DEPTH = new Transformation(
-            new Vector3f(), new Quaternionf(), new Vector3f(1.0F, 1.0F, 1.002F), new Quaternionf());
+    private static final ModelState IN_FRONT = new ModelState() {
+        private final Transformation depth = new Transformation(
+                new Vector3f(), new Quaternionf(), new Vector3f(1.0F, 1.0F, 1.002F), new Quaternionf());
 
-    private final BakedModel wrapped;
-    private final ResourceLocation fluidId;
-    private final List<BakedQuad> bucket;
-    private final List<BakedQuad> liquid;
-    private final List<BakedQuad> all;
-    private @Nullable RenderMaterial standard;
-    private @Nullable RenderMaterial glowing;
+        @Override
+        public @NotNull Transformation transformation() {
+            return depth;
+        }
+    };
+    private static final ModelDebugName DEBUG_NAME = () -> "customgear:fluid_bucket";
+    private static final Function<ItemStack, RenderType> ITEM_ATLAS = stack -> Sheets.translucentItemSheet();
+    private static final Function<ItemStack, RenderType> BLOCK_ATLAS = stack -> Sheets.translucentBlockItemSheet();
 
-    private FluidBucketModel(BakedModel wrapped, ResourceLocation fluidId, List<BakedQuad> bucket, List<BakedQuad> liquid) {
-        this.wrapped = wrapped;
-        this.fluidId = fluidId;
-        this.bucket = bucket;
-        this.liquid = liquid;
-        this.all = new ArrayList<>(bucket);
-        this.all.addAll(liquid);
+    @Override
+    public @NotNull MapCodec<FluidBucketModel> type() {
+        return MAP_CODEC;
+    }
+
+    @Override
+    public void resolveDependencies(Resolver resolver) {
+        resolver.markDependency(model);
+    }
+
+    @Override
+    public @NotNull ItemModel bake(ItemModel.@NotNull BakingContext context) {
+        ItemModel flat = new BlockModelWrapper.Unbaked(model, List.of(
+                new Constant(-1), new FluidBucketTint(fluid, false))).bake(context);
+        FluidData data = FluidRegistry.FLUID_MAP.get(fluid);
+        if (data == null) return flat;
+        try {
+            ModelBaker baker = context.blockModelBaker();
+            ResolvedModel resolved = baker.getModel(model);
+            TextureSlots slots = resolved.getTopTextureSlots();
+            // Only the default bucket: a model a resource pack replaced has no mask.
+            Material maskMaterial = slots.getMaterial(MASK_LAYER);
+            if (maskMaterial == null || !maskMaterial.texture().equals(MASK)) return flat;
+            TextureAtlasSprite mask = baker.sprites().get(maskMaterial, DEBUG_NAME);
+            TextureAtlasSprite sprite = baker.sprites().get(
+                    new Material(Sheets.BLOCKS_MAPPER.sheet(), FluidRegistry.resolveStillTexture(data)), DEBUG_NAME);
+            if (isMissing(mask) || isMissing(sprite)) return flat;
+
+            ModelRenderProperties properties = ModelRenderProperties.fromResolvedModel(baker, resolved, slots);
+            List<BakedQuad> bucket = new ArrayList<>();
+            for (BakedQuad quad : resolved.bakeTopGeometry(slots, baker, BlockModelRotation.IDENTITY).getAll()) {
+                if (quad.tintIndex() != MASK_TINT_INDEX) bucket.add(quad);
+            }
+            ItemModel bucketLayer = new BlockModelWrapper(List.of(), bucket, properties, ITEM_ATLAS);
+            List<ItemTintSource> tint = List.of(new FluidBucketTint(fluid, true));
+            return new Baked(fluid,
+                    new CompositeModel(List.of(bucketLayer, new BlockModelWrapper(
+                            tint, liquid(baker, mask, sprite, false), properties, BLOCK_ATLAS))),
+                    new CompositeModel(List.of(bucketLayer, new BlockModelWrapper(
+                            tint, liquid(baker, mask, sprite, true), properties, BLOCK_ATLAS))));
+        } catch (RuntimeException e) {
+            LOGGER.warn("[CustomGear] Could not draw the fluid in {}'s bucket; it keeps a flat color: {}",
+                    fluid, e.toString());
+            return flat;
+        }
     }
 
     /**
-     * For ModelModifier.AfterBake: the item model of a fluid's default bucket
-     * becomes this; every other model is returned as it came.
+     * The liquid: vanilla's shape for the mask, front, back and edges, baked
+     * with the fluid's sprite at the same pixels. Glowing, it is fully lit
+     * and unshaded, as NeoForge's emissive fluid.
      */
-    public static @Nullable BakedModel wrap(@Nullable BakedModel model, ModelModifier.AfterBake.Context context) {
-        ModelResourceLocation top = context.topLevelId();
-        if (model == null || top == null || !ModelResourceLocation.INVENTORY_VARIANT.equals(top.variant())) return model;
-        ResourceLocation item = top.id();
-        if (!item.getNamespace().equals(Constants.MOD_ID) || !item.getPath().endsWith(BUCKET_SUFFIX)) return model;
-        ResourceLocation fluidId = item.withPath(path -> path.substring(0, path.length() - BUCKET_SUFFIX.length()));
-        FluidData data = FluidRegistry.FLUID_MAP.get(fluidId);
-        // Only the default bucket: one with refs.bucket, or a model a resource
-        // pack replaced, has no mask layer.
-        if (data == null || !(context.sourceModel() instanceof BlockModel source)
-                || !source.hasTexture(BUCKET_LAYER) || !source.hasTexture(MASK_LAYER)
-                || !source.getMaterial(MASK_LAYER).texture().equals(MASK)) {
-            return model;
-        }
-        try {
-            Function<Material, TextureAtlasSprite> sprites = context.textureGetter();
-            Material maskMaterial = source.getMaterial(MASK_LAYER);
-            TextureAtlasSprite mask = sprites.apply(maskMaterial);
-            TextureAtlasSprite bucketSprite = sprites.apply(source.getMaterial(BUCKET_LAYER));
-            TextureAtlasSprite fluid = sprites.apply(new Material(InventoryMenu.BLOCK_ATLAS,
-                    FluidRegistry.resolveStillTexture(data)));
-            if (isMissing(mask) || isMissing(bucketSprite) || isMissing(fluid)) return model;
-
-            ModelState state = context.settings();
-            FaceBakery bakery = new FaceBakery();
-            List<BakedQuad> bucket = new ArrayList<>();
-            // The bucket's edges as vanilla baked them; its front and back,
-            // the one big square, are rebuilt as strips cut at the mask.
-            for (BakedQuad quad : allQuads(model)) {
-                if (quad.getTintIndex() == BUCKET_TINT_INDEX && quad.getDirection().getAxis() != Direction.Axis.Z) {
-                    bucket.add(quad);
-                }
-            }
-            bake(bakery, strips(bucketSprite.contents(), mask.contents(), BUCKET_TINT_INDEX), bucketSprite, state, bucket);
-
-            List<BakedQuad> liquid = new ArrayList<>();
-            ModelState inFront = inFront(state);
-            bake(bakery, strips(mask.contents(), mask.contents(), FluidBucketColors.SPRITE_TINT_INDEX), fluid, inFront, liquid);
-            bake(bakery, maskEdges(maskMaterial, mask), fluid, inFront, liquid);
-            return new FluidBucketModel(model, fluidId, bucket, liquid);
-        } catch (RuntimeException e) {
-            LOGGER.warn("[CustomGear] Could not draw the fluid in {}'s bucket; it keeps a flat color: {}",
-                    fluidId, e.toString());
-            return model;
-        }
-    }
-
-    // The sprite's contents belong to the atlas, which closes them: only read here.
-    @SuppressWarnings("resource")
-    private static boolean isMissing(TextureAtlasSprite sprite) {
-        return sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation());
-    }
-
-    private static List<BakedQuad> allQuads(BakedModel model) {
-        RandomSource random = RandomSource.create(42L);
-        List<BakedQuad> quads = new ArrayList<>(model.getQuads(null, null, random));
-        for (Direction side : Direction.values()) {
-            quads.addAll(model.getQuads(null, side, random));
+    private static List<BakedQuad> liquid(ModelBaker baker, TextureAtlasSprite mask,
+                                          TextureAtlasSprite sprite, boolean glowing) {
+        List<BakedQuad> quads = new ArrayList<>();
+        for (BlockElement element : ItemModelGenerator.processFrames(0, MASK_LAYER, mask.contents())) {
+            element.faces().forEach((side, face) -> quads.add(FaceBakery.bakeQuad(baker.parts(),
+                    element.from(), element.to(), face, sprite, side, IN_FRONT, null,
+                    !glowing, glowing ? Level.MAX_BRIGHTNESS : 0)));
         }
         return quads;
     }
 
-    /**
-     * Front and back of a layer: one strip per run of opaque pixels in a row,
-     * cut wherever the mask starts or ends, so a strip of bucket lies exactly
-     * under each strip of liquid. The back's UVs run right to left, as
-     * vanilla's do. The two textures may differ in size (a high-resolution
-     * bucket): each pixel asks the mask pixel it falls in.
-     */
-    private static List<BlockElement> strips(SpriteContents layer, SpriteContents mask, int tintIndex) {
-        int width = layer.width();
-        int height = layer.height();
-        float sx = 16.0F / width;
-        float sy = 16.0F / height;
-        List<BlockElement> elements = new ArrayList<>();
-        for (int y = 0; y < height; y++) {
-            int start = -1;
-            boolean startInMask = false;
-            for (int x = 0; x <= width; x++) {
-                boolean opaque = x < width && !layer.isTransparent(0, x, y);
-                boolean inMask = opaque && !mask.isTransparent(0,
-                        x * mask.width() / width, y * mask.height() / height);
-                if (start >= 0 && (!opaque || inMask != startInMask)) {
-                    float x0 = start * sx, x1 = x * sx, v0 = y * sy, v1 = (y + 1) * sy;
-                    elements.add(new BlockElement(
-                            new Vector3f(x0, 16.0F - v1, MIN_Z), new Vector3f(x1, 16.0F - v0, MAX_Z),
-                            Map.of(Direction.SOUTH, face(new float[]{x0, v0, x1, v1}, tintIndex),
-                                    Direction.NORTH, face(new float[]{x1, v0, x0, v1}, tintIndex)),
-                            null, true));
-                    start = -1;
-                }
-                if (opaque && start < 0) {
-                    start = x;
-                    startInMask = inMask;
-                }
-            }
+    private static boolean isMissing(TextureAtlasSprite sprite) {
+        return sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation());
+    }
+
+    /** Picks the glowing liquid while the live definition gives off light (/customgear reload changes it). */
+    private record Baked(Identifier fluid, ItemModel standard, ItemModel glowing) implements ItemModel {
+        @Override
+        public void update(@NotNull ItemStackRenderState state, @NotNull ItemStack stack, @NotNull ItemModelResolver resolver,
+                           @NotNull ItemDisplayContext context, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
+            FluidData data = FluidRegistry.FLUID_MAP.get(fluid);
+            ItemModel model = data != null && data.lightLevel > 0 ? glowing : standard;
+            state.appendModelIdentityElement(model);
+            model.update(state, stack, resolver, context, level, owner, seed);
         }
-        return elements;
-    }
-
-    /**
-     * The liquid's edges: vanilla's, from a model whose only layer is the
-     * mask, minus its full front and back (the only element with a SOUTH face).
-     */
-    private static List<BlockElement> maskEdges(Material maskMaterial, TextureAtlasSprite mask) {
-        BlockModel maskOnly = new BlockModel(null, List.of(), Map.of("layer0", Either.left(maskMaterial)),
-                null, null, ItemTransforms.NO_TRANSFORMS, List.of());
-        List<BlockElement> elements = new ArrayList<>();
-        for (BlockElement element : new ItemModelGenerator().generateBlockModel(m -> mask, maskOnly).getElements()) {
-            if (element.faces.containsKey(Direction.SOUTH)) continue;
-            Map<Direction, BlockElementFace> faces = new EnumMap<>(Direction.class);
-            element.faces.forEach((side, face) -> faces.put(side,
-                    face(face.uv().uvs, FluidBucketColors.SPRITE_TINT_INDEX)));
-            elements.add(new BlockElement(element.from, element.to, faces, null, true));
-        }
-        return elements;
-    }
-
-    private static BlockElementFace face(float[] uvs, int tintIndex) {
-        return new BlockElementFace(null, tintIndex, "layer", new BlockFaceUV(uvs, 0));
-    }
-
-    /** The model's own state, a hair larger in z: the liquid sits in front of the bucket. */
-    private static ModelState inFront(ModelState state) {
-        Transformation rotation = state.getRotation().compose(FLUID_DEPTH);
-        return new ModelState() {
-            @Override
-            public @NotNull Transformation getRotation() {
-                return rotation;
-            }
-
-            @Override
-            public boolean isUvLocked() {
-                return state.isUvLocked();
-            }
-        };
-    }
-
-    private static void bake(FaceBakery bakery, List<BlockElement> elements, TextureAtlasSprite sprite,
-                             ModelState state, List<BakedQuad> out) {
-        for (BlockElement element : elements) {
-            element.faces.forEach((side, face) -> out.add(
-                    bakery.bakeQuad(element.from, element.to, face, sprite, side, state, null, true)));
-        }
-    }
-
-    // ── Rendering ───────────────────────────────────────────────────────────
-
-    @Override
-    public @NotNull List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, @NotNull RandomSource random) {
-        return side == null ? all : List.of();
-    }
-
-    /** Through the Fabric renderer, the liquid also glows when the fluid gives off light. */
-    @Override
-    public boolean isVanillaAdapter() {
-        return false;
-    }
-
-    @Override
-    public void emitItemQuads(ItemStack stack, Supplier<RandomSource> randomSupplier, RenderContext context) {
-        if (standard == null) {
-            // Never null here: only a renderer calls emitItemQuads.
-            Renderer renderer = RendererAccess.INSTANCE.getRenderer();
-            if (renderer == null) return;
-            standard = renderer.materialFinder().find();
-            // NeoForge's emissive fluid: full light and its unlit shader, so
-            // no side of it is shaded darker.
-            glowing = renderer.materialFinder().emissive(true).disableDiffuse(true).find();
-        }
-        QuadEmitter emitter = context.getEmitter();
-        for (BakedQuad quad : bucket) {
-            emitter.fromVanilla(quad, standard, null).emit();
-        }
-        // Read live, so /customgear reload changes it.
-        FluidData data = FluidRegistry.FLUID_MAP.get(fluidId);
-        RenderMaterial material = data != null && data.lightLevel > 0 ? glowing : standard;
-        for (BakedQuad quad : liquid) {
-            emitter.fromVanilla(quad, material, null).emit();
-        }
-    }
-
-    @Override
-    public boolean useAmbientOcclusion() {
-        return wrapped.useAmbientOcclusion();
-    }
-
-    @Override
-    public boolean isGui3d() {
-        return wrapped.isGui3d();
-    }
-
-    @Override
-    public boolean usesBlockLight() {
-        return wrapped.usesBlockLight();
-    }
-
-    @Override
-    public boolean isCustomRenderer() {
-        return false;
-    }
-
-    @Override
-    public @NotNull TextureAtlasSprite getParticleIcon() {
-        return wrapped.getParticleIcon();
-    }
-
-    @Override
-    public @NotNull ItemTransforms getTransforms() {
-        return wrapped.getTransforms();
-    }
-
-    @Override
-    public @NotNull ItemOverrides getOverrides() {
-        return wrapped.getOverrides();
     }
 }

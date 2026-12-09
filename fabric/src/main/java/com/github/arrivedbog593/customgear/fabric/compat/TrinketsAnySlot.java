@@ -7,7 +7,7 @@ import dev.emi.trinkets.api.TrinketComponent;
 import dev.emi.trinkets.api.TrinketInventory;
 import dev.emi.trinkets.api.TrinketsApi;
 import net.fabricmc.fabric.api.util.TriState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
@@ -25,7 +25,7 @@ import java.util.Optional;
  */
 public final class TrinketsAnySlot {
 
-    private static final ResourceLocation ID = ResourceLocation.parse(AccessorySlots.ANY_SLOT);
+    private static final Identifier ID = Identifier.parse(AccessorySlots.ANY_SLOT);
 
     private TrinketsAnySlot() {}
 

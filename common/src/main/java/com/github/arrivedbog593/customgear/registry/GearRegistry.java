@@ -4,13 +4,13 @@ import com.github.arrivedbog593.customgear.data.GearData;
 import com.github.arrivedbog593.customgear.items.gear.CustomArmorItem;
 import com.github.arrivedbog593.customgear.items.tools.CustomToolItem;
 import com.github.arrivedbog593.customgear.items.weapons.*;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
 import com.github.arrivedbog593.customgear.platform.Services;
 import com.github.arrivedbog593.customgear.platform.registration.RegistrationProvider;
-import org.slf4j.LoggerFactory;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Map;
@@ -25,14 +25,14 @@ public class GearRegistry {
 
     // FIX: ConcurrentHashMap so reads are safe across threads.
     // Exposed only as an immutable map through getters, so other mods can't modify it directly.
-    private static volatile Map<ResourceLocation, GearData> gearMap = new ConcurrentHashMap<>();
-    private static volatile Map<ResourceLocation, String>   toolTypeMap = new ConcurrentHashMap<>();
+    private static volatile Map<Identifier, GearData> gearMap = new ConcurrentHashMap<>();
+    private static volatile Map<Identifier, String>   toolTypeMap = new ConcurrentHashMap<>();
 
     /**
      * Direct lookup for the hot paths in tick events. Returns one entry; the map
      * itself stays private so nothing outside this class can modify it.
      */
-    public static GearData lookupGear(ResourceLocation loc) {
+    public static GearData lookupGear(Identifier loc) {
         return gearMap.get(loc);
     }
 
@@ -41,8 +41,8 @@ public class GearRegistry {
      * Items already reading the old map finish reading it without an NPE;
      * later reads use the new map.
      */
-    public static void atomicSwap(Map<ResourceLocation, GearData> newGearMap,
-                                  Map<ResourceLocation, String>   newToolTypeMap) {
+    public static void atomicSwap(Map<Identifier, GearData> newGearMap,
+                                  Map<Identifier, String>   newToolTypeMap) {
         gearMap     = new ConcurrentHashMap<>(newGearMap);
         toolTypeMap = new ConcurrentHashMap<>(newToolTypeMap);
         LOGGER.info("[CustomGear] Registry updated atomically: {} gear entries, {} tool-type entries",
@@ -90,18 +90,18 @@ public class GearRegistry {
                 ITEMS.register(itemId, () -> new CustomArmorItem(data, piece));
             }
 
-            gearMap.put(ResourceLocation.fromNamespaceAndPath("customgear", itemId), data);
+            gearMap.put(Identifier.fromNamespaceAndPath("customgear", itemId), data);
         }
     }
 
     private static void registerSword(GearData data) {
         ITEMS.register(data.id, () -> new CustomSwordItem(data));
-        gearMap.put(ResourceLocation.fromNamespaceAndPath("customgear", data.id), data);
+        gearMap.put(Identifier.fromNamespaceAndPath("customgear", data.id), data);
     }
 
     private static void registerTool(GearData data) {
         ITEMS.register(data.id, () -> CustomToolItem.create(data));
-        gearMap.put(ResourceLocation.fromNamespaceAndPath("customgear", data.id), data);
+        gearMap.put(Identifier.fromNamespaceAndPath("customgear", data.id), data);
     }
 
     private static void registerToolSet(GearData data) {
@@ -113,7 +113,7 @@ public class GearRegistry {
             String itemId = data.id + "_" + toolType;
             GearData derived = buildDerived(data, toolType, toolData);
             ITEMS.register(itemId, () -> CustomToolItem.create(derived));
-            ResourceLocation loc = ResourceLocation.fromNamespaceAndPath("customgear", itemId);
+            Identifier loc = Identifier.fromNamespaceAndPath("customgear", itemId);
             gearMap.put(loc, derived);
             toolTypeMap.put(loc, toolType);
         }
@@ -121,17 +121,17 @@ public class GearRegistry {
 
     private static void registerBow(GearData data) {
         ITEMS.register(data.id, () -> new CustomBowItem(data));
-        gearMap.put(ResourceLocation.fromNamespaceAndPath("customgear", data.id), data);
+        gearMap.put(Identifier.fromNamespaceAndPath("customgear", data.id), data);
     }
 
     private static void registerCrossbow(GearData data) {
         ITEMS.register(data.id, () -> new CustomCrossbowItem(data));
-        gearMap.put(ResourceLocation.fromNamespaceAndPath("customgear", data.id), data);
+        gearMap.put(Identifier.fromNamespaceAndPath("customgear", data.id), data);
     }
 
     private static void registerShield(GearData data) {
         ITEMS.register(data.id, () -> new CustomShieldItem(data));
-        gearMap.put(ResourceLocation.fromNamespaceAndPath("customgear", data.id), data);
+        gearMap.put(Identifier.fromNamespaceAndPath("customgear", data.id), data);
     }
 
     private static void registerWeaponSet(GearData data) {
@@ -149,7 +149,7 @@ public class GearRegistry {
                 case "shield"   -> new CustomShieldItem(derived);
                 default -> throw new IllegalArgumentException("Invalid weapon type: " + weaponType);
             });
-            gearMap.put(ResourceLocation.fromNamespaceAndPath("customgear", itemId), derived);
+            gearMap.put(Identifier.fromNamespaceAndPath("customgear", itemId), derived);
         }
     }
 

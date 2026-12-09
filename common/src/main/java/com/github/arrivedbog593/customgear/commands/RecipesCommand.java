@@ -7,11 +7,12 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.item.ItemArgument;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
@@ -22,6 +23,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.StringJoiner;
 
 /**
@@ -88,16 +90,16 @@ public final class RecipesCommand {
 
     /** One gold line per recipe type, then its recipes. */
     private static void printGrouped(CommandSourceStack source, List<RecipeHolder<?>> recipes) {
-        ResourceLocation currentType = null;
+        Identifier currentType = null;
         for (RecipeHolder<?> holder : recipes) {
-            ResourceLocation type = RecipeQueries.typeId(holder);
-            if (!type.equals(currentType)) {
+            Identifier type = RecipeQueries.typeId(holder);
+            if (!Objects.equals(type, currentType)) {
                 currentType = type;
                 Component typeLine = Component.literal("  ").append(copyable(type.toString(), ChatFormatting.GOLD));
                 source.sendSuccess(() -> typeLine, false);
             }
             Component line = Component.literal("    ")
-                    .append(copyable(holder.id().toString(), ChatFormatting.WHITE))
+                    .append(copyable(holder.id().identifier().toString(), ChatFormatting.WHITE))
                     .append(Component.literal("  ← " + inputs(holder)).withStyle(ChatFormatting.GRAY));
             source.sendSuccess(() -> line, false);
         }
@@ -106,8 +108,8 @@ public final class RecipesCommand {
     private static Component copyable(String text, ChatFormatting color) {
         return Component.literal(text).withStyle(style -> style
                 .withColor(color)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, text))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                .withClickEvent(new ClickEvent.CopyToClipboard(text))
+                .withHoverEvent(new HoverEvent.ShowText(
                         Component.translatable("customgear.command.recipes.copy"))));
     }
 
@@ -115,15 +117,18 @@ public final class RecipesCommand {
      * What goes in, briefly: "9× gold_nugget", "raw_gold", "oak_planks (+10)"
      * for an ingredient that accepts several items. A recipe that doesn't list
      * its ingredients the vanilla way (some machines, smithing) shows "—".
+     * <p>
+     * Ingredient.items() is deprecated but still what vanilla reads an
+     * ingredient's items with; the only other way is resolving its display.
      */
+    @SuppressWarnings("deprecation")
     private static String inputs(RecipeHolder<?> holder) {
         Map<String, Integer> counts = new LinkedHashMap<>();
-        for (Ingredient ingredient : holder.value().getIngredients()) {
-            if (ingredient.isEmpty()) continue;
-            ItemStack[] options = ingredient.getItems();
-            if (options.length == 0) continue;
-            String name = shortId(options[0].getItem())
-                    + (options.length > 1 ? " (+" + (options.length - 1) + ")" : "");
+        for (Ingredient ingredient : holder.value().placementInfo().ingredients()) {
+            List<Holder<Item>> options = ingredient.items().toList();
+            if (options.isEmpty()) continue;
+            String name = shortId(options.getFirst().value())
+                    + (options.size() > 1 ? " (+" + (options.size() - 1) + ")" : "");
             counts.merge(name, 1, Integer::sum);
         }
         if (counts.isEmpty()) return "—";
@@ -135,7 +140,7 @@ public final class RecipesCommand {
 
     /** "gold_nugget" for vanilla items, the full id for everything else. */
     private static String shortId(Item item) {
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+        Identifier id = BuiltInRegistries.ITEM.getKey(item);
         return id.getNamespace().equals("minecraft") ? id.getPath() : id.toString();
     }
 }

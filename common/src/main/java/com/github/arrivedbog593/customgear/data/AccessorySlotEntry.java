@@ -25,8 +25,8 @@ import java.util.Map;
  * @param size  null when the entry is a plain name: the slot keeps whatever
  *              size the mods define for it
  * @param names the slot's name by language code, for a slot no mod names
- *              (one the pack invents); null when not given. Curios, Trinkets
- *              and Accessories draw it from their own language keys, so
+ *              (one the pack invents); null when not given. Curios and
+ *              Trinkets draw it from their own language keys, so
  *              AccessorySlotLoader writes those keys.
  * @param icon  the slot's icon, for a slot the pack invents: a PNG of the
  *              pack or another texture by reference, as every other texture

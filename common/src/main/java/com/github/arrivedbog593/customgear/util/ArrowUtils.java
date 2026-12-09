@@ -1,7 +1,8 @@
 package com.github.arrivedbog593.customgear.util;
 
 import com.github.arrivedbog593.customgear.data.GearData;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import com.github.arrivedbog593.customgear.mixin.AbstractArrowAccessor;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 
 public class ArrowUtils {
 
@@ -11,7 +12,7 @@ public class ArrowUtils {
      * Then apply the multiplier and the bonus.
      */
     public static void applyArrowDamage(AbstractArrow arrow, GearData data) {
-        double vanillaBase = arrow.getBaseDamage();
+        double vanillaBase = ((AbstractArrowAccessor) arrow).customgear$getBaseDamage();
 
         double finalDamage;
         if (data.arrowDamage > 0) {

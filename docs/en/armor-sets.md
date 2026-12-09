@@ -47,8 +47,8 @@
       "boots":      "minecraft:item/diamond_boots"
     },
     "armor_layers": {
-      "layer_1": "minecraft:models/armor/diamond_layer_1",
-      "layer_2": "minecraft:models/armor/diamond_layer_2"
+      "layer_1": "minecraft:diamond",
+      "layer_2": "minecraft:diamond"
     }
   },
   "recipes": {
@@ -59,6 +59,11 @@
   }
 }
 ```
+
+`armor_layers` names the worn texture by its bare name: `minecraft:diamond` is
+vanilla's diamond armor, and another mod's works the same way (`othermod:ruby`).
+The longer form of older versions, `minecraft:models/armor/diamond_layer_1`,
+still works. See [Textures & Models](textures-and-models.md).
 
 ## Armor Set with 3D Model and Resistances — Full Example
 

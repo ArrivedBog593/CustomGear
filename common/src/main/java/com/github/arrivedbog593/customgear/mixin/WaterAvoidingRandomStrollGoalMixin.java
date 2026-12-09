@@ -25,7 +25,7 @@ public abstract class WaterAvoidingRandomStrollGoalMixin extends RandomStrollGoa
 
     @Inject(method = "getPosition", at = @At("HEAD"), cancellable = true)
     private void customgear$leaveModFluid(CallbackInfoReturnable<Vec3> cir) {
-        if (this.mob.isInWaterOrBubble() || !FluidPhysics.isInModFluid(this.mob)) return;
+        if (this.mob.isInWater() || !FluidPhysics.isInModFluid(this.mob)) return;
         Vec3 land = LandRandomPos.getPos(this.mob, 15, 7);
         if (land != null) cir.setReturnValue(land);
     }

@@ -198,15 +198,14 @@ jobs:
           # optionalDependency, embeddedLibrary, tool, incompatible.
           FABRIC_API='{"slug": "fabric-api", "projectID": 306612, "type": "embeddedLibrary"}'
           # Optional integrations: 3D armor, recipe viewer, accessory slots
-          # (Curios on NeoForge, Trinkets on Fabric, Accessories on both).
+          # (Curios on NeoForge, Trinkets on Fabric).
           GECKOLIB='{"slug": "geckolib", "projectID": 388172, "type": "optionalDependency"}'
           JEI='{"slug": "jei", "projectID": 238222, "type": "optionalDependency"}'
           CURIOS='{"slug": "curios", "projectID": 309927, "type": "optionalDependency"}'
           TRINKETS='{"slug": "trinkets", "projectID": 341284, "type": "optionalDependency"}'
-          ACCESSORIES='{"slug": "accessories", "projectID": 938917, "type": "optionalDependency"}'
           case "$LOADER" in
-            fabric)   LOADER_NAME=Fabric;   RELATIONS="[$FABRIC_API, $GECKOLIB, $JEI, $TRINKETS, $ACCESSORIES]" ;;
-            neoforge) LOADER_NAME=NeoForge; RELATIONS="[$GECKOLIB, $JEI, $CURIOS, $ACCESSORIES]" ;;
+            fabric)   LOADER_NAME=Fabric;   RELATIONS="[$FABRIC_API, $GECKOLIB, $JEI, $TRINKETS]" ;;
+            neoforge) LOADER_NAME=NeoForge; RELATIONS="[$GECKOLIB, $JEI, $CURIOS]" ;;
             *) echo "Unknown loader $LOADER"; exit 1 ;;
           esac
 

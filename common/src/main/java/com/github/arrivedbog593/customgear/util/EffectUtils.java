@@ -3,13 +3,13 @@ package com.github.arrivedbog593.customgear.util;
 import com.github.arrivedbog593.customgear.data.GearData;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Map;
@@ -183,7 +183,7 @@ public class EffectUtils {
     private static final java.util.Set<String> REPORTED = ConcurrentHashMap.newKeySet();
 
     private static Holder<MobEffect> resolve(String effectId) {
-        ResourceLocation rl = effectId == null ? null : ResourceLocation.tryParse(effectId);
+        Identifier rl = effectId == null ? null : Identifier.tryParse(effectId);
         if (rl == null) {
             if (REPORTED.add(String.valueOf(effectId))) {
                 LOGGER.error("[CustomGear] Malformed effect ID skipped: {}", effectId);
@@ -191,7 +191,7 @@ public class EffectUtils {
             return null;
         }
         Holder<MobEffect> holder = BuiltInRegistries.MOB_EFFECT
-                .getHolder(rl)
+                .get(rl)
                 .orElse(null);
         // Another mod's effect is only checked here, once registries are full:
         // the parser cannot (see GearParser.validateEffect).

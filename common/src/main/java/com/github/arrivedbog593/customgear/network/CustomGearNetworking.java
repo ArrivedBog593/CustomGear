@@ -1,7 +1,7 @@
 package com.github.arrivedbog593.customgear.network;
 
-import com.github.arrivedbog593.customgear.config.CustomGearConfig;
 import com.github.arrivedbog593.customgear.config.CustomGearConfig.HandshakeMode;
+import com.github.arrivedbog593.customgear.config.CustomGearConfig;
 import com.github.arrivedbog593.customgear.items.containers.BackpackAnchor;
 import com.github.arrivedbog593.customgear.items.containers.CustomBackpackItem;
 import com.github.arrivedbog593.customgear.menu.CustomContainerMenu;
@@ -193,7 +193,7 @@ public final class CustomGearNetworking {
      * without inventing a rule.
      */
     public static void handleOpenBackpack(Player player) {
-        int selected = player.getInventory().selected;
+        int selected = player.getInventory().getSelectedSlot();
         if (tryOpen(player, new BackpackAnchor.InventorySlot(selected))) return;
         if (tryOpen(player, new BackpackAnchor.Offhand())) return;
 

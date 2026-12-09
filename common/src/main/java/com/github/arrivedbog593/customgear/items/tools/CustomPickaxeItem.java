@@ -1,7 +1,8 @@
 package com.github.arrivedbog593.customgear.items.tools;
 
-import com.github.arrivedbog593.customgear.items.DynamicDurability;
 import com.github.arrivedbog593.customgear.data.GearData;
+import com.github.arrivedbog593.customgear.items.CustomItemProperties;
+import com.github.arrivedbog593.customgear.items.DynamicDurability;
 import com.github.arrivedbog593.customgear.items.gear.CustomTier;
 import com.github.arrivedbog593.customgear.items.weapons.CustomSwordItem;
 import com.github.arrivedbog593.customgear.util.GearLookup;
@@ -9,32 +10,23 @@ import com.github.arrivedbog593.customgear.util.TooltipHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.PickaxeItem;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-public class CustomPickaxeItem extends PickaxeItem implements DynamicDurability {
+/** A pickaxe: since 1.21.2 a plain Item with the pickaxe's components, as vanilla's own. */
+public class CustomPickaxeItem extends Item implements DynamicDurability {
 
     private final GearData initialGearData;
 
     public CustomPickaxeItem(GearData data) {
-        this(data, new CustomTier(data));
-    }
-
-    private CustomPickaxeItem(GearData data, CustomTier tier) {
-        super(tier, buildProps(data, tier));
+        super(buildProps(data));
         this.initialGearData = data;
     }
 
-    private static Properties buildProps(GearData data, CustomTier tier) {
-        Properties p = new Properties()
-                .durability(data.durability)
-                .attributes(PickaxeItem.createAttributes(
-                        tier,
-                        tier.attributeDamage(),
-                        data.attackSpeed - 4
-                ));
+    private static Properties buildProps(GearData data) {
+        Properties p = CustomItemProperties.of(data.id)
+                .pickaxe(CustomTier.material(data), CustomTier.attributeDamage(data), CustomTier.attributeSpeed(data));
         return data.fireResistant ? p.fireResistant() : p;
     }
 
@@ -55,15 +47,18 @@ public class CustomPickaxeItem extends PickaxeItem implements DynamicDurability 
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack,
-                                @NotNull Item.TooltipContext context,
-                                @NotNull List<Component> tooltipComponents,
+    @SuppressWarnings("deprecation") // still how an Item adds its own lines
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context,
+                                @NotNull net.minecraft.world.item.component.TooltipDisplay display,
+                                @NotNull java.util.function.Consumer<Component> adder,
                                 @NotNull net.minecraft.world.item.TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        List<Component> tooltipComponents = new java.util.ArrayList<>();
+        super.appendHoverText(stack, context, display, adder, tooltipFlag);
         TooltipHelper.addToolStatsTooltip(tooltipComponents, getGearData());
         TooltipHelper.addHeldEffectsTooltip(tooltipComponents, getGearData());
         if (!TooltipHelper.detailsShown() && TooltipHelper.hasDetails(getGearData())) {
             TooltipHelper.addDetailsHint(tooltipComponents);
         }
+        tooltipComponents.forEach(adder);
     }
 }

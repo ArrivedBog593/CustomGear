@@ -1,189 +1,60 @@
 package com.github.arrivedbog593.customgear.client;
 
-import com.github.arrivedbog593.customgear.Constants;
-import com.github.arrivedbog593.customgear.items.containers.BackpackAnchor;
-import com.github.arrivedbog593.customgear.items.containers.CustomBackpackItem;
-import com.github.arrivedbog593.customgear.items.weapons.CustomBowItem;
-import com.github.arrivedbog593.customgear.items.weapons.CustomCrossbowItem;
-import com.github.arrivedbog593.customgear.items.weapons.CustomShieldItem;
-import com.github.arrivedbog593.customgear.platform.Services;
-import com.github.arrivedbog593.customgear.menu.CustomContainerMenu;
-import com.github.arrivedbog593.customgear.registry.ContainerRegistry;
-import com.github.arrivedbog593.customgear.registry.GearRegistry;
+import com.github.arrivedbog593.customgear.client.render.ContainerItemRenderer;
+import com.github.arrivedbog593.customgear.client.render.ShieldItemRenderer;
 import com.github.arrivedbog593.customgear.network.CustomGearNetworking;
 import com.github.arrivedbog593.customgear.network.OpenBackpackPayload;
+import com.github.arrivedbog593.customgear.platform.Services;
+import com.github.arrivedbog593.customgear.resources.ModelConstants;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.CrossbowItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.ChargedProjectiles;
-import org.slf4j.LoggerFactory;
-import org.slf4j.Logger;
+import net.minecraft.resources.Identifier;
+
+import java.util.Map;
 
 /**
- * Client behavior shared by every loader: item properties for bow/crossbow
- * animations and shield blocking, the open-backpack key and the WARN-mode chat
- * warning. What each loader registers in its own way (screens, renderers,
- * model layers, tooltips) lives in its client entry point.
+ * Client behavior shared by every loader: what this mod adds to item
+ * definitions, the open-backpack key and the WARN-mode chat warning. What each
+ * loader registers in its own way (screens, renderers, model layers,
+ * tooltips) lives in its client entry point.
  * <p>
- * Vanilla only registers these properties for Items.BOW, Items.CROSSBOW and
- * Items.SHIELD — mod items are distinct instances and need explicit registration.
+ * Bows, crossbows and shields need nothing here any more: since 1.21.4 their
+ * item definitions pick their frames with vanilla's own properties
+ * (use_duration, crossbow/pull, charge_type, using_item), which work for any
+ * item, where the item predicates before had to be registered per item.
  */
 public class ClientSetup {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("CustomGear");
+    /**
+     * The conditional properties this mod's item definitions use, for each
+     * loader to register before resources load (NeoForge by its event, Fabric
+     * into vanilla's id mapper).
+     */
+    public static final Map<Identifier, MapCodec<? extends ConditionalItemModelProperty>> CONDITIONAL_PROPERTIES =
+            Map.of(Identifier.parse(ModelConstants.BACKPACK_OPEN_PROPERTY), BackpackOpen.MAP_CODEC);
+
+    /** The tint sources this mod's item definitions use, registered the same way. */
+    public static final Map<Identifier, MapCodec<? extends ItemTintSource>> TINT_SOURCES =
+            Map.of(Identifier.parse(ModelConstants.FLUID_BUCKET_TINT), FluidBucketTint.MAP_CODEC);
 
     /**
-     * Registers the item properties. Called by each loader during client setup,
-     * on the render thread: ItemProperties is not thread-safe.
+     * The special renderers this mod's item definitions use (shields, and
+     * chest- and shulker-shaped containers), registered the same way. They
+     * took over from the item renderers (BEWLR) of before 1.21.4.
      */
-    public static void registerItemProperties() {
-        int total = GearRegistry.ITEMS.getEntries().size();
-        LOGGER.info("[CustomGear] ClientSetup: scanning {} registered items for bow/crossbow/shield properties", total);
-
-        GearRegistry.ITEMS.getEntries().forEach(holder -> {
-            Item item = holder.get();
-
-            switch (item) {
-                case CustomBowItem ignored -> {
-                    LOGGER.debug("[CustomGear] ClientSetup: registering bow properties for {}", holder.getId());
-                    registerBowProperties(item);
-                }
-                case CustomCrossbowItem ignored -> {
-                    LOGGER.debug("[CustomGear] ClientSetup: registering crossbow properties for {}", holder.getId());
-                    registerCrossbowProperties(item);
-                }
-                case CustomShieldItem ignored -> {
-                    LOGGER.debug("[CustomGear] ClientSetup: registering shield properties for {}", holder.getId());
-                    registerShieldProperties(item);
-                }
-                default -> {
-                }
-            }
-        });
-
-        ContainerRegistry.ITEMS.getEntries().forEach(holder -> {
-            if (holder.get() instanceof CustomBackpackItem backpack) {
-                registerBackpackProperties(backpack);
-            }
-        });
-    }
-
-    /** The predicate the backpack's item model switches on: 1 while open. */
-    public static final ResourceLocation BACKPACK_OPEN = Constants.id("open");
-
-    /**
-     * 1 while this exact stack's screen is open, which draws it with its
-     * item_open texture. Exact means the same ItemStack object the backpack's
-     * anchor points at: with two backpacks worn, only the open one changes.
-     * Client only, so other players never see it open.
-     */
-    private static void registerBackpackProperties(Item item) {
-        ItemProperties.register(item, BACKPACK_OPEN,
-                (stack, level, entity, seed) -> isOpenBackpack(stack) ? 1.0F : 0.0F);
-    }
-
-    private static boolean isOpenBackpack(ItemStack stack) {
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || !(player.containerMenu instanceof CustomContainerMenu menu)) {
-            return false;
-        }
-        BackpackAnchor backpack = menu.getBackpack();
-        return backpack != null && backpack.resolve(player) == stack;
-    }
+    public static final Map<Identifier, MapCodec<? extends SpecialModelRenderer.Unbaked>> SPECIAL_RENDERERS = Map.of(
+            Identifier.parse(ModelConstants.SHIELD_RENDERER), ShieldItemRenderer.Unbaked.MAP_CODEC,
+            Identifier.parse(ModelConstants.CONTAINER_RENDERER), ContainerItemRenderer.Unbaked.MAP_CODEC);
 
     /** Called by each loader once the local player has joined a world. */
     public static void onClientJoin(LocalPlayer player) {
         Component warning = CustomGearNetworking.takeMismatchWarning();
         if (warning != null) player.displayClientMessage(warning, false);
-    }
-
-    // ── Bow ──────────────────────────────────────────────────────────────────
-
-    private static void registerBowProperties(Item item) {
-        ItemProperties.register(item,
-                ResourceLocation.withDefaultNamespace("pull"),
-                (stack, level, entity, seed) -> {
-                    if (entity == null || entity.getUseItem() != stack) return 0.0F;
-                    int duration = stack.getUseDuration(entity);
-                    int elapsed  = duration - entity.getUseItemRemainingTicks();
-                    // CustomBowItem.getUseDuration returns 72000 / chargeSpeed, so a
-                    // SLOWER bow has a LONGER duration. The draw window has to scale
-                    // the same way, hence multiply.
-                    //
-                    // This was a division. At chargeSpeed 1.0 both forms give 20, so
-                    // the bug was invisible at the default and only showed up at any
-                    // other value — chargeSpeed 0.25 drew 16x too fast instead of 4x
-                    // too slow, skipping bow_pulling_0 entirely.
-                    float fullDrawTicks = 20.0f * (duration / 72000.0f);
-                    if (fullDrawTicks <= 0.0f) return 1.0F;
-                    return Math.min(elapsed / fullDrawTicks, 1.0f);
-                });
-
-        ItemProperties.register(item,
-                ResourceLocation.withDefaultNamespace("pulling"),
-                (stack, level, entity, seed) ->
-                        entity != null && entity.isUsingItem() && entity.getUseItem() == stack
-                                ? 1.0F : 0.0F);
-    }
-
-    // ── Crossbow ──────────────────────────────────────────────────────────────
-
-    private static void registerCrossbowProperties(Item item) {
-        ItemProperties.register(item,
-                ResourceLocation.withDefaultNamespace("pulling"),
-                (stack, level, entity, seed) ->
-                        entity != null && entity.isUsingItem() && entity.getUseItem() == stack
-                                && !CrossbowItem.isCharged(stack) ? 1.0F : 0.0F);
-
-        ItemProperties.register(item,
-                ResourceLocation.withDefaultNamespace("pull"),
-                (stack, level, entity, seed) -> {
-                    if (entity == null || entity.getUseItem() != stack) return 0.0F;
-                    if (CrossbowItem.isCharged(stack)) return 0.0F;
-                    int elapsed = stack.getUseDuration(entity) - entity.getUseItemRemainingTicks();
-                    // Divide by the CHARGE duration, not the USE duration. Vanilla
-                    // decides "is it loaded" via getPowerForTime, which divides by
-                    // getChargeDuration (25 ticks). getUseDuration is 25/chargeSpeed+3,
-                    // which at chargeSpeed 0.25 is 103 — so the animation ran ~4x
-                    // behind the real charge and the crossbow could be fired before
-                    // crossbow_pulling_1 had ever appeared.
-                    int chargeTicks = CrossbowItem.getChargeDuration(stack, entity);
-                    if (chargeTicks <= 0) return 1.0F;
-                    return Math.min((float) elapsed / (float) chargeTicks, 1.0f);
-                });
-
-        ItemProperties.register(item,
-                ResourceLocation.withDefaultNamespace("charged"),
-                (stack, level, entity, seed) ->
-                        CrossbowItem.isCharged(stack) ? 1.0F : 0.0F);
-
-        ItemProperties.register(item,
-                ResourceLocation.withDefaultNamespace("firework"),
-                (stack, level, entity, seed) -> {
-                    ChargedProjectiles charged = stack.getOrDefault(
-                            DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
-                    return !charged.isEmpty() && charged.contains(Items.FIREWORK_ROCKET)
-                            ? 1.0F : 0.0F;
-                });
-    }
-
-    // ── Shield ────────────────────────────────────────────────────────────────
-
-    private static void registerShieldProperties(Item item) {
-        // Register the blocking predicate so the model switches to shield_blocking
-        // when the player right-clicks to block.
-        ItemProperties.register(item,
-                ResourceLocation.withDefaultNamespace("blocking"),
-                (stack, level, entity, seed) ->
-                        entity != null && entity.isUsingItem() && entity.getUseItem() == stack
-                                ? 1.0F : 0.0F);
     }
 
     // ── Keys ──────────────────────────────────────────────────────────────────

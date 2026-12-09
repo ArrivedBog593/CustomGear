@@ -3,8 +3,11 @@ package com.github.arrivedbog593.customgear.items.blocks;
 import com.github.arrivedbog593.customgear.data.BlockData;
 import com.github.arrivedbog593.customgear.util.LiveNames;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 
@@ -38,9 +41,18 @@ public class CustomFallingBlock extends FallingBlock {
         return LiveNames.block(this);
     }
 
+/**
+ * The color of the dust it drops while it hangs over air. Abstract since
+ * 1.21.2; this is the value FallingBlock gave every block before, which
+ * these blocks used.
+ */
+@Override
+public int getDustColor(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos) {
+    return -16777216;
+}
 
-    @Override
-    protected @NotNull MapCodec<? extends FallingBlock> codec() {
+@Override
+protected @NotNull MapCodec<? extends FallingBlock> codec() {
         throw new UnsupportedOperationException(
                 "CustomFallingBlock does not support codec serialization");
     }
