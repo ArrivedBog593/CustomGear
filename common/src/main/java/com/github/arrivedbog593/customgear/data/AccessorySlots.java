@@ -76,8 +76,8 @@ public final class AccessorySlots {
     /**
      * Slots Curios does not ship, defined by this mod when an item declares
      * them. Icons are this mod's own, in textures/gui/slots/curios/: Curios
-     * looks icons up in the block atlas, and this mod's
-     * assets/minecraft/atlases/blocks.json adds that folder to it (Curios
+     * draws icons as GUI sprites (blitSprite, so the gui atlas), and this mod's
+     * assets/minecraft/atlases/gui.json adds that folder to it (Curios
      * itself only adds textures/slot/). Order places them among Curios' own:
      * head 40, necklace 60 ... belt 180, charm 200.
      */

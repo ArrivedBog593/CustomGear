@@ -56,6 +56,9 @@ import java.util.TreeSet;
 public final class AccessorySlotLoader {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("CustomGear");
+
+    /** Where slot icons of the mod and of packs sit, already in the gui atlas (atlases/gui.json). */
+    private static final String OWN_ICONS = "customgear:gui/slots/curios/";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     // A change here takes effect in the datapack reload /customgear reload
@@ -95,6 +98,7 @@ public final class AccessorySlotLoader {
 
         Set<String> created = new TreeSet<>();
         writeCuriosSlots(pack, out, created);
+        writeIconAtlas(pack, out);
         writeTrinketsSlots(pack, out, created);
         writeSlotNames(pack, out);
 
@@ -231,11 +235,11 @@ public final class AccessorySlotLoader {
 
     /**
      * An entry's icon as Curios and Trinkets name it: a reference as written
-     * ("minecraft:item/rabbit_hide"; Curios looks it up in the block atlas,
-     * which holds every block/ and item/ texture, Trinkets reads the PNG), or a
-     * file of the pack, copied into textures/gui/slots/curios/, which this
-     * mod's atlases/blocks.json adds to the block atlas for Curios. Null when
-     * it cannot be used; the reason is logged.
+     * ("minecraft:item/rabbit_hide"; Trinkets reads the PNG, Curios draws a
+     * sprite of the gui atlas, where writeIconAtlas puts it), or a file of the
+     * pack, copied into textures/gui/slots/curios/, which this mod's
+     * atlases/gui.json adds to the gui atlas for Curios. Null when it cannot
+     * be used; the reason is logged.
      */
     private static @Nullable String resolveIcon(PackSink pack, String id, String slot, String value) {
         switch (TextureRef.kindOf(value)) {
@@ -258,7 +262,7 @@ public final class AccessorySlotLoader {
                 String name = "custom_" + slot.replace('/', '_');
                 pack.addTexture(Identifier.fromNamespaceAndPath("customgear",
                         "textures/gui/slots/curios/" + name + ".png"), path.get());
-                return "customgear:gui/slots/curios/" + name;
+                return OWN_ICONS + name;
             }
             default -> {
                 return null; // UniversalParser already said why
@@ -303,6 +307,32 @@ public final class AccessorySlotLoader {
             if (size != null) root.addProperty("size", size);
             write(pack, Identifier.fromNamespaceAndPath("customgear", "curios/slots/" + slot + ".json"), root);
         }
+    }
+
+    /**
+     * Curios draws a slot icon as a sprite of the gui atlas, which holds no
+     * block/ or item/ texture. An icon the pack names by reference
+     * ("minecraft:item/rabbit_hide") goes in as a single file under that same
+     * name; the pack's own files are already there (OWN_ICONS).
+     */
+    private static void writeIconAtlas(PackSink pack, Slots out) {
+        // Sorted: the pack's content hash must not depend on load order.
+        Set<String> references = new TreeSet<>();
+        for (String icon : out.curiosIcons().values()) {
+            if (!icon.startsWith(OWN_ICONS)) references.add(icon);
+        }
+        if (references.isEmpty()) return;
+
+        JsonArray sources = new JsonArray();
+        for (String icon : references) {
+            JsonObject source = new JsonObject();
+            source.addProperty("type", "single");
+            source.addProperty("resource", icon);
+            sources.add(source);
+        }
+        JsonObject root = new JsonObject();
+        root.add("sources", sources);
+        write(pack, Identifier.withDefaultNamespace("atlases/gui.json"), root);
     }
 
     /**
