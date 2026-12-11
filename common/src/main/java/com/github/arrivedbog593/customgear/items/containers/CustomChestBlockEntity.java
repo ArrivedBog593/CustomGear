@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.ChestLidController;
 import net.minecraft.world.level.block.entity.LidBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 
 /**
  * Adds the animated lid.
@@ -38,6 +39,23 @@ public class CustomChestBlockEntity extends CustomContainerBlockEntity implement
             return true;
         }
         return super.triggerEvent(id, value);
+    }
+
+    /**
+     * A comparator against the shell half reads this inventory (see
+     * CustomContainerBlock.getAnalogOutputSignal), but a change only tells the
+     * neighbours of the half that holds it, so that comparator kept its old
+     * signal until something else updated it. Tell the shell's neighbours too,
+     * as vanilla's double chest marks both of its halves changed.
+     */
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        BlockState state = getBlockState();
+        if (level == null || !(state.getBlock() instanceof CustomChestBlock)
+                || state.getValue(CustomChestBlock.TYPE) == ChestType.SINGLE) return;
+        level.updateNeighbourForOutputSignal(
+                worldPosition.relative(CustomChestBlock.getConnectedDirection(state)), state.getBlock());
     }
 
     /** Advances the lid animation. Registered only on the client. */
