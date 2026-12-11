@@ -14,7 +14,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeMap;
@@ -192,7 +191,7 @@ public final class RecipePatchHandler {
         boolean passthrough = "passthrough".equals(replacement.type);
 
         String output;
-        boolean sameOutput = false;
+        ItemStack originalOutput = ItemStack.EMPTY; // set when the replacement keeps the original's output
         if (passthrough) {
             if (replacement.result != null) {
                 LOGGER.warn("[CustomGear] recipe_patch replace '{}': 'result' is ignored by passthrough — "
@@ -204,14 +203,13 @@ public final class RecipePatchHandler {
             if (rl == null) return null;
             output = rl.toString();
         } else {
-            Item item = RecipeQueries.mainOutput(original, registries);
-            if (item == Items.AIR) {
+            originalOutput = RecipeQueries.mainOutputStack(original, registries);
+            if (originalOutput.isEmpty()) {
                 LOGGER.warn("[CustomGear] recipe_patch replace '{}': the original recipe doesn't say what it "
                         + "makes — add a 'result' to the replacement. Kept the original.", id);
                 return null;
             }
-            output = BuiltInRegistries.ITEM.getKey(item).toString();
-            sameOutput = true;
+            output = BuiltInRegistries.ITEM.getKey(originalOutput.getItem()).toString();
         }
 
         JsonObject json = RecipeLoader.buildRecipeJson(output, replacement);
@@ -219,9 +217,9 @@ public final class RecipePatchHandler {
 
         // Same output and no result_count: keep the original count too, so
         // swapping ingredients doesn't quietly turn "makes 4" into "makes 1".
-        if (sameOutput && replacement.resultCount == null && json.get("result") instanceof JsonObject result) {
-            ItemStack reported = RecipeQueries.reportedResult(original, registries);
-            if (reported.getCount() > 1 && result.has("id")) result.addProperty("count", reported.getCount());
+        if (originalOutput.getCount() > 1 && replacement.resultCount == null
+                && json.get("result") instanceof JsonObject result && result.has("id")) {
+            result.addProperty("count", originalOutput.getCount());
         }
 
         json.remove(RecipeLoader.FABRIC_CONDITIONS);
