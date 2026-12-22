@@ -6,6 +6,8 @@ import com.github.arrivedbog593.customgear.platform.services.IAccessoryHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotResult;
 
@@ -23,6 +25,8 @@ import java.util.function.Predicate;
  * NoClassDefFoundError the moment someone played without the mod.
  */
 public final class CuriosAccessoryHelper implements IAccessoryHelper {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("CustomGear");
 
     private Boolean missing;
 
@@ -61,26 +65,32 @@ public final class CuriosAccessoryHelper implements IAccessoryHelper {
     }
 
     /**
-     * Lets one datapack reload show a slot the reload just gave the player.
-     * Call it in OnDatapackSyncEvent, BEFORE Curios' own handler.
+     * Gives Curios its slots back after a datapack reload. Call it in
+     * OnDatapackSyncEvent, BEFORE Curios' own handler.
      * <p>
-     * WHY. On that event Curios, for each player, takes their inventory,
-     * marks it to be rebuilt from the new slot list (readTag only sets a
-     * flag) and, on the same object, sends the client the slots it still has.
-     * The rebuild happens the next time anything asks for the inventory, so
-     * the client is shown the old slots and only sees the new one after a
-     * second reload, which sends the rebuilt inventory. Curios 9.5.1.
+     * WHY. Curios 14.0.0 reads its slot files on every reload, but only turns
+     * them into slots (populateData) when the server starts. So any reload,
+     * a plain /reload included, leaves it with no slots at all, and its
+     * handler then takes every slot away from every player until the world is
+     * opened again.
      * <p>
-     * HOW. Marking each inventory here, first, makes the inventory Curios asks
-     * for in its handler a fresh one that rebuilds as it is created, keeping
-     * the items (the same path Curios takes itself), so what it sends is
-     * already the new set. When the slots did not change, it is only the same
-     * rebuild Curios would have done a moment later.
+     * HOW. Makes the call Curios is missing. It is not in its API, hence the
+     * reflection. ONLY FOR 14.0.0: populateData empties what it read, so once
+     * Curios makes the call itself, a second one would leave no slots again.
      */
-    public static void beforeCuriosDatapackSync(List<? extends Player> players) {
-        if (!ModList.get().isLoaded("curios")) return;
-        for (Player player : players) {
-            CuriosApi.getCuriosInventory(player).ifPresent(inv -> inv.readTag(inv.writeTag()));
+    public static void beforeCuriosDatapackSync() {
+        boolean affected = ModList.get().getModContainerById("curios")
+                .map(mod -> mod.getModInfo().getVersion().toString())
+                .filter(version -> version.equals("14.0.0") || version.startsWith("14.0.0+"))
+                .isPresent();
+        if (!affected) return;
+        try {
+            Class<?> resources = Class.forName("top.theillusivec4.curios.common.data.CuriosSlotResources");
+            Object server = resources.getField("SERVER").get(null);
+            resources.getMethod("populateData").invoke(server);
+        } catch (ReflectiveOperationException e) {
+            LOGGER.error("[CustomGear] Could not reload the Curios slots. "
+                    + "They come back when the world is opened again.", e);
         }
     }
 

@@ -61,7 +61,7 @@ public class CustomGearNeoForge {
         // getPlayer() is null on a reload, set when a single player joins.
         game.addListener(EventPriority.HIGHEST, OnDatapackSyncEvent.class, event -> {
             if (event.getPlayer() == null) {
-                CuriosAccessoryHelper.beforeCuriosDatapackSync(event.getPlayerList().getPlayers());
+                CuriosAccessoryHelper.beforeCuriosDatapackSync();
             }
         });
         game.addListener(PlayerTickEvent.Post.class, event -> {

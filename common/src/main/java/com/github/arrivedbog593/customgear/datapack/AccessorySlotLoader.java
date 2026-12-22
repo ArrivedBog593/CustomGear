@@ -63,7 +63,7 @@ public final class AccessorySlotLoader {
 
     // A change here takes effect in the datapack reload /customgear reload
     // triggers: the files are data, so the command sees them change and runs
-    // it. Curios also needs CuriosCompat's nudge on NeoForge (see there).
+    // it. Curios 14.0.0 also needs CuriosAccessoryHelper's help on NeoForge (see there).
 
     private AccessorySlotLoader() {}
 
