@@ -302,7 +302,7 @@ public final class AccessorySlotLoader {
             }
             if (own == null && out.curiosIcons().containsKey(slot)) {
                 // Without one, Curios draws its own generic slot icon.
-                root.addProperty("icon", out.curiosIcons().get(slot));
+                root.addProperty("icon", guiSprite(out.curiosIcons().get(slot)));
             }
             if (size != null) root.addProperty("size", size);
             write(pack, Identifier.fromNamespaceAndPath("customgear", "curios/slots/" + slot + ".json"), root);
@@ -312,8 +312,8 @@ public final class AccessorySlotLoader {
     /**
      * Curios draws a slot icon as a sprite of the gui atlas, which holds no
      * block/ or item/ texture. An icon the pack names by reference
-     * ("minecraft:item/rabbit_hide") goes in as a single file under that same
-     * name; the pack's own files are already there (OWN_ICONS).
+     * ("minecraft:item/rabbit_hide") goes in as a single file, under a name of
+     * its own (guiSprite); the pack's own files are already there (OWN_ICONS).
      */
     private static void writeIconAtlas(PackSink pack, Slots out) {
         // Sorted: the pack's content hash must not depend on load order.
@@ -328,11 +328,22 @@ public final class AccessorySlotLoader {
             JsonObject source = new JsonObject();
             source.addProperty("type", "single");
             source.addProperty("resource", icon);
+            source.addProperty("sprite", guiSprite(icon));
             sources.add(source);
         }
         JsonObject root = new JsonObject();
         root.add("sources", sources);
         write(pack, Identifier.withDefaultNamespace("atlases/gui.json"), root);
+    }
+
+    /**
+     * The gui sprite Curios draws for an icon. Not the reference's own name:
+     * that sprite is already in the item or block atlas, and vanilla wants a
+     * name in one atlas only ("Duplicate sprite ... This will be rejected in a
+     * future version").
+     */
+    private static String guiSprite(String icon) {
+        return icon.startsWith(OWN_ICONS) ? icon : OWN_ICONS + "ref/" + icon.replace(':', '/');
     }
 
     /**
