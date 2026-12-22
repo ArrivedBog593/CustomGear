@@ -161,7 +161,8 @@ quieres un `icon`:
 La primera entrada es el espacio en Curios; la segunda, en Trinkets, donde todo
 espacio va en un grupo. Un idioma que no pongas muestra el nombre en inglés.
 Los dos mods pintan ellos mismos el nombre y el icono de los espacios, así que
-se aplican tras F3+T, no solo con `/customgear reload`. Si dos ítems nombran el
+se aplican tras F3+T, no solo con `/customgear reload`. Hasta entonces,
+un icono nuevo puede verse como la textura que falta (magenta y negro). Si dos ítems nombran el
 mismo espacio de forma distinta, gana el primero que se carga y el log lo dice.
 
 `icon` es un PNG tuyo de 16×16 o una textura en la forma corta

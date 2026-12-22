@@ -15,7 +15,7 @@
 - Recipes, tags, block loot tables and accessory slots (see below)
 - Block mining tags — `required_tool` changes and `harvest_level` adjustments (1–4)
 - Durability display
-- Textures and models — **after pressing F3+T** (the game only reloads client resources on demand)
+- Textures and models, and the icon and name of an accessory slot — **after pressing F3+T** (the game only reloads client resources on demand)
 - Mob drop settings (`chance`, `min`/`max`, `entities`)
 - Damage, attacker, and conditional resistance (including `show_player_resistances`)
 

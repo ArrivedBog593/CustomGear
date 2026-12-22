@@ -12,8 +12,8 @@
   "customgear.network.hash_mismatch": "Your Custom Gear files don't match this server's.\nServer: %s — Yours: %s\nAsk the server owner for their customgear folder (or zip) and replace yours in .minecraft/customgear/",
   "customgear.network.hash_mismatch_warn": "⚠ Your Custom Gear files differ from the server's. Names, tooltips, and displayed damage may not match the actual values (combat always uses the server's). Ask the owner for the updated zip.",
 
-  "customgear.command.reload.success": "✓ Items reloaded. Press F3+T if you changed textures",
-  "customgear.command.reload.success_no_data": "✓ Items reloaded, no data pack reload needed. Press F3+T if you changed textures",
+  "customgear.command.reload.success": "✓ Items reloaded. Press F3+T if you changed textures, or the icon or name of an accessory slot",
+  "customgear.command.reload.success_no_data": "✓ Items reloaded, no data pack reload needed. Press F3+T if you changed textures, or the icon or name of an accessory slot",
   "customgear.command.reload.data": "Recipes, tags, loot or accessory slots changed: reloading data packs. In a large modpack the game may freeze for a few seconds",
 
   "curios.identifier.face": "Face",
