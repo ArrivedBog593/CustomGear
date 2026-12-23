@@ -1,6 +1,7 @@
 package com.github.arrivedbog593.customgear.items.tools;
 
 import com.github.arrivedbog593.customgear.items.DynamicDurability;
+import com.github.arrivedbog593.customgear.items.RepairMaterial;
 import com.github.arrivedbog593.customgear.data.GearData;
 import com.github.arrivedbog593.customgear.items.gear.CustomTier;
 import com.github.arrivedbog593.customgear.items.weapons.CustomSwordItem;
@@ -40,6 +41,11 @@ public class CustomPickaxeItem extends PickaxeItem implements DynamicDurability 
 
     private GearData getGearData() {
         return GearLookup.getGearData(this, initialGearData);
+    }
+
+    @Override
+    public boolean isValidRepairItem(@NotNull ItemStack stack, @NotNull ItemStack material) {
+        return RepairMaterial.repairs(stack, material);
     }
 
     @Override

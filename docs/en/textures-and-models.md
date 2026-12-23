@@ -48,7 +48,7 @@ this is the part worth reading twice:
 | Block faces         | a texture          | `minecraft:block/stone`                     |
 | Break particles     | a texture          | `minecraft:block/gold_block`                |
 | Armor pieces        | a texture          | `minecraft:item/diamond_helmet`             |
-| Armor layers        | a texture          | `othermod:models/armor/their_armor_layer_1` |
+| Armor layers        | a worn texture     | `othermod:their_armor`                      |
 | Items and food      | a texture          | `minecraft:item/apple`                      |
 | Fluids              | an atlas sprite    | `minecraft:block/lava_still`                |
 | **Tools & weapons** | **a model**        | `minecraft:item/diamond_pickaxe`            |
@@ -62,6 +62,12 @@ hand exactly like the one you pointed at. Writing a texture path there is
 rejected with a message saying so. Shields are the exception among weapons:
 they have no item model to inherit, so `shield` names a texture (see
 [Shields](#shields)).
+
+An armor layer names the worn texture by its bare name: `minecraft:diamond` is
+`textures/models/armor/diamond_layer_1.png` and `diamond_layer_2.png`. The
+longer form (`minecraft:models/armor/diamond_layer_1`) works too, and so does
+the path of Minecraft 1.21.2 and later
+(`minecraft:entity/equipment/humanoid/diamond`).
 
 Everything except GeckoLib takes the **short form** — no `textures/`, no `.png`.
 The model system adds both itself, so a full path resolves to nothing. Chests,

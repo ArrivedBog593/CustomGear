@@ -17,6 +17,14 @@ public class GearData {
     public boolean enchantable;
     public int enchantability;
 
+    /**
+     * What repairs this gear at an anvil: an item id ("minecraft:diamond") or
+     * a tag ("#c:gems/ruby"). Null leaves only combining two of the same item.
+     * In a set it applies to every piece. See RepairMaterial.
+     */
+    @SerializedName("repair_material")
+    public String repairMaterial;
+
     /** Where this gear's textures come from. */
     public GearTextureData texture;
 

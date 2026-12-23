@@ -2,6 +2,7 @@ package com.github.arrivedbog593.customgear.items.weapons;
 
 import com.github.arrivedbog593.customgear.events.ArrowDamageHandler;
 import com.github.arrivedbog593.customgear.items.DynamicDurability;
+import com.github.arrivedbog593.customgear.items.RepairMaterial;
 import com.github.arrivedbog593.customgear.data.GearData;
 import com.github.arrivedbog593.customgear.util.ArrowUtils;
 import com.github.arrivedbog593.customgear.util.GearLookup;
@@ -34,6 +35,11 @@ public class CustomCrossbowItem extends CrossbowItem implements DynamicDurabilit
 
     private GearData getGearData() {
         return GearLookup.getGearData(this, initialGearData);
+    }
+
+    @Override
+    public boolean isValidRepairItem(@NotNull ItemStack stack, @NotNull ItemStack material) {
+        return RepairMaterial.repairs(stack, material);
     }
 
     @Override

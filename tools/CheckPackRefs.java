@@ -167,7 +167,12 @@ public class CheckPackRefs {
             String k = en.getKey();
             Object v = en.getValue();
             switch (k) {
-                case "refs", "armor_layers" -> {
+                case "armor_layers" -> {
+                    if (v instanceof Map<?, ?> refs) {
+                        for (Map.Entry<?, ?> r : refs.entrySet()) armorLayer(file, (String) r.getKey(), String.valueOf(r.getValue()));
+                    }
+                }
+                case "refs" -> {
                     if (v instanceof Map<?, ?> refs) {
                         for (Map.Entry<?, ?> r : refs.entrySet()) texture(file, (String) r.getKey(), String.valueOf(r.getValue()));
                     }
@@ -252,6 +257,25 @@ public class CheckPackRefs {
             case "sword", "bow", "crossbow", "pickaxe", "axe", "shovel", "hoe" -> true;
             default -> slot.startsWith("bow_pulling_") || slot.startsWith("crossbow_");
         };
+    }
+
+    /**
+     * A worn armor texture, by its bare name or by either version's path, as
+     * the mod reads it. Looked up where the indexed jars keep them:
+     * models/armor/<name>_layer_N up to 1.21.1, entity/equipment/ since 1.21.2.
+     */
+    static void armorLayer(String file, String slot, String ref) {
+        if (ref.equals("transparent")) return;
+        if (!ref.contains(":")) { checked++; return; } // a file inside the pack
+        String[] p = split(ref);
+        String name = p[1].replaceFirst("^textures/", "").replaceFirst("^models/armor/", "")
+                .replaceFirst("^entity/equipment/humanoid(_leggings)?/", "")
+                .replaceFirst("\\.png$", "").replaceFirst("_layer_[12]$", "");
+        boolean legs = slot.equals("layer_2");
+        String textures = "assets/" + p[0] + "/textures/";
+        String current = textures + "entity/equipment/" + (legs ? "humanoid_leggings/" : "humanoid/") + name + ".png";
+        String old = textures + "models/armor/" + name + (legs ? "_layer_2" : "_layer_1") + ".png";
+        need(file, "armor layer " + slot, ref, files.contains(current) ? current : old);
     }
 
     static void texture(String file, String slot, String ref) throws IOException {

@@ -1,6 +1,7 @@
 package com.github.arrivedbog593.customgear.items.weapons;
 
 import com.github.arrivedbog593.customgear.items.DynamicDurability;
+import com.github.arrivedbog593.customgear.items.RepairMaterial;
 import com.github.arrivedbog593.customgear.data.GearData;
 import com.github.arrivedbog593.customgear.util.GearLookup;
 import com.github.arrivedbog593.customgear.util.TooltipHelper;
@@ -29,6 +30,11 @@ public class CustomShieldItem extends ShieldItem implements DynamicDurability {
     /** The current definition: the renderer reads its texture from it. */
     public GearData getGearData() {
         return GearLookup.getGearData(this, initialGearData);
+    }
+
+    @Override
+    public boolean isValidRepairItem(@NotNull ItemStack stack, @NotNull ItemStack material) {
+        return RepairMaterial.repairs(stack, material);
     }
 
     @Override

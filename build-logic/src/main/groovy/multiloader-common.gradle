@@ -227,7 +227,8 @@ tasks.withType(Jar).configureEach {
         rename { "${it}${licenseSuffix}" }
     }
     // Custom Gear only, not in the template: the licenses of the third-party
-    // assets it ships (see the file).
+    // assets it ships (see the file). A branch that ships none has no file,
+    // and from() skips a missing one.
     from(rootProject.file('THIRD_PARTY_LICENSES')) {
         rename { "${it}${licenseSuffix}" }
     }

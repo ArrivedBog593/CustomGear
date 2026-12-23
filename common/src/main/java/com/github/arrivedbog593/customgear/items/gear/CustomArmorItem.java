@@ -1,6 +1,7 @@
 package com.github.arrivedbog593.customgear.items.gear;
 
 import com.github.arrivedbog593.customgear.items.DynamicDurability;
+import com.github.arrivedbog593.customgear.items.RepairMaterial;
 import com.github.arrivedbog593.customgear.data.GearData;
 import com.github.arrivedbog593.customgear.resources.TextureRef;
 import com.github.arrivedbog593.customgear.util.GearLookup;
@@ -55,6 +56,11 @@ public class CustomArmorItem extends ArmorItem implements DynamicDurability {
     }
 
     @Override
+    public boolean isValidRepairItem(@NotNull ItemStack stack, @NotNull ItemStack material) {
+        return RepairMaterial.repairs(stack, material);
+    }
+
+    @Override
     public int dynamicMaxDamage(@NotNull ItemStack stack) {
         GearData data = getGearData();
         if (data.pieces != null && data.pieces.containsKey(piece)) {
@@ -104,23 +110,7 @@ public class CustomArmorItem extends ArmorItem implements DynamicDurability {
         }
 
         return switch (TextureRef.kindOf(layer1)) {
-            // A reference names another mod's layer, and vanilla wants it in a
-            // shape neither of the two written forms uses: no 'models/armor/'
-            // prefix and no '_layer_1' suffix, because the renderer rebuilds
-            // both itself. Trimming them is what makes an author able to paste
-            // the path they see in the other mod's jar.
-            case REFERENCE -> {
-                ResourceLocation rl = ResourceLocation.parse(layer1);
-                String path = rl.getPath();
-                if (path.startsWith("models/armor/")) {
-                    path = path.substring("models/armor/".length());
-                }
-                if (path.endsWith("_layer_1")) {
-                    path = path.substring(0, path.length() - "_layer_1".length());
-                }
-                yield List.of(new ArmorMaterial.Layer(
-                        ResourceLocation.fromNamespaceAndPath(rl.getNamespace(), path)));
-            }
+            case REFERENCE -> List.of(new ArmorMaterial.Layer(referencedTexture(layer1)));
             // A file was copied into the pack under this gear's id, and the
             // renderer appends the '_layer_N' itself.
             case FILE -> List.of(new ArmorMaterial.Layer(
@@ -128,6 +118,28 @@ public class CustomArmorItem extends ArmorItem implements DynamicDurability {
             case INVALID -> List.of(new ArmorMaterial.Layer(
                     ResourceLocation.withDefaultNamespace("iron")));
         };
+    }
+
+    /**
+     * Another mod's (or vanilla's) worn texture, in the form a layer takes:
+     * the renderer adds 'textures/models/armor/' and '_layer_N.png' itself.
+     * The bare name ("minecraft:diamond"), the path seen in a 1.21.1 jar
+     * ("minecraft:models/armor/diamond_layer_1") and the one in a 1.21.2+ jar
+     * ("minecraft:textures/entity/equipment/humanoid/diamond.png") all come
+     * down to "minecraft:diamond", so a pack written for either loads.
+     */
+    private static ResourceLocation referencedTexture(String value) {
+        ResourceLocation reference = ResourceLocation.parse(value);
+        String path = reference.getPath();
+        for (String prefix : new String[]{"textures/", "models/armor/",
+                "entity/equipment/humanoid_leggings/", "entity/equipment/humanoid/"}) {
+            if (path.startsWith(prefix)) path = path.substring(prefix.length());
+        }
+        if (path.endsWith(".png")) path = path.substring(0, path.length() - ".png".length());
+        for (String suffix : new String[]{"_layer_1", "_layer_2"}) {
+            if (path.endsWith(suffix)) path = path.substring(0, path.length() - suffix.length());
+        }
+        return ResourceLocation.fromNamespaceAndPath(reference.getNamespace(), path);
     }
 
     private static Type pieceToType(String piece) {

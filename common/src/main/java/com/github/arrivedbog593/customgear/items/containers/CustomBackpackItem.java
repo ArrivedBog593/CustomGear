@@ -6,6 +6,7 @@ import com.github.arrivedbog593.customgear.menu.CustomContainerMenu;
 import com.github.arrivedbog593.customgear.network.ContainerOpenData;
 import com.github.arrivedbog593.customgear.registry.ContainerRegistry;
 import com.github.arrivedbog593.customgear.util.LiveNames;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -86,7 +87,8 @@ public class CustomBackpackItem extends Item {
         MenuProvider provider = new SimpleMenuProvider(
                 (id, playerInv, p) -> new CustomContainerMenu(
                         id, playerInv, inventory, size, columns, locked),
-                stack.getHoverName());
+                stack.has(DataComponents.CUSTOM_NAME) ? stack.getHoverName()
+                        : LiveNames.title(getDescriptionId(), data));
 
         Services.MENUS.openMenu((ServerPlayer) player, provider, new ContainerOpenData(
                 size,

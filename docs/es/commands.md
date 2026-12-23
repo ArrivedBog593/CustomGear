@@ -15,7 +15,7 @@
 - Recetas, tags, tablas de botín de bloques y espacios de accesorio (ver abajo)
 - Tags de minado de bloques — cambios de `required_tool` y ajustes de `harvest_level` (1–4)
 - Durabilidad mostrada
-- Texturas y modelos — **tras presionar F3+T** (el juego solo recarga los recursos del cliente bajo demanda)
+- Texturas y modelos, y el icono y el nombre de un espacio de accesorio — **tras presionar F3+T** (el juego solo recarga los recursos del cliente bajo demanda)
 - Configuración de drops de mobs (`chance`, `min`/`max`, `entities`)
 - Resistencias de daño, de atacante y condicionales (incluido `show_player_resistances`)
 

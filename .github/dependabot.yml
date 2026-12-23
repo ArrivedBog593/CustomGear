@@ -11,19 +11,32 @@
 # The gradle ecosystem is limited to the wrapper and the two plugins in the
 # root build.gradle: ModDevGradle and Loom. Neither is tied to a Minecraft
 # version (NeoForge's own version is set in gradle.properties), and neither
-# reaches the jar, so their minor and patch releases are safe to propose; a
-# major one can drop old Minecraft versions or need a newer Gradle, so those
-# are left to a person. net.fabricmc.fabric-loom* matches both Looms: the
-# fabric-loom-remap of the obfuscated versions (up to 1.21.11) and the plain
-# fabric-loom of 26.1 on, so every entry is the same. Other libraries in the
-# build scripts (sponge-mixin) must match the loaders and stay closed, and
-# the versions in gradle.properties, which raise what players need,
-# Dependabot does not read at all.
+# raises what players need to install, so their minor and patch releases
+# are proposed. Majors are left to a person, but that filter holds back
+# little: Loom is still on 1.x and breaks in its minors (1.19 made Gradle
+# run on Java 25). Those are proposed anyway, since Loom refuses
+# dependencies built with a newer Loom than itself. net.fabricmc.fabric-loom*
+# matches both Looms: the fabric-loom-remap of the obfuscated versions (up to
+# 1.21.11) and the plain fabric-loom of 26.1 on, so every entry is the same.
+# Other libraries in the build scripts (sponge-mixin) must match the loaders
+# and stay closed, and the versions in gradle.properties, which raise what
+# players need, Dependabot does not read at all.
 #
-# A plugin pull request is built by the Build workflow like any push, which
-# catches a plugin that no longer compiles or remaps. It does not start the
-# game: run runClient on both loaders before merging one.
+# A plugin pull request is built by the Build workflow like any push: that
+# build, not the filter above, is what catches a plugin that no longer
+# compiles or remaps. It does not start the game, and on the obfuscated
+# versions Loom remaps the jar players get: run runClient on both loaders
+# before merging one.
 version: 2
+# Loom is not on the Gradle Plugin Portal, only on Fabric's maven, and
+# Dependabot does not read that repository from settings.gradle (it sits
+# inside exclusiveContent there): without this registry it never saw a new
+# Loom. ModDevGradle is on the Portal, which Dependabot always checks.
+registries:
+  fabric-maven:
+    type: maven-repository
+    url: https://maven.fabricmc.net
+
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -36,9 +49,50 @@ updates:
       actions:
         patterns: ["*"]
 
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "NeoFabric/1.21.11"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore"
+    groups:
+      actions:
+        patterns: ["*"]
+
   - package-ecosystem: "gradle"
     directory: "/"
+    registries:
+      - fabric-maven
     target-branch: "NeoFabric/1.21.1"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore"
+    allow:
+      - dependency-name: "gradle-wrapper"
+      # A plugin shows up as its id or as its marker
+      # (<id>:<id>.gradle.plugin); the wildcard takes both.
+      - dependency-name: "net.neoforged.moddev*"
+      - dependency-name: "net.fabricmc.fabric-loom*"
+    ignore:
+      - dependency-name: "net.neoforged.moddev*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "net.fabricmc.fabric-loom*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # Both plugins in one pull request, to test them together; the
+      # wrapper keeps its own.
+      loader-plugins:
+        patterns:
+          - "net.neoforged.moddev*"
+          - "net.fabricmc.fabric-loom*"
+
+  - package-ecosystem: "gradle"
+    directory: "/"
+    registries:
+      - fabric-maven
+    target-branch: "NeoFabric/1.21.11"
     schedule:
       interval: "weekly"
     commit-message:

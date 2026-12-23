@@ -130,8 +130,8 @@ public abstract class CustomContainerBlockEntity extends BaseContainerBlockEntit
 
     @Override
     protected @NotNull Component getDefaultName() {
-        // The block's name from the JSON, as its item shows it.
-        return LiveNames.block(getBlockState().getBlock());
+        // The block's name from the JSON; the client picks the language.
+        return LiveNames.title(getBlockState().getBlock().getDescriptionId(), data());
     }
 
     @Override

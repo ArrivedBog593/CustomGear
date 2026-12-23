@@ -156,6 +156,8 @@ public class GearParser {
             return false;
         }
 
+        if (data.repairMaterial != null) validateRepairMaterial(data);
+
         if (data.damageResistances != null) {
             validateResistanceMap(data.id, "set", data.damageResistances);
         }
@@ -390,6 +392,23 @@ public class GearParser {
             return false;
         }
         return true;
+    }
+
+    /**
+     * A bad material only loses the repair, so the gear still loads. Another
+     * mod's item is not registered yet at this point (see validateEffect);
+     * RepairMaterial reports it at the anvil if it never appears.
+     */
+    private static void validateRepairMaterial(GearData data) {
+        boolean tag = data.repairMaterial.startsWith("#");
+        ResourceLocation id = ResourceLocation.tryParse(tag ? data.repairMaterial.substring(1) : data.repairMaterial);
+        if (id == null || id.getPath().isEmpty()) {
+            LOGGER.warn("[CustomGear] Gear '{}': malformed repair_material '{}' — nothing repairs it. "
+                    + "Use an item id or a '#tag'.", data.id, data.repairMaterial);
+        } else if (!tag && id.getNamespace().equals("minecraft") && !BuiltInRegistries.ITEM.containsKey(id)) {
+            LOGGER.warn("[CustomGear] Gear '{}': repair_material '{}' does not exist in vanilla — "
+                    + "nothing repairs it.", data.id, data.repairMaterial);
+        }
     }
 
     private static void validateResistanceMap(String id, String where, Map<String, Double> map) {

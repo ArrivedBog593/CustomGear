@@ -48,7 +48,7 @@ esta es la parte que conviene leer dos veces:
 | Caras de bloque          | una textura            | `minecraft:block/stone`                     |
 | Partículas al romper     | una textura            | `minecraft:block/gold_block`                |
 | Piezas de armadura       | una textura            | `minecraft:item/diamond_helmet`             |
-| Capas de armadura        | una textura            | `othermod:models/armor/su_armadura_layer_1` |
+| Capas de armadura        | una textura puesta     | `othermod:su_armadura`                      |
 | Objetos y comida         | una textura            | `minecraft:item/apple`                      |
 | Fluidos                  | un sprite del atlas    | `minecraft:block/lava_still`                |
 | **Herramientas y armas** | **un modelo**          | `minecraft:item/diamond_pickaxe`            |
@@ -62,6 +62,12 @@ sostiene en la mano exactamente igual que aquel al que apuntaste. Escribir ahí
 una ruta de textura se rechaza con un mensaje que lo explica. Los escudos son
 la excepción entre las armas: no tienen un modelo de objeto que heredar, así
 que `shield` nombra una textura (ver [Escudos](#escudos)).
+
+Una capa de armadura nombra la textura puesta por su nombre a secas:
+`minecraft:diamond` es `textures/models/armor/diamond_layer_1.png` y
+`diamond_layer_2.png`. La forma más larga (`minecraft:models/armor/diamond_layer_1`)
+también vale, igual que la ruta de Minecraft 1.21.2 en adelante
+(`minecraft:entity/equipment/humanoid/diamond`).
 
 Todo salvo GeckoLib usa la **forma corta** — sin `textures/`, sin `.png`. El
 sistema de modelos añade ambos por su cuenta, así que una ruta completa no

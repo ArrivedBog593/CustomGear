@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_${java_version}",
   "mixins": [
     "GroundPathNavigationMixin",
+    "HopperBlockEntityMixin",
     "ItemStackMixin",
     "LivingEntityInvoker",
     "ShieldDecorationRecipeMixin",

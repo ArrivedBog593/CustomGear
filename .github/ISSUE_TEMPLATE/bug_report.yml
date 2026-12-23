@@ -28,6 +28,7 @@ body:
       label: Minecraft version
       options:
         - "1.21.1"
+        - "1.21.11"
     validations:
       required: true
 
@@ -54,8 +55,8 @@ body:
     id: loader-version
     attributes:
       label: Loader version
-      description: The NeoForge version, or the Fabric Loader and Fabric API versions.
-      placeholder: "NeoForge 21.1.235 / Fabric Loader 0.19.5 + Fabric API 0.116.17"
+      description: The NeoForge version, or the Fabric Loader version (and Fabric API's, if you have it installed apart).
+      placeholder: "NeoForge 21.11.48 / Fabric Loader 0.20.1"
 
   - type: textarea
     id: description

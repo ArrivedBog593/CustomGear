@@ -186,8 +186,9 @@ icon of its own. Add `names` to its entry, in any language, and optionally an
 The first entry is the slot on Curios and Accessories, the second on Trinkets,
 where every slot belongs to a group. A language you leave out shows the
 English name. The three mods draw slot names and icons themselves, so both take
-effect after F3+T, not with `/customgear reload` alone. When two items name the
-same slot differently, the first one loaded wins and the log says so.
+effect after F3+T, not with `/customgear reload` alone. Until then a new icon
+can show as the magenta and black missing texture. When two items name the same
+slot differently, the first one loaded wins and the log says so.
 
 `icon` is a 16×16 PNG of yours or another texture in the short form
 (`minecraft:item/rabbit_hide`), as in every other texture key. Draw it in the

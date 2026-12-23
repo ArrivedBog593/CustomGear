@@ -49,6 +49,7 @@
 
 - Efectos al sostener, efectos por pieza, bonos de conjunto completo y efectos de ítems llevados encima o puestos
 - **Drops de mobs** — cualquier ítem puede caer de los mobs con probabilidad, cantidad y filtros de entidad configurables (recargable en caliente: balancea tu economía en vivo)
+- `repair_material`: el ítem o tag que repara tu equipo en un yunque
 - Ítems `fire_resistant` que sobreviven al fuego y la lava, como la netherita — funciona en ítems, comida, gear, bloques y cubetas
 - **Armadura transparente** — armadura con stats y efectos completos que no se dibuja sobre el cuerpo
 - **Resistencias de daño** — tres capas de reducción de daño por tipo de daño, por atacante, o ambos combinados (recargable en caliente)

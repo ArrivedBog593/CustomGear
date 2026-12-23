@@ -25,6 +25,16 @@ PER_VERSION=(
   ':(exclude)common/src'
   ':(exclude)fabric/src'
   ':(exclude)neoforge/src'
+  # Custom Gear only, not in the template: the docs, the test packs and the
+  # README describe what each version supports (Accessories exists only up
+  # to 1.21.1), and the licenses list the third-party assets that version
+  # ships.
+  ':(exclude)docs'
+  ':(exclude)testpack'
+  ':(exclude)README.md'
+  ':(exclude)README_ES.md'
+  ':(exclude)LICENSE'
+  ':(exclude)THIRD_PARTY_LICENSES'
 )
 
 show_diff=false

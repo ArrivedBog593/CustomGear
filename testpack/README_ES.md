@@ -34,11 +34,11 @@ juntos) y solo cubre lo nuevo de 1.1.0. Ver su README.
 | `fluids/test_sludge.json` | `movement` sink, `pushes_entities` false, `extinguishes_fire` false, `fall_damage` none, teñido de marrón |
 | `fluids/test_water_reach.json` | `spread_distance` 8, el alcance del agua, teñido de amarillo: para compararlo con los demás |
 | `fluids/test_max_reach.json` | `spread_distance` 32, el máximo, teñido de magenta. Deja en el log el aviso esperado "covers about 1985 blocks" |
-| `gear/test_tools.json` | `tool_set`, efecto al sostener, `till_radius` de la azada |
+| `gear/test_tools.json` | `tool_set`, efecto al sostener, `till_radius` de la azada, `repair_material` como ítem, `fire_resistant` |
 | `gear/test_weapons.json` | `weapon_set`: espada (herrería), arco, ballesta, escudo |
 | `gear/test_dagger.json` | una `sword` individual, `damage_multiplier` |
 | `gear/test_buckler.json` | un `shield` individual con textura propia (frente azul acero, borde y rombo dorados, dorso oscuro, asa de cuero) y `shield_particle` como referencia (bloque de lapislázuli). El escudo del `weapon_set` mantiene `minecraft:item/shield`, que debe seguir pintando el escudo de vanilla sin aviso. La rodela tiene `accepts_banners: true` y acepta un estandarte en la mesa de crafteo; el escudo del `weapon_set` no lo pone (desactivado por defecto) y lo rechaza |
-| `gear/test_armor.json` | `armor_set`, capas de armadura, efectos por pieza, bono de conjunto, las tres capas de resistencia, una sustitución por pieza, `trimmable`, `helmet_overlay` desde un archivo (`textures/test_visor.png`: un borde verde azulado oscuro alrededor de un óvalo transparente) |
+| `gear/test_armor.json` | `armor_set`, capas de armadura, efectos por pieza, bono de conjunto, las tres capas de resistencia, una sustitución por pieza, `repair_material` como tag, `trimmable`, `helmet_overlay` desde un archivo (`textures/test_visor.png`: un borde verde azulado oscuro alrededor de un óvalo transparente) |
 | `gear/test_gecko_armor.json` | armadura 3D de GeckoLib (`geo/test_gecko_armor.geo.json`, una textura vanilla) con capas planas como reserva; `helmet_overlay` como referencia (`minecraft:misc/powder_snow_outline`, la escarcha de la nieve en polvo) |
 | `gear/test_invisible_armor.json` | `armor_layers: "transparent"`: puesta, la armadura no dibuja nada; no acepta adornos (el valor por defecto) |
 | `containers/test_barrel.json` | barril, textura de tapa abierta, `particle` como referencia (bloque de oro) |

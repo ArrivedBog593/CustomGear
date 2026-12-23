@@ -12,7 +12,7 @@ What happens on a mismatch is configured **on the server** with `content_handsha
 
 Only the server's setting matters — a client's local config has no effect when joining a server.
 
-**What the check leaves out:** names (`names`, `piece_names`, `tool_names`, `weapon_names` and `bucket_names`) and textures (the `texture` block and the image files). They only change what each player sees, so a player can translate the server's content into their own language, or use other textures, and still join under `ENFORCE`. Everything else in the files counts.
+**What the check leaves out:** names (`names`, `piece_names`, `tool_names`, `weapon_names` and `bucket_names`) and textures (the `texture` block, the `icon` of an accessory slot and the image files). They only change what each player sees, so a player can translate the server's content into their own language, or use other textures, and still join under `ENFORCE`. Everything else in the files counts.
 
 **Distributing content:** pack your `customgear` JSONs (and textures) into a zip, share it, and have players drop it into their `.minecraft/customgear/packs/` folder.
 

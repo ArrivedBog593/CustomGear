@@ -33,11 +33,11 @@ together), and only covers what is new in 1.1.0. See its README.
 | `fluids/test_sludge.json` | `movement` sink, `pushes_entities` false, `extinguishes_fire` false, `fall_damage` none, tinted brown |
 | `fluids/test_water_reach.json` | `spread_distance` 8, water's reach, tinted yellow: to compare against the others |
 | `fluids/test_max_reach.json` | `spread_distance` 32, the maximum, tinted magenta. Logs the expected "covers about 1985 blocks" warning |
-| `gear/test_tools.json` | `tool_set`, held effect, hoe `till_radius` |
+| `gear/test_tools.json` | `tool_set`, held effect, hoe `till_radius`, `repair_material` as an item, `fire_resistant` |
 | `gear/test_weapons.json` | `weapon_set`: sword (smithing), bow, crossbow, shield |
 | `gear/test_dagger.json` | an individual `sword`, `damage_multiplier` |
 | `gear/test_buckler.json` | an individual `shield` with its own texture (steel-blue front, gold rim and diamond, dark back, leather handle) and `shield_particle` as a reference (lapis block). The `weapon_set` shield keeps `minecraft:item/shield`, which must still draw vanilla's shield with no warning. The buckler has `accepts_banners: true` and takes a banner in the crafting grid; the `weapon_set` shield leaves it out (off by default) and refuses it |
-| `gear/test_armor.json` | `armor_set`, armor layers, piece effects, set bonus, all three resistance layers, a per-piece override, `trimmable`, `helmet_overlay` from a file (`textures/test_visor.png`: a dark teal rim around a clear oval) |
+| `gear/test_armor.json` | `armor_set`, armor layers, piece effects, set bonus, all three resistance layers, a per-piece override, `repair_material` as a tag, `trimmable`, `helmet_overlay` from a file (`textures/test_visor.png`: a dark teal rim around a clear oval) |
 | `gear/test_gecko_armor.json` | GeckoLib 3D armor (`geo/test_gecko_armor.geo.json`, a vanilla texture) with flat layers as the fallback; `helmet_overlay` as a reference (`minecraft:misc/powder_snow_outline`, the frost of powder snow) |
 | `gear/test_invisible_armor.json` | `armor_layers: "transparent"`: worn, the armor draws nothing; not trimmable (the default) |
 | `containers/test_barrel.json` | barrel, open-lid texture, `particle` as a reference (gold block) |
