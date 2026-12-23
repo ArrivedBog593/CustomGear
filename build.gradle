@@ -7,9 +7,9 @@ plugins {
     // while the mod is still compiled for java_version. Kept current: Loom
     // refuses dependencies built with a newer Loom than itself.
     // Versions: https://maven.fabricmc.net/net/fabricmc/fabric-loom-remap/net.fabricmc.fabric-loom-remap.gradle.plugin/maven-metadata.xml
-    id 'net.fabricmc.fabric-loom-remap' version '1.19.4' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.20.2' apply false
     // Versions: https://projects.neoforged.net/neoforged/moddevgradle
-    id 'net.neoforged.moddev' version '2.0.149' apply false
+    id 'net.neoforged.moddev' version '2.0.151' apply false
 }
 
 // ./gradlew installTestPack: replaces the content folder of every dev run,
