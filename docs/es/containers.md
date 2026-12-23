@@ -252,7 +252,8 @@ Gear del menú de controles. Las de transferir empiezan sin asignar.
 
 Mantén **Shift** sobre un contenedor que guarde algo y su contenido se muestra
 como una rejilla de objetos, de mayor a menor cantidad, con «…y N tipos más»
-cuando no caben todos.
+cuando no caben todos. Las cantidades desde 1000 se abrevian: 3456 sale como
+`3.4k`.
 
 Un contenedor que *puede* guardar contenido lo indica incluso vacío, para que la
 tecla se descubra en vez de encontrarse por accidente.

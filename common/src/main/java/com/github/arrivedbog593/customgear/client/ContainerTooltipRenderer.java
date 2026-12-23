@@ -30,6 +30,19 @@ public record ContainerTooltipRenderer(ContainerTooltip data) implements ClientT
         return Math.clamp(data.entries().size(), 1, PER_ROW) * CELL;
     }
 
+    /**
+     * A count that fits its cell: exact below 1000, then 3.4k, 19k, 1.2M. Cut,
+     * not rounded, so it never says there is more than there is.
+     */
+    private static String shortCount(long count) {
+        if (count < 1000) return String.valueOf(count);
+        long unit = count < 1_000_000 ? 1000 : 1_000_000;
+        long whole = count / unit;
+        long tenth = count % unit * 10 / unit;
+        String number = whole < 10 && tenth > 0 ? whole + "." + tenth : String.valueOf(whole);
+        return number + (unit == 1000 ? "k" : "M");
+    }
+
     @Override
     public void renderImage(@NotNull Font font, int x, int y, int width, int height,
                             @NotNull GuiGraphics g) {
@@ -46,7 +59,7 @@ public record ContainerTooltipRenderer(ContainerTooltip data) implements ClientT
             // The count is drawn separately because the stack is kept at one:
             // a real count above 99 would render as a truncated number.
             g.renderItem(entry.stack(), cx, cy);
-            g.renderItemDecorations(font, entry.stack(), cx, cy, String.valueOf(entry.total()));
+            g.renderItemDecorations(font, entry.stack(), cx, cy, shortCount(entry.total()));
         }
 
         if (data.hidden() > 0) {

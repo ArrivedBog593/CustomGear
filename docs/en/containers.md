@@ -243,7 +243,7 @@ The transfers start unbound.
 
 Hold **Shift** over a container that holds something and its contents show as a
 grid of items, most numerous first, with "…and N more types" when there are too
-many to fit.
+many to fit. Counts from 1000 up are shortened: 3456 shows as `3.4k`.
 
 A container that *can* hold contents says so even when empty, so the key is
 discoverable rather than something you find by accident.
