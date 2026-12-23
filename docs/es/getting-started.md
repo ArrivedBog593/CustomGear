@@ -2,8 +2,8 @@
 
 ## Instalación
 
-1. Instala [NeoForge](https://neoforged.net/) o [Fabric](https://fabricmc.net/) para Minecraft 1.21.1 (Fabric API viene dentro del jar del mod)
-2. Coloca el jar de tu loader, `customgear-neoforge-1.x.x+mc1.21.1.jar` o `customgear-fabric-1.x.x+mc1.21.1.jar`, en tu carpeta `mods/`
+1. Instala [NeoForge](https://neoforged.net/) o [Fabric](https://fabricmc.net/) para Minecraft 1.21.11 (Fabric API viene dentro del jar del mod)
+2. Coloca el jar de tu loader, `customgear-neoforge-1.x.x+mc1.21.11.jar` o `customgear-fabric-1.x.x+mc1.21.11.jar`, en tu carpeta `mods/`
 3. Lanza el juego una vez para que se genere la carpeta `customgear/` dentro de `.minecraft/`
 4. Agrega tus archivos JSON en `.minecraft/customgear/` — o coloca un `.zip` de contenido en `.minecraft/customgear/packs/` (ver [Packs de contenido](content-packs.md))
 5. Reinicia el juego

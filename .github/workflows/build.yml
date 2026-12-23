@@ -203,6 +203,10 @@ jobs:
           JEI='{"slug": "jei", "projectID": 238222, "type": "optionalDependency"}'
           CURIOS='{"slug": "curios", "projectID": 309927, "type": "optionalDependency"}'
           TRINKETS='{"slug": "trinkets", "projectID": 341284, "type": "optionalDependency"}'
+          # The original Trinkets stops at 1.21.1: Trinkets Updated continues it.
+          if [ "$MC" != 1.21.1 ]; then
+            TRINKETS='{"slug": "trinkets-updated", "projectID": 1509777, "type": "optionalDependency"}'
+          fi
           case "$LOADER" in
             fabric)   LOADER_NAME=Fabric;   RELATIONS="[$FABRIC_API, $GECKOLIB, $JEI, $TRINKETS]" ;;
             neoforge) LOADER_NAME=NeoForge; RELATIONS="[$GECKOLIB, $JEI, $CURIOS]" ;;
