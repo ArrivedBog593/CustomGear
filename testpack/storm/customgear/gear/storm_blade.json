@@ -1,0 +1,23 @@
+{
+  "id": "storm_blade",
+  "type": "sword",
+  "names": {
+    "en_us": "Storm Blade",
+    "es_mx": "Hoja de Tormenta"
+  },
+  "durability": 1500,
+  "attack_damage": 9.0,
+  "attack_speed": 1.6,
+  "repair_material": "customgear:storm_gem",
+  "held_effects": [
+    { "effect": "minecraft:speed", "amplifier": 1 }
+  ],
+  "texture": {
+    "refs": { "sword": "textures/storm_blade.png" }
+  },
+  "recipe": {
+    "type": "shaped",
+    "pattern": [" G ", " G ", " S "],
+    "key": { "G": "customgear:storm_gem", "S": "minecraft:stick" }
+  }
+}

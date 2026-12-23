@@ -1,0 +1,15 @@
+{
+  "id": "thunder_fruit",
+  "type": "food",
+  "names": { "en_us": "Thunder Fruit", "es_mx": "Fruta del Trueno" },
+  "nutrition": 6,
+  "saturation": 0.8,
+  "always_edible": true,
+  "on_eat_effects": [
+    { "effect": "minecraft:absorption", "amplifier": 1, "duration": 60 },
+    { "effect": "minecraft:night_vision", "amplifier": 0, "duration": 60 }
+  ],
+  "texture": {
+    "refs": { "item": "textures/thunder_fruit.png" }
+  }
+}

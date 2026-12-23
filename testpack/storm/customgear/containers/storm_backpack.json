@@ -1,0 +1,9 @@
+{
+  "id": "storm_backpack",
+  "type": "container",
+  "names": { "en_us": "Storm Backpack", "es_mx": "Mochila de Tormenta" },
+  "container": { "type": "backpack", "slots": 27, "accessory_slots": ["back"] },
+  "texture": {
+    "refs": { "item": "textures/storm_backpack.png", "item_open": "textures/storm_backpack_open.png" }
+  }
+}

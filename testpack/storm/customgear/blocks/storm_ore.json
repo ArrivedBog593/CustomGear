@@ -1,0 +1,8 @@
+{
+  "id": "storm_ore",
+  "type": "block",
+  "names": { "en_us": "Storm Ore", "es_mx": "Mena de Tormenta" },
+  "light_level": 9,
+  "required_tool": "pickaxe",
+  "texture": { "refs": { "all": "textures/storm_ore.png" } }
+}

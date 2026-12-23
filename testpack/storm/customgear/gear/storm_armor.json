@@ -1,0 +1,32 @@
+{
+  "id": "storm_armor",
+  "type": "armor_set",
+  "piece_names": {
+    "en_us": { "helmet": "Storm Helmet", "chestplate": "Storm Chestplate", "leggings": "Storm Leggings", "boots": "Storm Boots" },
+    "es_mx": { "helmet": "Casco de Tormenta", "chestplate": "Pechera de Tormenta", "leggings": "Pantalones de Tormenta", "boots": "Botas de Tormenta" }
+  },
+  "pieces": {
+    "helmet":     { "durability": 500, "defense": 3, "toughness": 3.0, "knockback_resistance": 0.1 },
+    "chestplate": { "durability": 700, "defense": 8, "toughness": 3.0, "knockback_resistance": 0.1 },
+    "leggings":   { "durability": 650, "defense": 6, "toughness": 3.0, "knockback_resistance": 0.1 },
+    "boots":      { "durability": 550, "defense": 3, "toughness": 3.0, "knockback_resistance": 0.1 }
+  },
+  "damage_resistances": {
+    "#minecraft:is_fire": 0.25
+  },
+  "set_bonus": {
+    "required_pieces": 4,
+    "effects": [ { "effect": "minecraft:strength", "amplifier": 1 } ]
+  },
+  "repair_material": "customgear:storm_gem",
+  "texture": {
+    "refs": {
+      "helmet": "textures/storm_helmet.png",
+      "chestplate": "textures/storm_chestplate.png",
+      "leggings": "textures/storm_leggings.png",
+      "boots": "textures/storm_boots.png"
+    },
+    "armor_layers": { "layer_1": "textures/storm_layer_1.png", "layer_2": "textures/storm_layer_2.png" },
+    "armor_3d": { "model": "models/storm_armor.geo.json", "texture": "textures/storm_armor_3d.png" }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "storm_tools",
+  "type": "tool_set",
+  "tool_names": {
+    "en_us": { "pickaxe": "Storm Pickaxe", "axe": "Storm Axe", "shovel": "Storm Shovel", "hoe": "Storm Hoe" },
+    "es_mx": { "pickaxe": "Pico de Tormenta", "axe": "Hacha de Tormenta", "shovel": "Pala de Tormenta", "hoe": "Azada de Tormenta" }
+  },
+  "tools": {
+    "pickaxe": { "durability": 1500, "attack_damage": 5.0, "attack_speed": 1.2, "mining_speed": 12.0, "harvest_level": 4 },
+    "axe":     { "durability": 1500, "attack_damage": 10.0, "attack_speed": 1.0, "mining_speed": 12.0, "harvest_level": 4 },
+    "shovel":  { "durability": 1500, "attack_damage": 5.0, "attack_speed": 1.0, "mining_speed": 12.0, "harvest_level": 4 },
+    "hoe":     { "durability": 1500, "attack_damage": 1.0, "attack_speed": 3.0, "mining_speed": 12.0, "harvest_level": 4, "till_radius": 1 }
+  },
+  "repair_material": "customgear:storm_gem",
+  "texture": {
+    "refs": {
+      "pickaxe": "textures/storm_pickaxe.png",
+      "axe": "textures/storm_axe.png",
+      "shovel": "textures/storm_shovel.png",
+      "hoe": "textures/storm_hoe.png"
+    }
+  }
+}

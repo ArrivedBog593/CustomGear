@@ -1,0 +1,17 @@
+{
+  "id": "storm_gem",
+  "type": "item",
+  "names": {
+    "en_us": "Storm Gem",
+    "es_mx": "Gema de Tormenta"
+  },
+  "mob_drops": {
+    "entities": ["minecraft:zombie"],
+    "chance": 0.05,
+    "min": 2,
+    "max": 4
+  },
+  "texture": {
+    "refs": { "item": "textures/storm_gem.png" }
+  }
+}

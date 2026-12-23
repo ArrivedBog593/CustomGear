@@ -1,0 +1,8 @@
+{
+  "id": "storm_block",
+  "type": "block",
+  "names": { "en_us": "Block of Storm", "es_mx": "Bloque de Tormenta" },
+  "light_level": 9,
+  "required_tool": "pickaxe",
+  "texture": { "refs": { "all": "textures/storm_block.png" } }
+}

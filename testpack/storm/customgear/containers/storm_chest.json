@@ -1,0 +1,13 @@
+{
+  "id": "storm_chest",
+  "type": "container",
+  "names": { "en_us": "Storm Chest", "es_mx": "Cofre de Tormenta" },
+  "container": { "type": "chest", "slots": 54 },
+  "texture": {
+    "refs": {
+      "single": "textures/storm_chest.png",
+      "left": "textures/storm_chest_left.png",
+      "right": "textures/storm_chest_right.png"
+    }
+  }
+}

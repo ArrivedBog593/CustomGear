@@ -13,6 +13,8 @@ other mods' textures, effects, damage types and machines. See its README.
 through the Accessories mod. See its README. `bmc5/` is the NeoForge
 counterpart (Better MC BMC5: Curios, Accessories and its compatibility layer
 together), and only covers what is new in 1.1.0. See its README.
+`storm/` is the example pack from the video, as a zip ready to install. See
+its README.
 
 | File | Covers |
 |---|---|
