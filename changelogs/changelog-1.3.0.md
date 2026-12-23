@@ -12,6 +12,8 @@
 - **Fabric API comes inside the Fabric jar.** You no longer need to install or update Fabric API for Custom Gear. If your modpack already has Fabric API, the newer copy of it is used, so nothing changes for packs that keep it up to date
 - The contents tooltip shortens counts from 1000 up: 3456 shows as `3.4k` instead of running over the item next to it
 - `/customgear reload` now says when a changed accessory slot icon or name needs F3+T to show
+- On 1.21.1, planks no longer repair this mod's shields: vanilla lets them repair any shield, and the docs never said so. `"repair_material": "#minecraft:planks"` brings it back
+- On 1.21.1, `armor_layers` takes the texture's bare name (`minecraft:diamond`) or its path from either Minecraft version, as on 1.21.11
 
 ## 🐛 Fixes
 
@@ -35,6 +37,8 @@
 - **Fabric API viene dentro del jar de Fabric.** Ya no hace falta instalar ni actualizar Fabric API para Custom Gear. Si tu modpack ya tiene Fabric API, se usa la copia más nueva de las dos, así que nada cambia en los packs que la tienen al día
 - El tooltip de contenido abrevia las cantidades desde 1000: 3456 sale como `3.4k` en vez de pisar el ítem de al lado
 - `/customgear reload` avisa ahora cuando el icono o el nombre cambiado de un espacio de accesorio necesita F3+T para verse
+- En la 1.21.1, los tablones ya no reparan los escudos del mod: vanilla deja reparar con ellos cualquier escudo, y los docs nunca lo dijeron. `"repair_material": "#minecraft:planks"` lo recupera
+- En la 1.21.1, `armor_layers` acepta el nombre de la textura a secas (`minecraft:diamond`) o su ruta de cualquiera de las dos versiones de Minecraft, como en la 1.21.11
 
 ## 🐛 Correcciones
 

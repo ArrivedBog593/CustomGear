@@ -4,7 +4,8 @@
 # wrapper... A branch may differ from the others only in what its Minecraft
 # version needs, listed in PER_VERSION below.
 #
-#   scripts/check-branches.sh               the branches in .github/dependabot.yml
+#   scripts/check-branches.sh               the branches in the default branch's
+#                                           .github/dependabot.yml
 #   scripts/check-branches.sh A B           those branches
 #   scripts/check-branches.sh --diff [...]  and print the differences
 #
@@ -35,6 +36,9 @@ PER_VERSION=(
   ':(exclude)README_ES.md'
   ':(exclude)LICENSE'
   ':(exclude)THIRD_PARTY_LICENSES'
+  # GitHub reads these two from the default branch only, so only it has them.
+  ':(exclude).github/dependabot.yml'
+  ':(exclude).github/ISSUE_TEMPLATE'
 )
 
 show_diff=false
@@ -51,10 +55,14 @@ if [ $# -gt 0 ]; then
   branches=("$@")
 else
   # Every target-branch in dependabot.yml: the version branches, whatever
-  # they are called.
+  # they are called. Only the default branch has the file. git clone records
+  # which one that is; without it, the branch checked out has to have it.
+  default=$(git symbolic-ref --short -q refs/remotes/origin/HEAD || true)
+  default=${default#origin/}
   while IFS= read -r branch; do
     branches+=("$branch")
-  done < <(sed -nE 's/^[[:space:]]*target-branch:[[:space:]]*"?([^"#[:space:]]+)"?.*/\1/p' .github/dependabot.yml | sort -u)
+  done < <(git grep -h "target-branch:" "${default:-$base}" -- .github/dependabot.yml \
+    | sed -nE 's/^[[:space:]]*target-branch:[[:space:]]*"?([^"#[:space:]]+)"?.*/\1/p' | sort -u)
 fi
 [ ${#branches[@]} -gt 0 ] || { echo "No branches to check: name them, or list them in .github/dependabot.yml."; exit 2; }
 

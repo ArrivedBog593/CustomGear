@@ -53,7 +53,8 @@ sourceSets.configureEach {
 def versionKeys = ['minecraft_version', 'minecraft_version_range', 'java_version',
                    'neo_version', 'neo_version_range', 'loader_version_range',
                    'fabric_loader_requirement', 'fabric_api_version',
-                   'geckolib_version', 'curios_version', 'trinkets_version', 'jei_version']
+                   'geckolib_version', 'curios_version', 'trinkets_version', 'jei_version',
+                   'accessories_version']
 def metadataProps = new TreeMap<String, String>(providers.gradlePropertiesPrefixedBy('mod_').get())
 versionKeys.each { key ->
     def value = providers.gradleProperty(key).orNull
@@ -223,6 +224,12 @@ tasks.withType(Jar).configureEach {
 def licenseSuffix = "_${mod_id}"
 tasks.withType(Jar).configureEach {
     from(rootProject.file('LICENSE')) {
+        rename { "${it}${licenseSuffix}" }
+    }
+    // Custom Gear only, not in the template: the licenses of the third-party
+    // assets it ships (see the file). A branch that ships none has no file,
+    // and from() skips a missing one.
+    from(rootProject.file('THIRD_PARTY_LICENSES')) {
         rename { "${it}${licenseSuffix}" }
     }
 }
