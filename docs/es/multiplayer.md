@@ -12,7 +12,7 @@ Lo que ocurre ante una diferencia se configura **en el servidor** con `content_h
 
 Solo importa el valor del servidor — la config local del cliente no tiene efecto al conectarse a un servidor.
 
-**Lo que la verificación no mira:** los nombres (`names`, `piece_names`, `tool_names`, `weapon_names` y `bucket_names`) y las texturas (el bloque `texture` y los archivos de imagen). Solo cambian lo que ve cada jugador, así que uno puede traducir el contenido del servidor a su idioma, o usar otras texturas, y entrar igual con `ENFORCE`. Todo lo demás de los archivos cuenta.
+**Lo que la verificación no mira:** los nombres (`names`, `piece_names`, `tool_names`, `weapon_names` y `bucket_names`) y las texturas (el bloque `texture`, el `icon` de un espacio de accesorio y los archivos de imagen). Solo cambian lo que ve cada jugador, así que uno puede traducir el contenido del servidor a su idioma, o usar otras texturas, y entrar igual con `ENFORCE`. Todo lo demás de los archivos cuenta.
 
 **Distribuir contenido:** empaca tus JSON (y texturas) de `customgear` en un zip, compártelo, y que tus jugadores lo coloquen en su carpeta `.minecraft/customgear/packs/`.
 
