@@ -19,13 +19,13 @@ import org.jetbrains.annotations.NotNull;
  *       throwing: a JSON may set enchantability 0, which means "not at the
  *       enchanting table", as it did before components.</li>
  *   <li>{@link #NO_REPAIR} adds no repairable component. The vanilla builders
- *       always ask for a repair tag; this mod's gear is not repaired with a
- *       material (the anvil still combines two of the same item).</li>
+ *       always ask for a repair tag; this mod's gear takes its material from
+ *       the live definition instead (see {@link RepairMaterial}).</li>
  * </ul>
  */
 public class CustomItemProperties extends Item.Properties {
 
-    /** Hand this to a vanilla builder that asks for a repair tag: no repair material. */
+    /** Hand this to a vanilla builder that asks for a repair tag: no repairable component. */
     public static final TagKey<Item> NO_REPAIR = TagKey.create(Registries.ITEM, Constants.id("no_repair"));
 
     private CustomItemProperties() {}

@@ -55,6 +55,7 @@
   },
   "enchantable": true,
   "enchantability": 14,
+  "repair_material": "customgear:test_gem",
   "texture": {
     "refs": {
       "pickaxe": "minecraft:item/diamond_pickaxe",

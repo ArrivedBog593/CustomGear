@@ -49,6 +49,7 @@ New here? [Getting Started](getting-started.md) walks through your first item.
 
 - Held effects, piece effects, full-set bonuses, and effects from carried or worn items
 - **Mob drops** — any item can drop from mobs with configurable chance, count, and entity filters (hot-reloadable: balance your economy live)
+- `repair_material`: the item or tag that repairs your gear at an anvil
 - `fire_resistant` items that survive fire and lava, like netherite — works on items, food, gear, blocks, and buckets
 - **Transparent armor** — armor with full stats and effects that draws nothing on the body
 - **Damage resistances** — three layers of damage reduction by damage type, by attacker, or both combined (hot-reloadable)
