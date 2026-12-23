@@ -30,9 +30,12 @@ dependencies {
     modLocalRuntime "maven.modrinth:trinkets-updated:${trinkets_version}+${minecraft_version}"
     // Modrinth's copy declares no dependencies, so the Cardinal Components it
     // carries inside (TrinketComponent is one) are named here for compiling.
-    // At runtime its own nested copy is used.
+    // Players get its nested copy; the dev runs need them here too, because
+    // Loom drops the "jars" entry of a mod it remaps.
     modCompileOnly "org.ladysnake.cardinal-components-api:cardinal-components-base:${cca_version}"
     modCompileOnly "org.ladysnake.cardinal-components-api:cardinal-components-entity:${cca_version}"
+    modLocalRuntime "org.ladysnake.cardinal-components-api:cardinal-components-base:${cca_version}"
+    modLocalRuntime "org.ladysnake.cardinal-components-api:cardinal-components-entity:${cca_version}"
 
     // JEI: shows the generated recipes. Never compiled against.
     modLocalRuntime "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
