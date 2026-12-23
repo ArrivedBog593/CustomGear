@@ -5,6 +5,7 @@ import com.github.arrivedbog593.customgear.client.FluidBucketTint;
 import com.github.arrivedbog593.customgear.data.FluidData;
 import com.github.arrivedbog593.customgear.registry.FluidRegistry;
 import com.github.arrivedbog593.customgear.resources.ModelConstants;
+import com.mojang.math.Quadrant;
 import com.mojang.math.Transformation;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -14,6 +15,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockElement;
+import net.minecraft.client.renderer.block.model.BlockElementFace;
 import net.minecraft.client.renderer.block.model.FaceBakery;
 import net.minecraft.client.renderer.block.model.ItemModelGenerator;
 import net.minecraft.client.renderer.block.model.TextureSlots;
@@ -25,6 +27,7 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.resources.model.Material;
@@ -32,6 +35,7 @@ import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelDebugName;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.ResolvedModel;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -46,6 +50,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 
 /**
@@ -145,19 +150,51 @@ public record FluidBucketModel(Identifier model, Identifier fluid) implements It
     }
 
     /**
-     * The liquid: vanilla's shape for the mask, front, back and edges, baked
-     * with the fluid's sprite at the same pixels. Glowing, it is fully lit
-     * and unshaded, as NeoForge's emissive fluid.
+     * The liquid in the shape of the mask, baked with the fluid's sprite at
+     * the same pixels. Glowing, it is fully lit and unshaded, as NeoForge's
+     * emissive fluid.
      */
     private static List<BakedQuad> liquid(ModelBaker baker, TextureAtlasSprite mask,
                                           TextureAtlasSprite sprite, boolean glowing) {
+        // Vanilla's shape of the mask, for its edges only: its front and back
+        // (the one element with a SOUTH face) are a full square, which the
+        // sprite's own transparency has to cut, and a fluid's has none.
+        List<BlockElement> elements = new ArrayList<>(ItemModelGenerator.processFrames(0, MASK_LAYER, mask.contents()));
+        elements.removeIf(element -> element.faces().containsKey(Direction.SOUTH));
+        elements.addAll(strips(mask.contents()));
+
         List<BakedQuad> quads = new ArrayList<>();
-        for (BlockElement element : ItemModelGenerator.processFrames(0, MASK_LAYER, mask.contents())) {
+        for (BlockElement element : elements) {
             element.faces().forEach((side, face) -> quads.add(FaceBakery.bakeQuad(baker.parts(),
                     element.from(), element.to(), face, sprite, side, IN_FRONT, null,
                     !glowing, glowing ? Level.MAX_BRIGHTNESS : 0)));
         }
         return quads;
+    }
+
+    /** Front and back of the mask: one strip per run of opaque pixels in a row. */
+    private static List<BlockElement> strips(SpriteContents mask) {
+        float sx = 16.0F / mask.width();
+        float sy = 16.0F / mask.height();
+        // No UVs: FaceBakery takes them from the strip's own position.
+        BlockElementFace face = new BlockElementFace(null, 0, MASK_LAYER, null, Quadrant.R0);
+        Map<Direction, BlockElementFace> faces = Map.of(Direction.SOUTH, face, Direction.NORTH, face);
+        List<BlockElement> elements = new ArrayList<>();
+        for (int y = 0; y < mask.height(); y++) {
+            int start = -1;
+            for (int x = 0; x <= mask.width(); x++) {
+                boolean opaque = x < mask.width() && !mask.isTransparent(0, x, y);
+                if (opaque && start < 0) {
+                    start = x;
+                } else if (!opaque && start >= 0) {
+                    elements.add(new BlockElement(
+                            new Vector3f(start * sx, 16.0F - (y + 1) * sy, 7.5F),
+                            new Vector3f(x * sx, 16.0F - y * sy, 8.5F), faces));
+                    start = -1;
+                }
+            }
+        }
+        return elements;
     }
 
     private static boolean isMissing(TextureAtlasSprite sprite) {
