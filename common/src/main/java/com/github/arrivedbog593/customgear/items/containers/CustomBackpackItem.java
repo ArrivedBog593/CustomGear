@@ -86,7 +86,8 @@ public class CustomBackpackItem extends Item {
         MenuProvider provider = new SimpleMenuProvider(
                 (id, playerInv, p) -> new CustomContainerMenu(
                         id, playerInv, inventory, size, columns, locked),
-                stack.getHoverName());
+                stack.getCustomName() != null ? stack.getHoverName()
+                        : LiveNames.title(getDescriptionId(), data));
 
         Services.MENUS.openMenu((ServerPlayer) player, provider, new ContainerOpenData(
                 size,

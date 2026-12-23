@@ -6,6 +6,7 @@ import com.github.arrivedbog593.customgear.network.SortContainerPayload;
 import com.github.arrivedbog593.customgear.network.SortModePayload;
 import com.github.arrivedbog593.customgear.network.TransferItemsPayload;
 import com.github.arrivedbog593.customgear.platform.Services;
+import com.github.arrivedbog593.customgear.util.LiveNames;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -189,7 +190,7 @@ public class CustomContainerScreen extends AbstractContainerScreen<CustomContain
     private int[] fingerprint = new int[0];
 
     public CustomContainerScreen(CustomContainerMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title);
+        super(menu, inv, LiveNames.resolveTitle(title));
         if (CustomGearConfig.KEEP_SEARCH_PHRASE.get()) {
             this.query = lastQuery;
         } else {

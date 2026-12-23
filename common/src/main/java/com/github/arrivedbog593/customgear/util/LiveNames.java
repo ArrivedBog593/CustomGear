@@ -1,6 +1,7 @@
 package com.github.arrivedbog593.customgear.util;
 
 import com.github.arrivedbog593.customgear.data.BlockData;
+import com.github.arrivedbog593.customgear.data.ContainerContentData;
 import com.github.arrivedbog593.customgear.data.FluidData;
 import com.github.arrivedbog593.customgear.registry.BlockRegistry;
 import com.github.arrivedbog593.customgear.registry.ContainerRegistry;
@@ -8,6 +9,7 @@ import com.github.arrivedbog593.customgear.registry.FluidRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 
@@ -44,6 +46,28 @@ public final class LiveNames {
         FluidData fluid = FluidRegistry.FLUID_MAP.get(id);
         if (fluid != null) return Component.literal(pick(fluid.names, fluid.id));
         return Component.translatable(block.getDescriptionId());
+    }
+
+    /**
+     * A container's menu title, as the server sends it. A dedicated server
+     * does not know the player's language, so the name goes as a key, and
+     * {@link #resolveTitle} turns it into the JSON's name on the client.
+     */
+    public static MutableComponent title(String descriptionId, ContainerContentData data) {
+        if (data == null) return Component.translatable(descriptionId);
+        return Component.translatableWithFallback(descriptionId, pick(data.names, data.id));
+    }
+
+    /** The other half of {@link #title}. A name the player gave comes back as it is. */
+    public static Component resolveTitle(Component title) {
+        if (!(title.getContents() instanceof TranslatableContents contents)) return title;
+        for (ContainerContentData data : ContainerRegistry.CONTAINER_MAP.values()) {
+            String key = contents.getKey();
+            if (key.equals("block.customgear." + data.id) || key.equals("item.customgear." + data.id)) {
+                return Component.literal(pick(data.names, data.id));
+            }
+        }
+        return title;
     }
 
     /** A fluid of this mod, by its id ("customgear:<id>"). */
