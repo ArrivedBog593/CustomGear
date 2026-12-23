@@ -2,7 +2,9 @@
 
 **Custom Gear** es un mod basado en datos para NeoForge y Fabric, Minecraft 1.21.1, que permite a administradores de servidores, creadores de modpacks y jugadores agregar sets de armadura, armas, herramientas, comida, ítems, bloques, fluidos y almacenamiento completamente personalizados — todo mediante simples archivos JSON. No se requiere programar.
 
-[**Documentación**](docs/es/index.md) · [English](README.md)
+[**Documentación**](docs/es/index.md) · [Pack de ejemplo](testpack/storm/README_ES.md) · [English](README.md)
+
+[<img src="https://i.ytimg.com/vi/vDzWUrRqjDY/maxresdefault.jpg" alt="Ver el vídeo de Custom Gear" width="480">](https://youtu.be/vDzWUrRqjDY)
 
 ---
 
