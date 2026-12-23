@@ -171,6 +171,8 @@ public class GearRegistry {
         derived.chargeSpeed = weaponData.chargeSpeed > 0 ? weaponData.chargeSpeed : 1.0f;
         derived.enchantable = parent.enchantable;
         derived.enchantability = parent.enchantability;
+        derived.repairMaterial = parent.repairMaterial;
+        derived.fireResistant = parent.fireResistant;
         derived.heldEffects = weaponData.heldEffects != null ? weaponData.heldEffects : parent.heldEffects;
         derived.acceptsBanners = weaponData.acceptsBanners != null ? weaponData.acceptsBanners : parent.acceptsBanners;
         derived.texture = parent.texture;
@@ -194,6 +196,8 @@ public class GearRegistry {
         derived.damageMultiplier = toolData.damageMultiplier > 0 ? toolData.damageMultiplier : 1.0f;
         derived.enchantable = parent.enchantable;
         derived.enchantability = parent.enchantability;
+        derived.repairMaterial = parent.repairMaterial;
+        derived.fireResistant = parent.fireResistant;
         derived.heldEffects = toolData.heldEffects != null ? toolData.heldEffects : parent.heldEffects;
         derived.texture = parent.texture;
         return derived;

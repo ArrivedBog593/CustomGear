@@ -29,7 +29,7 @@ other mods' textures, effects, damage types and machines. See its README.
 | `fluids/test_sludge.json` | `movement` sink, `pushes_entities` false, `extinguishes_fire` false, `fall_damage` none, tinted brown |
 | `fluids/test_water_reach.json` | `spread_distance` 8, water's reach, tinted yellow: to compare against the others |
 | `fluids/test_max_reach.json` | `spread_distance` 32, the maximum, tinted magenta. Logs the expected "covers about 1985 blocks" warning |
-| `gear/test_tools.json` | `tool_set`, held effect, hoe `till_radius`, `repair_material` as an item |
+| `gear/test_tools.json` | `tool_set`, held effect, hoe `till_radius`, `repair_material` as an item, `fire_resistant` |
 | `gear/test_weapons.json` | `weapon_set`: sword (smithing), bow, crossbow, shield |
 | `gear/test_dagger.json` | an individual `sword`, `damage_multiplier` |
 | `gear/test_buckler.json` | an individual `shield` with its own texture (steel-blue front, gold rim and diamond, dark back, leather handle) and `shield_particle` as a reference (lapis block). The `weapon_set` shield keeps `minecraft:item/shield`, which must still draw vanilla's shield with no warning. The buckler has `accepts_banners: true` and takes a banner in the crafting grid; the `weapon_set` shield leaves it out (off by default) and refuses it |

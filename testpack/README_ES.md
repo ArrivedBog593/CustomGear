@@ -30,7 +30,7 @@ texturas, efectos, tipos de daño y máquinas de otros mods. Ver su README.
 | `fluids/test_sludge.json` | `movement` sink, `pushes_entities` false, `extinguishes_fire` false, `fall_damage` none, teñido de marrón |
 | `fluids/test_water_reach.json` | `spread_distance` 8, el alcance del agua, teñido de amarillo: para compararlo con los demás |
 | `fluids/test_max_reach.json` | `spread_distance` 32, el máximo, teñido de magenta. Deja en el log el aviso esperado "covers about 1985 blocks" |
-| `gear/test_tools.json` | `tool_set`, efecto al sostener, `till_radius` de la azada, `repair_material` como ítem |
+| `gear/test_tools.json` | `tool_set`, efecto al sostener, `till_radius` de la azada, `repair_material` como ítem, `fire_resistant` |
 | `gear/test_weapons.json` | `weapon_set`: espada (herrería), arco, ballesta, escudo |
 | `gear/test_dagger.json` | una `sword` individual, `damage_multiplier` |
 | `gear/test_buckler.json` | un `shield` individual con textura propia (frente azul acero, borde y rombo dorados, dorso oscuro, asa de cuero) y `shield_particle` como referencia (bloque de lapislázuli). El escudo del `weapon_set` mantiene `minecraft:item/shield`, que debe seguir pintando el escudo de vanilla sin aviso. La rodela tiene `accepts_banners: true` y acepta un estandarte en la mesa de crafteo; el escudo del `weapon_set` no lo pone (desactivado por defecto) y lo rechaza |
