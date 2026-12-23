@@ -6,6 +6,10 @@ import com.github.arrivedbog593.customgear.events.ArrowDamageHandler;
 import com.github.arrivedbog593.customgear.events.CarriedEffectHandler;
 import com.github.arrivedbog593.customgear.events.HeldEffectHandler;
 import com.github.arrivedbog593.customgear.events.SetBonusHandler;
+import com.github.arrivedbog593.customgear.items.containers.CustomContainerBlock;
+import com.github.arrivedbog593.customgear.items.containers.CustomContainerBlockEntity;
+import com.github.arrivedbog593.customgear.platform.registration.RegistryEntry;
+import com.github.arrivedbog593.customgear.registry.ContainerRegistry;
 import com.github.arrivedbog593.customgear.registry.FluidRegistry;
 import com.github.arrivedbog593.customgear.util.LiveNames;
 import net.fabricmc.api.ModInitializer;
@@ -16,8 +20,12 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributeHandler;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
+import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -43,6 +51,20 @@ public class CustomGearFabric implements ModInitializer {
                     return LiveNames.fluid(fluid.data());
                 }
             });
+        }
+
+        // Item storage of a double chest: both halves give the pair's
+        // inventory. Fabric's fallback wraps the block entity it finds, and the
+        // shell half's holds nothing, so pipes and Jade saw it as empty.
+        for (RegistryEntry<Block> entry : ContainerRegistry.BLOCKS.getEntries()) {
+            ItemStorage.SIDED.registerForBlocks((level, pos, state, be, side) -> {
+                BlockPos target = state.getBlock() instanceof CustomContainerBlock block
+                        ? block.inventoryPos(state, pos)
+                        : pos;
+                return level.getBlockEntity(target) instanceof CustomContainerBlockEntity c
+                        ? InventoryStorage.of(c, side)
+                        : null;
+            }, entry.get());
         }
 
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) ->

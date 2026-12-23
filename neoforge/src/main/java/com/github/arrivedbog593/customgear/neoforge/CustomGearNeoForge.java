@@ -108,10 +108,9 @@ public class CustomGearNeoForge {
      * Item handler for every container block.
      * <p>
      * REDIRECTED FOR DOUBLE CHESTS. The shell half holds no inventory, so
-     * without this a hopper feeding that side would push items into a container
-     * nobody reads and that gets discarded when the pair splits — silent item
-     * loss, not just a cosmetic gap. Jade and comparators go through the same
-     * path and were showing the shell as empty for the same reason.
+     * without this a pipe feeding that side would push items where no screen
+     * shows them, and Jade would show the shell as empty. Hoppers look for the
+     * block's own container first: HopperBlockEntityMixin redirects them.
      */
     private static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
         for (RegistryEntry<Block> entry : ContainerRegistry.BLOCKS.getEntries()) {

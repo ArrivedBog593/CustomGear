@@ -47,7 +47,7 @@ dependencies {
     modLocalRuntime "com.terraformersmc:modmenu:${modmenu_version}"
 
     // Jade: names the block or fluid under the crosshair. Never compiled against.
-    modLocalRuntime "maven.modrinth:jade:${jade_version}+fabric"
+    modLocalRuntime "maven.modrinth:jade:${jade_fabric_version}+fabric"
 }
 
 def serverRunDirectory = file("../run/${minecraft_version}/fabric/server")

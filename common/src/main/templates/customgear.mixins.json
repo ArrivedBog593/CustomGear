@@ -6,6 +6,7 @@
   "mixins": [
     "AbstractArrowAccessor",
     "GroundPathNavigationMixin",
+    "HopperBlockEntityMixin",
     "ItemStackMixin",
     "LivingEntityInvoker",
     "RecipeManagerMixin",
