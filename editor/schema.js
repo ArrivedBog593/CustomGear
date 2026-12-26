@@ -69,8 +69,7 @@ window.CG_SCHEMA = {
 },
 "suggestions": {
   "language": ["en_us", "es_mx", "es_es", "pt_br", "fr_fr", "de_de", "it_it", "ja_jp", "ko_kr", "zh_cn", "ru_ru", "pl_pl"],
-  "slot": ["ring", "necklace", "back", "belt", "charm", "head", "face", "body", "hands", "bracelet", "anklet", "feet", "curio"],
-  "effect": ["minecraft:absorption", "minecraft:bad_omen", "minecraft:blindness", "minecraft:conduit_power", "minecraft:darkness", "minecraft:dolphins_grace", "minecraft:fire_resistance", "minecraft:glowing", "minecraft:haste", "minecraft:health_boost", "minecraft:hero_of_the_village", "minecraft:hunger", "minecraft:infested", "minecraft:instant_damage", "minecraft:instant_health", "minecraft:invisibility", "minecraft:jump_boost", "minecraft:levitation", "minecraft:luck", "minecraft:mining_fatigue", "minecraft:nausea", "minecraft:night_vision", "minecraft:oozing", "minecraft:poison", "minecraft:raid_omen", "minecraft:regeneration", "minecraft:resistance", "minecraft:saturation", "minecraft:slow_falling", "minecraft:slowness", "minecraft:speed", "minecraft:strength", "minecraft:trial_omen", "minecraft:unluck", "minecraft:water_breathing", "minecraft:weakness", "minecraft:weaving", "minecraft:wind_charged", "minecraft:wither"]
+  "slot": ["ring", "necklace", "back", "belt", "charm", "head", "face", "body", "hands", "bracelet", "anklet", "feet", "curio"]
 },
 "keySets": {
   "armor":   {"helmet": "Helmet", "chestplate": "Chestplate", "leggings": "Leggings", "boots": "Boots"},
@@ -405,7 +404,7 @@ window.CG_SCHEMA = {
       "trimmable": {"type": "bool", "default": false, "group": "behavior", "label": "Accepts armor trims"},
       "accepts_banners": {"type": "bool", "default": false, "group": "behavior", "label": "Shield accepts banners",
         "help": "Lets a banner decorate it in the crafting table."},
-      "damage_resistances": {"type": "map", "keyFormat": "ingredient", "keyExample": "#minecraft:is_fire", "of": {"type": "float", "min": 0, "max": 1, "severity": "warning"}, "group": "resist", "label": "By damage type",
+      "damage_resistances": {"type": "map", "keyFormat": "ingredient", "keyIds": "damage_type", "keyExample": "#minecraft:is_fire", "of": {"type": "float", "min": 0, "max": 1, "severity": "warning"}, "group": "resist", "label": "By damage type",
         "help": "Reduction per worn piece, 0 to 1: 0.1 on four pieces is 40%. The key is a damage type, or a tag with #."},
       "attacker_resistances": {"type": "map", "keyFormat": "entity", "keyExample": "minecraft:zombie", "of": {"type": "float", "min": 0, "max": 1, "severity": "warning"}, "group": "resist", "label": "By attacker",
         "help": "Per worn piece. The key is a mob, a #tag, a whole mod (mekanism:*), a player (player:Name) or all."},
@@ -506,7 +505,7 @@ window.CG_SCHEMA = {
     "java": "GearData.ConditionalResistance",
     "fields": {
       "attacker": {"type": "string", "format": "entity", "severity": "warning", "example": "minecraft:blaze", "label": "Attacker"},
-      "damage": {"type": "string", "format": "ingredient", "severity": "warning", "example": "#minecraft:is_fire", "label": "Damage type"},
+      "damage": {"type": "string", "format": "ingredient", "ids": "damage_type", "severity": "warning", "example": "#minecraft:is_fire", "label": "Damage type"},
       "amount": {"type": "float", "min": 0, "max": 1, "severity": "warning", "label": "Reduction per piece"}
     }
   },
@@ -527,8 +526,8 @@ window.CG_SCHEMA = {
     "starter": {"type": "shaped", "pattern": ["###"], "key": {"#": "minecraft:diamond"}},
     "fields": {
       "type": {"type": "enum", "enum": "recipe", "required": true, "label": "Recipe type"},
-      "pattern": {"type": "pattern", "required": true, "label": "Pattern",
-        "help": "One character per ingredient, up to 3 rows of 3. A space is an empty slot, and all rows are the same length."},
+      "pattern": {"type": "pattern", "required": true, "label": "Crafting grid",
+        "help": "Choose an ingredient, then click the squares it goes in. Click again to empty one."},
       "key": {"type": "map", "keyFormat": "symbol", "keyExample": "#", "of": {"type": "string", "format": "ingredient", "required": true, "example": "minecraft:diamond"}, "required": true, "label": "What each character is",
         "help": "An item, or a tag with #: #minecraft:planks takes any planks."},
       "ingredients": {"type": "list", "of": {"type": "string", "format": "ingredient", "required": true, "example": "minecraft:diamond"}, "required": true, "label": "Ingredients",
@@ -706,10 +705,10 @@ window.CG_SCHEMA = {
       "type": {"same": "GearData.type"},
       "comment": {"type": "string", "group": "basic", "label": "Note", "help": "For whoever reads the file. The mod ignores it."},
       "add": {"type": "map", "keyFormat": "item", "keyExample": "minecraft:saddle", "of": {"type": "list", "oneOrMany": true, "of": {"type": "object", "struct": "RecipeData"}}, "group": "recipes", "label": "New recipes", "help": "The key is the item they make."},
-      "remove": {"type": "list", "of": {"type": "string", "format": "item", "required": true, "example": "minecraft:gold_ingot_from_nuggets"}, "group": "recipes", "label": "Remove by recipe id", "help": "/customgear recipes <item> lists the ids."},
+      "remove": {"type": "list", "of": {"type": "string", "format": "item", "ids": "recipe", "required": true, "example": "minecraft:gold_ingot_from_nuggets"}, "group": "recipes", "label": "Remove by recipe id", "help": "/customgear recipes <item> lists the ids."},
       "remove_output": {"type": "list", "of": {"type": "string", "format": "item", "required": true, "example": "minecraft:golden_apple"}, "group": "recipes", "label": "Remove every recipe that makes"},
-      "recipe_types": {"type": "list", "of": {"type": "string", "format": "item", "required": true, "example": "minecraft:crafting"}, "group": "recipes", "label": "…but only of these types", "help": "Limits only the field above. Empty is every type."},
-      "replace": {"type": "map", "keyFormat": "item", "keyExample": "minecraft:hopper", "of": {"type": "object", "struct": "Replacement"}, "group": "recipes", "label": "Replace recipes", "help": "The key is the id of the recipe that changes."}
+      "recipe_types": {"type": "list", "of": {"type": "string", "format": "item", "ids": "recipe_type", "required": true, "example": "minecraft:crafting"}, "group": "recipes", "label": "…but only of these types", "help": "Limits only the field above. Empty is every type."},
+      "replace": {"type": "map", "keyFormat": "item", "keyIds": "recipe", "keyExample": "minecraft:hopper", "of": {"type": "object", "struct": "Replacement"}, "group": "recipes", "label": "Replace recipes", "help": "The key is the id of the recipe that changes."}
     }
   },
   "Replacement": {
@@ -723,10 +722,10 @@ window.CG_SCHEMA = {
     "fields": {
       "type": {"same": "GearData.type"},
       "comment": {"same": "RecipePatchData.comment"},
-      "registry": {"type": "string", "format": "registry", "suggest": "registry", "required": true, "group": "basic", "example": "item", "label": "What it groups", "help": "item, block, fluid, entity_type, damage_type…"},
-      "tag": {"type": "string", "format": "tag", "required": true, "group": "basic", "example": "customgear:my_tag", "label": "Tag", "help": "Without #."},
-      "values": {"type": "list", "of": {"type": "string", "format": "ingredient", "required": true, "example": "minecraft:diamond"}, "group": "basic", "label": "Add to the tag"},
-      "remove": {"type": "list", "of": {"type": "string", "format": "ingredient", "required": true, "example": "minecraft:diamond"}, "group": "basic", "label": "Take out of the tag"}
+      "registry": {"type": "string", "format": "registry", "required": true, "group": "basic", "example": "item", "label": "What it groups", "help": "item, block, fluid, entity_type, damage_type…"},
+      "tag": {"type": "string", "format": "tag", "ids": "registry", "required": true, "group": "basic", "example": "customgear:my_tag", "label": "Tag", "help": "Without #."},
+      "values": {"type": "list", "of": {"type": "string", "format": "ingredient", "ids": "registry", "required": true, "example": "minecraft:diamond"}, "group": "basic", "label": "Add to the tag"},
+      "remove": {"type": "list", "of": {"type": "string", "format": "ingredient", "ids": "registry", "required": true, "example": "minecraft:diamond"}, "group": "basic", "label": "Take out of the tag"}
     }
   }
 }

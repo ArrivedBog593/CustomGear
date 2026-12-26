@@ -8,6 +8,7 @@ server, build step or dependencies: open `index.html`, or the published copy at
 |-------------|-------------------------------------------------------------------|
 | `schema.js` | Every content type and field: labels, help, defaults and limits   |
 | `app.js`    | Builds the forms from the schema, checks the values, writes JSON  |
+| `vanilla.js` | The game's ids and tags, to suggest them and to spot typos. Written by a tool |
 | `lang/`     | The translations, one file per language, and the list of languages |
 
 `.github/workflows/editor.yml` checks the schema against the mod and publishes
@@ -33,7 +34,15 @@ Send it as a pull request, or attach the file to an
 `java tools/CheckEditorSchema.java fr` lists the texts `fr.js` still misses. If
 an English text changes, its translations stop applying and the tool says which.
 
+## When the mod supports another Minecraft version
+
+`java tools/VanillaIds.java` writes `vanilla.js` again. It needs the server jar
+and the loaders' common tags of every supported version: its first lines say
+which files, and where Gradle keeps them. What exists only in some versions is
+suggested with their numbers next to it.
+
 ## When a field changes in the mod
+
 
 Edit `schema.js` and run `java tools/CheckEditorSchema.java` from the repository
 root. It compares types, fields, kinds, defaults, sounds and map colors with the
@@ -48,6 +57,7 @@ the `fields` of each type that uses it. Its keys:
 | `type`                          | `string`, `int`, `float`, `bool`, `enum`, `list`, `map` (free keys), `keyed` (fixed keys), `object`, `json`… |
 | `struct`, `of`, `keys`, `enum`  | What an `object`, `list`, `map`, `keyed` or `enum` holds         |
 | `same`                          | Copies another field, as `Struct.field`; other keys override it  |
+| `format`, `ids`, `keyIds`        | What kind of text it is, and which of the game's ids it suggests when `format` alone does not say it |
 | `label`, `help`, `example`      | Texts, in English. New ones also go in `lang/es.js`              |
 | `default`, `defaultLabel`       | The mod's default, and how to say it when it is not a fixed value |
 | `required`, `min`, `max`, `format` | Checks. `severity: "warning"` if the mod loads the file anyway |

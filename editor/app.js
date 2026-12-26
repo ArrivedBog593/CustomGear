@@ -7,6 +7,7 @@
 (() => {
 
 const S = window.CG_SCHEMA;
+const VANILLA = window.CG_VANILLA;
 const DOCS_URL = "https://github.com/ArrivedBog593/CustomGear/blob/HEAD/docs/";
 const STORE = "customgear-editor";
 
@@ -37,6 +38,8 @@ const UI = {
   add: "Add",
   addLanguage: "Add language",
   more: "More options",
+  addIngredient: "Add ingredient",
+  emptySlot: "empty",
   frames: "Animation frames",
   others: "Other fields in the file",
   othersHelp: "The mod does not read these here. They are kept as they are unless you change or remove them.",
@@ -166,6 +169,9 @@ function expand(def) {
   return def;
 }
 
+/** A map's key, seen as a field of its own. */
+const keyDef = def => ({ type: "string", format: def.keyFormat, ids: def.keyIds });
+
 function newValue(def, ctx) {
   def = expand(def);
   switch (def.type) {
@@ -178,6 +184,61 @@ function newValue(def, ctx) {
     case "float": case "int": return 0;
     default: return "";
   }
+}
+
+// ── The game's ids ──────────────────────────────────────────────────────────
+
+/** "ids/item" → id → the versions that have it, or "" for all of them. */
+const vanilla = Object.fromEntries(Object.entries(VANILLA).filter(([k]) => k !== "versions")
+  .map(([k, list]) => [k, new Map(list.map(x => x.split("|")).map(([id, versions]) => [id.includes(":") ? id : "minecraft:" + id, versions || ""]))]));
+
+/** What kind of id a field takes: "item", "effect"… or null. */
+function kindOf(def, root) {
+  if (def.ids === "registry") return at(root, "registry")?.replace?.(/^minecraft:/, "") ?? null;
+  return def.ids || { item: "item", ingredient: "item", tag: "item", entity: "entity_type", effect: "effect" }[def.format] || null;
+}
+
+/** Whether a well written id is one the game does not have. Other mods' are never known. */
+function unknownId(def, v, root) {
+  const kind = kindOf(def, root);
+  const isTag = def.format === "tag" || v.startsWith("#");
+  const id = v.replace(/^#/, "");
+  if (/^(all$|player:)|\*$/.test(id) || !/^(minecraft:|[^:]+$)/.test(id)) return false;
+  const known = has(vanilla, `${isTag ? "tags" : "ids"}/${kind}`) && vanilla[`${isTag ? "tags" : "ids"}/${kind}`];
+  return known && !known.has(id.includes(":") ? id : "minecraft:" + id);
+}
+
+/** The values to suggest, as [value, note]. Which ones depends on the field and, in a tag patch, on the registry. */
+function suggestionsFor(def, root) {
+  if (def.type === "fall") return S.enums.fall_damage.map(v => [v, ""]);
+  if (def.format === "registry") return S.enums.registry.map(v => [v, ""]);
+  if (has(S.suggestions, def.format)) return S.suggestions[def.format].map(v => [v, ""]);
+  const kind = kindOf(def, root);
+  const ids = [...vanilla[`ids/${kind}`] || []], tags = [...vanilla[`tags/${kind}`] || []];
+  if (def.format === "tag") return tags;
+  if (def.format === "ingredient" || def.format === "entity") ids.push(...tags.map(([id, note]) => ["#" + id, note]));
+  if (def.format === "entity") ids.unshift(["all", ""], ["minecraft:*", ""]);
+  return ids;
+}
+
+/** The id of the <datalist> with a field's suggestions, made the first time it is needed. */
+function suggestionList(def, root) {
+  const id = `dl-${def.type === "fall" ? "fall" : def.format}-${kindOf(def, root)}`;
+  if (!$(id)) {
+    const values = suggestionsFor(def, root);
+    if (!values.length) return null;
+    $("lists").append(h("datalist", { id }, values.map(([value, note]) => h("option", { value }, note))));
+  }
+  return id;
+}
+
+/** Gives a text box its suggestions when it is used: thousands of ids are not worth building before. */
+function suggest(input, def) {
+  if (def.type !== "fall" && !["registry", "item", "ingredient", "tag", "entity", "effect"].includes(def.format) && !has(S.suggestions, def.format)) return;
+  input.addEventListener("focus", () => {
+    const id = suggestionList(def, doc().data);
+    if (id) input.setAttribute("list", id); else input.removeAttribute("list");
+  });
 }
 
 // ── JSON in and out ─────────────────────────────────────────────────────────
@@ -273,8 +334,10 @@ function check(data) {
     }
     const verdict = FORMATS[def.format || (def.type === "color" ? "color" : "")]?.(v) ?? true;
     if (verdict !== true) return say(path, def.severity || "error", verdict);
-    if (def.format === "effect" && /^(minecraft:|[^:]+$)/.test(v) && !S.suggestions.effect.includes(v.includes(":") ? v : "minecraft:" + v)) {
-      say(path, "warning", T("Vanilla 1.21.1 has no effect with this name. Where it does not exist, the mod rejects the file."));
+    if (unknownId(def, v, ctx.root)) {
+      say(path, "warning", def.format === "effect"
+        ? T("Vanilla {0} has no effect with this name. Where it does not exist, the mod rejects the file.", VANILLA.versions.join(", "))
+        : T("Vanilla {0} has nothing with this name. Check the spelling.", VANILLA.versions.join(", ")));
     }
     if (def.format === "registry" && !S.enums.registry.includes(v.replace(/^minecraft:/, ""))) {
       say(path, "warning", T("Not a registry the mod knows. Check the spelling."));
@@ -349,6 +412,7 @@ function check(data) {
         for (const [k, x] of Object.entries(v)) {
           const verdict = k === "" ? T("The key is missing.") : FORMATS[def.keyFormat](k);
           if (verdict !== true) say(`${path}/${k}`, def.of.severity || (def.keyFormat === "language" ? "warning" : "error"), verdict);
+          else if (unknownId(keyDef(def), k, ctx.root)) say(`${path}/${k}`, "warning", T("Vanilla {0} has nothing with this name. Check the spelling.", VANILLA.versions.join(", ")));
           walk({ ...def.of, required: true, severity: def.keyFormat === "language" ? "warning" : def.of.severity }, x, `${path}/${k}`, ctx);
         }
         return;
@@ -661,8 +725,7 @@ const fits = (def, v) => {
     case "object": return isObj(v) || (!!def.shorthand && typeof v === "string");
     case "keyed": case "map": case "refs": return isObj(v);
     case "list": return Array.isArray(v) || (!!def.oneOrMany && isObj(v));
-    case "pattern": return Array.isArray(v) && v.length <= 3 && v.every(x => typeof x === "string");
-    case "json": return true;
+    case "pattern": case "json": return true;
     default: return typeof v !== "object";
   }
 };
@@ -679,7 +742,7 @@ function control(def, node, ctx, opts = {}) {
     case "list": return listFields(def, node, ctx);
     case "refs": return refFields(node, ctx);
     case "json": return rawEditor(node);
-    case "pattern": return patternFields(node);
+    case "pattern": return rawEditor(node);
     case "bool": case "enum": return choice(def, node, opts);
     case "int": return def.choices ? choice(def, node, opts) : textInput(def, node, opts);
     default: return textInput(def, node, opts);
@@ -698,14 +761,14 @@ function textInput(def, node, { keep, label } = {}) {
     }
     return raw;
   };
-  const list = def.format === "effect" ? "effect" : def.format === "slot" ? "slot" : def.suggest || (def.type === "fall" ? "fall_damage" : null);
   const input = h("input", {
     id: idOf(node.path), type: "text", value: v === undefined || v === null ? "" : String(v),
     placeholder: defaultText(def) || (def.example ? `${T("e.g.")} ${def.example}` : ""),
-    inputMode: number ? "decimal" : undefined, list: list && "dl-" + list, "aria-label": label,
+    inputMode: number ? "decimal" : undefined, "aria-label": label,
     autocomplete: "off", spellcheck: false,
     oninput() { edit(node.path, () => node.set(read(input.value))); update(); }
   });
+  suggest(input, def);
   let update = () => {};
   if (def.unit) extra.push(h("span.unit", null, def.unit));
   if (def.level) {
@@ -786,18 +849,116 @@ function rawEditor(node) {
   return area;
 }
 
-function patternFields(node) {
-  const value = node.get() || [];
-  const inputs = [0, 1, 2].map(i => h("input.mono", {
-    id: i ? undefined : idOf(node.path), type: "text", maxLength: 3, value: value[i] ?? "", spellcheck: false, autocomplete: "off",
-    "aria-label": `${T("Row")} ${i + 1}`,
-    oninput() {
-      const list = inputs.map(x => x.value);
-      while (list.length && !list[list.length - 1]) list.pop();
-      edit(node.path, () => node.set(list.length ? list : undefined));
-    }
-  }));
-  return h("div.pattern", null, inputs);
+// ── The crafting grid ───────────────────────────────────────────────────────
+// Shows "pattern" and "key" together. The letters are the editor's business:
+// the user picks an ingredient and clicks the squares it goes in.
+
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const grids = new Map();     // document and path → { text, cells }: where a small pattern was drawn
+const brushes = new Map();   // document and path → the letter being placed
+
+const gridFits = r => isObj(r) && (r.key === undefined || isObj(r.key)) && (r.pattern === undefined
+  || Array.isArray(r.pattern) && r.pattern.length <= 3 && r.pattern.every(x => typeof x === "string" && x.length <= 3));
+
+/** The pattern without the empty rows and columns around it. */
+function patternOf(cells) {
+  const used = [...cells.keys()].filter(i => cells[i] !== " ");
+  if (!used.length) return undefined;
+  const xs = used.map(i => i % 3), ys = used.map(i => Math.floor(i / 3));
+  const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
+  return [0, 1, 2].slice(top, bottom + 1).map(y => cells.slice(y * 3 + left, y * 3 + right + 1).join(""));
+}
+
+/** "minecraft:gold_block" → "gold block" */
+const shortName = id => String(id ?? "").replace(/^#?([^:]*:)?/, "").replaceAll("_", " ");
+
+function craftingGrid(def, node, active, st, ctx) {
+  const pattern = child(node, "pattern", active), key = child(node, "key", active);
+  const place = current + node.path;
+  const keyNow = () => key.get() || {};
+  const symbols = Object.keys(keyNow());
+  const text = JSON.stringify(pattern.get());
+  const drawn = grids.get(place);
+  const cells = drawn && drawn.text === text ? drawn.cells
+    : [0, 1, 2].flatMap(y => [...(pattern.get()?.[y] ?? "").padEnd(3)]);
+  let brush = symbols.includes(brushes.get(place)) ? brushes.get(place) : symbols[0];
+
+  const draw = () => {
+    const p = patternOf(cells);
+    pattern.set(p);
+    grids.set(place, { text: JSON.stringify(p), cells });
+  };
+  const addIngredient = i => {
+    const letter = [...LETTERS].find(c => !has(keyNow(), c) && !cells.includes(c));
+    edit(key.path, () => {
+      key.set({ ...keyNow(), [letter]: "" });
+      if (i !== undefined) { cells[i] = letter; draw(); }
+      brushes.set(place, letter);
+    }, true);
+    $(idOf(`${key.path}/${letter}`))?.focus();
+  };
+
+  const squares = cells.map((_, i) => h("button.slot", { type: "button", onclick() {
+    if (brush === undefined) return addIngredient(i);
+    lastEdit.path = null; // each square is an undo step of its own
+    edit(pattern.path, () => { cells[i] = cells[i] === brush ? " " : brush; draw(); });
+    paint();
+  } }));
+  const pickers = symbols.map(c => h("button.slot", { type: "button", onclick() { choose(c); } }, c));
+  const choose = c => { brush = c; brushes.set(place, c); paint(); };
+  const color = (el, c) => {
+    el.classList.toggle("on", c !== " ");
+    el.classList.toggle("bad", c !== " " && !symbols.includes(c));
+    el.style.setProperty("--hue", 40 + symbols.indexOf(c) * 137 % 360);
+  };
+  function paint() {
+    squares.forEach((el, i) => {
+      const c = cells[i], name = c === " " ? "" : shortName(keyNow()[c]) || c;
+      el.textContent = name;
+      el.title = c === " " ? "" : keyNow()[c] || c;
+      el.setAttribute("aria-label", `${T("Row")} ${Math.floor(i / 3) + 1}, ${T("Column")} ${i % 3 + 1}: ${name || ui("emptySlot")}`);
+      color(el, c);
+    });
+    pickers.forEach((el, i) => {
+      color(el, symbols[i]);
+      el.setAttribute("aria-pressed", String(symbols[i] === brush));
+      el.setAttribute("aria-label", `${T("Place")}: ${shortName(keyNow()[symbols[i]]) || symbols[i]}`);
+    });
+  }
+
+  const of = expand(st.fields.key.of);
+  const lines = symbols.map((c, i) => {
+    const n = child(key, c);
+    const line = control(of, n, ctx, { keep: true, label: `${T("Ingredient")} ${c}` });
+    line.addEventListener("input", paint);
+    line.addEventListener("focusin", e => { if (e.target.tagName === "INPUT") choose(c); });
+    const drop = h("button.x", { type: "button", "aria-label": `${ui("remove")}: ${c}`, title: ui("remove"),
+      onclick: () => edit(n.path, () => {
+        drafts.clear();
+        cells.forEach((x, j) => { if (x === c) cells[j] = " "; });
+        n.set(undefined);
+        draw();
+      }, true) }, "×");
+    const msg = h("div");
+    let el;
+    if (line.tagName === "TEXTAREA") el = h("div.ingredient", null, h("div.line", null, pickers[i], drop), line, msg);
+    else { line.prepend(pickers[i]); line.append(drop); el = h("div.ingredient", null, line, msg); }
+    rows.set(n.path, { el, msg });
+    return el;
+  });
+  const msg = h("div");
+  const el = h("div.row.wide", null,
+    h("div.name", null, h("b", null, t(def.label)), h("code", null, "pattern, key"), h("p.help", null, t(def.help))),
+    h("div.control", null,
+      h("div.crafting", null,
+        h("div.grid", { role: "group", "aria-label": t(def.label) }, squares),
+        h("div.ingredients", null, lines,
+          h("button", { type: "button", disabled: symbols.length >= 9, onclick: () => addIngredient() }, ui("addIngredient")))),
+      msg));
+  rows.set(pattern.path, { el, msg });
+  rows.set(key.path, { el, msg });
+  paint();
+  return el;
 }
 
 /** One field: its name, help and control, and room for its problems. */
@@ -827,13 +988,16 @@ const removeButton = (node, label) => h("button.link", {
 function structRows(st, node, ctx) {
   const value = node.get() || {};
   const active = activeFields(st, value, ctx);
+  // The crafting grid stands for two fields.
+  const grid = active.includes("pattern") && gridFits(node.get());
   const make = k => {
+    if (grid && k === "pattern") return craftingGrid(st.fields[k], node, active, st, ctx);
     const n = child(node, k, active);
     const d = st.fields[k];
     n.prune = isBlock(d) && !d.optional && !d.required && d.type !== "json";
     return row(k, d, n, ctx);
   };
-  const main = active.filter(k => !st.fields[k].advanced && !st.fields[k].fixed).map(make);
+  const main = active.filter(k => !st.fields[k].advanced && !st.fields[k].fixed && !(grid && k === "key")).map(make);
   const advanced = active.filter(k => st.fields[k].advanced);
   if (advanced.length) main.push(more(node.path + "?more", ui("more"), advanced.some(k => value[k] !== undefined), advanced.map(make)));
   main.push(...extras(node, Object.keys(value).filter(k => !active.includes(k))));
@@ -920,7 +1084,7 @@ function mapFields(def, node, ctx) {
     const msg = h("div");
     const key = h("input.key", {
       id: idOf(`${node.path}?key${i}`), type: "text", value: k, spellcheck: false, autocomplete: "off", "aria-label": ui("key"),
-      placeholder: def.keyExample || "", list: languages ? "dl-language" : undefined,
+      placeholder: def.keyExample || "",
       onchange() {
         const next = key.value;
         const now = node.get();
@@ -937,6 +1101,7 @@ function mapFields(def, node, ctx) {
       }
     });
     if (def.keyFormat === "symbol") key.classList.add("short");
+    suggest(key, keyDef(def));
     const drop = h("button.x", { type: "button", "aria-label": `${ui("remove")}: ${k}`, title: ui("remove"),
       onclick: () => edit(n.path, () => { drafts.clear(); node.prune = !def.required; n.set(undefined); }, true) }, "×");
     let el;
@@ -1189,9 +1354,6 @@ function toast(text, action, onclick) {
 
 // ── Start ───────────────────────────────────────────────────────────────────
 
-for (const [name, values] of Object.entries({ ...S.suggestions, registry: S.enums.registry, fall_damage: S.enums.fall_damage })) {
-  $("lists").append(h("datalist", { id: "dl-" + name }, values.map(v => h("option", { value: v }))));
-}
 $("new").onclick = () => { picking = true; render(); window.scrollTo(0, 0); };
 $("open").onclick = () => $("files").click();
 $("files").onchange = e => { openFiles([...e.target.files]); e.target.value = ""; };
