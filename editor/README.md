@@ -1,6 +1,7 @@
 # JSON editor
 
-A web page to make and edit Custom Gear's JSON files with forms. It has no
+A web page to make and edit Custom Gear's JSON files with forms, one by one or
+as a whole pack: it opens and writes the `.zip`, images and models included. It has no
 server, build step or dependencies: open `index.html`, or the published copy at
 <https://arrivedbog593.github.io/CustomGear/>. Files stay in the browser.
 
@@ -8,6 +9,7 @@ server, build step or dependencies: open `index.html`, or the published copy at
 |-------------|-------------------------------------------------------------------|
 | `schema.js` | Every content type and field: labels, help, defaults and limits   |
 | `app.js`    | Builds the forms from the schema, checks the values, writes JSON  |
+| `zip.js`    | Reads and writes `.zip` files                                     |
 | `vanilla.js` | The game's ids and tags, to suggest them and to spot typos. Written by a tool |
 | `lang/`     | The translations, one file per language, and the list of languages |
 

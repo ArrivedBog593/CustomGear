@@ -16,12 +16,12 @@ const STORE = "customgear-editor";
 const UI = {
   editor: "editor",
   new: "New",
-  open: "Open JSON",
+  open: "Open",
   docs: "Documentation",
   translate: "Translate",
   noLanguage: "this language could not be loaded.",
   pickTitle: "What do you want to make?",
-  openTitle: "Already have a JSON? Open it, or drop it anywhere on this page. It stays in your browser: nothing is uploaded.",
+  openTitle: "Already have a JSON or a whole pack? Open the .json or the .zip, or drop it anywhere on this page. It stays in your browser: nothing is uploaded.",
   back: "Cancel",
   undo: "Undo",
   redo: "Redo",
@@ -53,7 +53,31 @@ const UI = {
   where: "Put it in",
   key: "Key",
   value: "Value",
-  comments: "The file had comments. JSON cannot keep them, so they will be lost when you download it.",
+  comments: "It has comments. They are kept only in the files you do not change here.",
+  pack: "Pack",
+  packName: "Name of the pack",
+  packHelp: "Everything open here goes in one .zip. Images and models are kept in this browser until you close them.",
+  packContent: "Content",
+  packFiles: "Images and other files",
+  noFiles: "None yet. Add them here, or with the button next to each texture.",
+  downloadPack: "Download pack",
+  wherePack: "Without unpacking it, put it in",
+  addFiles: "Add files",
+  replace: "Replace",
+  upload: "Upload",
+  unused: "nothing uses it",
+  closeAll: "Close everything",
+  closeAllAsk: "Close everything that is open? What you have not downloaded is lost.",
+  packAsk: "There are files open already. What should happen to them?",
+  packTogether: "Keep them, in the same pack",
+  packReplace: "Close them",
+  packBad: "could not be opened. It must be a normal .zip, without a password.",
+  packEmpty: "has no Custom Gear files.",
+  packRaw: "Kept as they are, because the editor has no form for them:",
+  replaced: "Replaced",
+  removed: "Removed",
+  notPng: "is not a PNG image.",
+  notUsable: "is not a file the mod uses.",
   noStorage: "This browser is not saving your work: download it before closing.",
   notObject: "is not a Custom Gear file: it must be a JSON object.",
   unknownType: "The editor has no form for this file, because its \"type\" is not one it knows. You can still edit it as text."
@@ -83,7 +107,7 @@ let wantedLanguage = "en";
 /** Loads a language and shows it. A script, since a page opened from disk cannot fetch files. */
 function chooseLanguage(code) {
   wantedLanguage = code;
-  const show = found => { lang = found ? code : "en"; texts = found || {}; render(); };
+  const show = found => { lang = found ? code : "en"; texts = found || {}; stamp++; render(); };
   if (code === "en" || has(window.CG_TEXTS, code)) return show(window.CG_TEXTS[code] || {});
   const script = document.createElement("script");
   script.src = `lang/${code}.js`;
@@ -234,6 +258,16 @@ function suggestionList(def, root) {
 
 /** Gives a text box its suggestions when it is used: thousands of ids are not worth building before. */
 function suggest(input, def) {
+  const ending = assetOf(def);
+  if (ending) {
+    input.addEventListener("focus", () => {
+      const id = "dl-files";
+      $(id)?.remove();
+      $("lists").append(h("datalist", { id }, [...files.keys()].filter(p => p.endsWith(ending)).map(value => h("option", { value }))));
+      input.setAttribute("list", id);
+    });
+    return;
+  }
   if (def.type !== "fall" && !["registry", "item", "ingredient", "tag", "entity", "effect"].includes(def.format) && !has(S.suggestions, def.format)) return;
   input.addEventListener("focus", () => {
     const id = suggestionList(def, doc().data);
@@ -311,12 +345,26 @@ function textureProblem(v, { full = false, model = false } = {}) {
     }
     return null;
   }
-  if (v.lastIndexOf(".") > v.lastIndexOf("/")) return null;
+  if (v.lastIndexOf(".") > v.lastIndexOf("/")) {
+    // Without a single file here, the user is only making the JSON.
+    const path = cleanPath(v);
+    if (!files.size || files.has(path)) return null;
+    const other = [...files.keys()].find(p => p.toLowerCase() === path.toLowerCase());
+    return ["warning", other ? T("In the pack it is {0}: capitals count.", other) : T("This file is not in the pack.")];
+  }
   return ["error", T("Write minecraft:item/name for a game image, or folder/name.png for a file of yours.")];
 }
 
 const missing = () => T("This is missing.");
 const isNumeric = v => typeof v === "number" || (typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)));
+
+/** The problems of an open document, worked out again only after a change. */
+function issuesOf(d) {
+  if (d.checked !== stamp || !d.issues) { d.issues = check(d.data); d.checked = stamp; }
+  const id = d.data.id;
+  if (typeof id !== "string" || !id || !docs.some(x => x !== d && x.data.id === id)) return [...d.issues];
+  return [...d.issues, { path: "/id", level: "warning", text: T("Another file here has this id, and the mod loads only one of them.") }];
+}
 
 function check(data) {
   const issues = [];
@@ -540,22 +588,22 @@ const RULES = {
 
 let docs = [];       // { uid, file, data, past, future }
 let current = null;  // uid of the open one
-let picking = false;
+let screen = "doc"; // or "new", the list of types, or "pack"
 let asText = null;   // the text being edited in the JSON panel, or null
 let nextUid = 1;
 let storageWarned = false;
 
 const doc = () => docs.find(d => d.uid === current);
 
-function addDoc(data, file) {
-  const d = { uid: nextUid++, file: file || null, data, past: [], future: [] };
+function addDoc(data, file, source) {
+  const d = { uid: nextUid++, file: file || null, data, source, past: [], future: [] };
   docs.push(d);
   show(d.uid);
 }
 
 function show(uid) {
   current = uid;
-  picking = false;
+  screen = "doc";
   asText = null;
   drafts.clear();
   render();
@@ -563,7 +611,7 @@ function show(uid) {
 }
 
 function fileName(d) {
-  if (d.file) return d.file;
+  if (d.file) return d.file.split("/").pop();
   const name = typeof d.data.id === "string" && d.data.id ? d.data.id
     : typeof d.data.tag === "string" && d.data.tag ? "tag_" + d.data.tag : String(d.data.type || "custom_gear");
   return name.replace(/[^a-zA-Z0-9_.-]+/g, "_") + ".json";
@@ -571,7 +619,7 @@ function fileName(d) {
 
 function save() {
   try {
-    localStorage.setItem(STORE, JSON.stringify({ lang: wantedLanguage, current, docs: docs.map(({ uid, file, data }) => ({ uid, file, data })) }));
+    localStorage.setItem(STORE, JSON.stringify({ lang: wantedLanguage, current, packName, docs: docs.map(({ uid, file, data, source }) => ({ uid, file, data, source })) }));
   } catch {
     if (!storageWarned) toast(ui("noStorage"));
     storageWarned = true;
@@ -583,23 +631,246 @@ function load() {
     const s = JSON.parse(localStorage.getItem(STORE));
     if (!s) return;
     if (has(LANGUAGES, s.lang)) wantedLanguage = s.lang;
-    docs = (s.docs || []).filter(d => isObj(d.data)).map((d, i) => ({ uid: i + 1, file: d.file, data: d.data, past: [], future: [], was: d.uid }));
+    if (typeof s.packName === "string") packName = s.packName;
+    docs = (s.docs || []).filter(d => isObj(d.data)).map((d, i) => ({ uid: i + 1, file: d.file, data: d.data, source: d.source, past: [], future: [], was: d.uid }));
     nextUid = docs.length + 1;
     current = (docs.find(d => d.was === s.current) || docs[0])?.uid ?? null;
   } catch { /* nothing saved, or not readable: start empty */ }
 }
 
-async function openFiles(files) {
-  for (const file of files) {
+/** Opens anything the user picks or drops: packs, JSON, images and models. */
+async function openFiles(list) {
+  let json = false;
+  for (const file of list) {
+    const name = file.name;
     try {
-      const { value, comments } = parseJson(await file.text());
-      if (!isObj(value)) { toast(`${file.name} ${ui("notObject")}`); continue; }
-      addDoc(value, file.name);
+      if (/\.zip$/i.test(name)) { await openPack(file); continue; }
+      if (ASSET.test(name)) { await addAsset(file); continue; }
+      if (!/\.json$/i.test(name)) { toast(`${name} ${ui("notUsable")}`); continue; }
+      const text = await file.text();
+      const { value, comments } = parseJson(text);
+      if (!isObj(value)) { toast(`${name} ${ui("notObject")}`); continue; }
+      addDoc(value, name, comments ? text : undefined);
+      json = true;
       if (comments) toast(ui("comments"));
     } catch (e) {
-      toast(`${file.name}: ${e.message}`);
+      toast(`${name}: ${e.message}`);
     }
   }
+  if (!json) render();
+}
+
+/** The JSON to write: the original text while nothing changed, so its comments survive. */
+function textOf(d) {
+  if (d.source) {
+    try { if (JSON.stringify(parseJson(d.source).value) === JSON.stringify(d.data)) return d.source; } catch { /* write it anew */ }
+  }
+  return format(d.data) + "\n";
+}
+
+// ── The pack ────────────────────────────────────────────────────────────────
+// The open documents plus the files they use, with their paths in the zip.
+// Files are kept in IndexedDB: localStorage is too small for images.
+
+const ASSET = /\.(png|png\.mcmeta|geo\.json|animation\.json)$/i;
+let packName = "";
+const files = new Map();   // path → Uint8Array
+const urls = new Map();    // path → object URL, for the previews
+let stamp = 0;             // changes whenever every document must be checked again
+
+/** A path as the mod resolves it: "/a/./b/../c.png" → "a/c.png" */
+function cleanPath(path) {
+  const out = [];
+  for (const part of path.replaceAll("\\", "/").split("/")) {
+    if (part === "..") out.pop(); else if (part && part !== ".") out.push(part);
+  }
+  return out.join("/");
+}
+
+let database;
+const openDatabase = () => database ??= new Promise((done, fail) => {
+  const request = indexedDB.open(STORE, 1);
+  request.onupgradeneeded = () => request.result.createObjectStore("files");
+  request.onsuccess = () => done(request.result);
+  request.onerror = () => fail(request.error);
+});
+
+/** Runs one change on the stored files. The page keeps working without storage. */
+async function stored(mode, use) {
+  try {
+    const db = await openDatabase();
+    return await new Promise((done, fail) => {
+      const transaction = db.transaction("files", mode);
+      const result = use(transaction.objectStore("files"));
+      transaction.oncomplete = () => done(result);
+      transaction.onerror = transaction.onabort = () => fail(transaction.error);
+    });
+  } catch {
+    if (!storageWarned) toast(ui("noStorage"));
+    storageWarned = true;
+  }
+}
+
+function setFile(path, bytes) {
+  if (urls.has(path)) { URL.revokeObjectURL(urls.get(path)); urls.delete(path); }
+  if (bytes) files.set(path, bytes); else files.delete(path);
+  stamp++;
+  return stored("readwrite", s => { if (bytes) s.put(bytes, path); else s.delete(path); });
+}
+
+async function loadFiles() {
+  const found = await stored("readonly", s => ({ keys: s.getAllKeys(), values: s.getAll() }));
+  if (!found?.keys.result.length) return;
+  found.keys.result.forEach((path, i) => { if (!files.has(path)) files.set(path, found.values.result[i]); });
+  stamp++;
+  render();
+}
+
+const isPng = bytes => [0x89, 0x50, 0x4e, 0x47].every((b, i) => bytes[i] === b);
+const sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+function previewUrl(path) {
+  if (!files.has(path) || !isPng(files.get(path))) return null;
+  if (!urls.has(path)) urls.set(path, URL.createObjectURL(new Blob([files.get(path)], { type: "image/png" })));
+  return urls.get(path);
+}
+
+/** "a/b.png" → "a/b_2.png" until nothing has that path. */
+function freePath(path, taken) {
+  const [, start, end] = path.match(/^(.*?)(\.[^/]*)?$/);
+  let free = path;
+  for (let i = 2; taken(free); i++) free = `${start}_${i}${end || ""}`;
+  return free;
+}
+
+/**
+ * Adds an image or model from the user's computer and returns its path. It
+ * takes the place of {@code instead}, or of a file with the same name; with
+ * {@code keep}, that other file stays, since another item may be using it.
+ */
+async function addAsset(file, { instead, keep } = {}) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (/\.png$/i.test(file.name) && !isPng(bytes)) { toast(`${file.name} ${ui("notPng")}`); return null; }
+  const folder = /\.(png|mcmeta)$/i.test(file.name) ? "textures/" : "models/";
+  const same = [...files.keys()].filter(p => p.split("/").pop() === file.name);
+  let path = instead || (same.length === 1 ? same[0] : folder + file.name);
+  if (!instead && files.has(path) && !sameBytes(files.get(path), bytes)) {
+    if (keep) path = freePath(path, p => files.has(p));
+    else toast(`${ui("replaced")}: ${path}`);
+  }
+  await setFile(path, bytes);
+  return path;
+}
+
+async function openPack(file) {
+  let entries;
+  try {
+    entries = await window.CG_ZIP.read(await file.arrayBuffer());
+  } catch {
+    toast(`${file.name} ${ui("packBad")}`);
+    return;
+  }
+  const fresh = [], assets = [], raw = [];
+  let comments = false;
+  for (const [name, bytes] of entries) {
+    const path = cleanPath(name);
+    if (!path || /(^|\/)(__MACOSX\/|\.DS_Store$)/.test(path)) continue;
+    if (/\.json$/i.test(path) && !ASSET.test(path)) {
+      try {
+        const text = new TextDecoder().decode(bytes);
+        const parsed = parseJson(text);
+        if (typeOf(parsed.value)) {
+          fresh.push({ file: path, data: parsed.value, source: parsed.comments ? text : undefined });
+          comments ||= parsed.comments;
+          continue;
+        }
+      } catch { /* kept as it is */ }
+      raw.push(path);
+    }
+    assets.push([path, bytes]);
+  }
+  if (!fresh.length) { toast(`${file.name} ${ui("packEmpty")}`); return; }
+  if (docs.length || files.size) {
+    const answer = await ask(ui("packAsk"), [["together", ui("packTogether")], ["replace", ui("packReplace")]]);
+    if (!answer) return;
+    if (answer === "replace") closeEverything();
+  }
+  packName ||= file.name.replace(/\.zip$/i, "");
+  const replaced = assets.filter(([p, bytes]) => files.has(p) && !sameBytes(files.get(p), bytes)).map(([p]) => p);
+  for (const [path, bytes] of assets) setFile(path, bytes);
+  fresh.sort((a, b) => a.file < b.file ? -1 : 1);
+  for (const d of fresh) docs.push({ uid: nextUid++, past: [], future: [], ...d });
+  current ??= docs[0].uid;
+  showPack();
+  const notes = [replaced.length && `${ui("replaced")}: ${replaced.join(", ")}`, raw.length && `${ui("packRaw")} ${raw.join(", ")}`, comments && ui("comments")];
+  if (notes.some(Boolean)) toast(notes.filter(Boolean).join(" "));
+}
+
+function closeEverything() {
+  for (const url of urls.values()) URL.revokeObjectURL(url);
+  urls.clear();
+  files.clear();
+  stored("readwrite", s => { s.clear(); });
+  docs = [];
+  current = null;
+  packName = "";
+  asText = null;
+  drafts.clear();
+  stamp++;
+}
+
+function showPack() {
+  screen = "pack";
+  asText = null;
+  render();
+  window.scrollTo(0, 0);
+}
+
+/** Every document and file with its path, ready for the zip. */
+function packEntries() {
+  const taken = new Set(files.keys());
+  const entries = docs.map(d => {
+    const path = freePath(cleanPath(d.file || fileName(d)), p => taken.has(p));
+    taken.add(path);
+    return [path, new TextEncoder().encode(textOf(d))];
+  });
+  return [...entries, ...files].sort(([a], [b]) => a < b ? -1 : 1);
+}
+
+const packFile = () => (packName.trim().replace(/\.zip$/i, "").replace(/[\\/:*?"<>|]+/g, "_") || "my_pack") + ".zip";
+
+async function downloadPack() {
+  saveAs(await window.CG_ZIP.write(packEntries()), packFile());
+  toast(`${ui("wherePack")} .minecraft/customgear/packs/`);
+}
+
+/** Paths that some document names, wherever it does. */
+function usedPaths() {
+  const used = new Set();
+  const visit = v => {
+    if (typeof v === "string") { if (v.includes(".")) used.add(cleanPath(v)); }
+    else if (v !== null && typeof v === "object") Object.values(v).forEach(visit);
+  };
+  docs.forEach(d => visit(d.data));
+  return used;
+}
+
+/** A question with one button per answer. Resolves to the answer, or null if closed. */
+function ask(question, answers) {
+  return new Promise(done => {
+    const dialog = h("dialog", { onclose() { dialog.remove(); done(dialog.returnValue || null); } },
+      h("p", null, question),
+      h("div.bar", null, answers.map(([value, label]) => h("button", { type: "button", onclick: () => dialog.close(value) }, label)),
+        h("button", { type: "button", onclick: () => dialog.close("") }, ui("cancel"))));
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+
+/** Lets the user choose one file. */
+function chooseFile(accept, use) {
+  const input = h("input", { type: "file", accept, onchange() { if (input.files.length) use(input.files[0]); } });
+  input.click();
 }
 
 // ── Editing ─────────────────────────────────────────────────────────────────
@@ -677,6 +948,7 @@ function edit(path, change, rebuild) {
   lastEdit = { path: rebuild ? null : path, time: now };
   d.future = [];
   change();
+  d.issues = null;
   if (rebuild) render(); else refresh();
 }
 
@@ -685,6 +957,7 @@ function travel(from, to) {
   if (!d || !d[from].length) return;
   d[to].push(JSON.stringify(d.data));
   d.data = JSON.parse(d[from].pop());
+  d.issues = null;
   lastEdit.path = null;
   drafts.clear();
   asText = null;
@@ -749,6 +1022,9 @@ function control(def, node, ctx, opts = {}) {
   }
 }
 
+/** The ending of the pack files a field takes, or null: ".png", ".geo.json"… */
+const assetOf = def => def.asset || { texture: ".png", layer: ".png", file: def.example?.match(/\.[^/]*$/)?.[0] }[def.format] || null;
+
 function textInput(def, node, { keep, label } = {}) {
   const number = def.type === "int" || def.type === "float";
   const v = node.get();
@@ -789,8 +1065,25 @@ function textInput(def, node, { keep, label } = {}) {
     update = () => { picker.value = hex(); };
     extra.push(picker);
   }
+  let preview = null;
+  const kind = assetOf(def);
+  if (kind) {
+    preview = h("img.preview", { alt: "" });
+    update = () => {
+      const url = previewUrl(cleanPath(input.value));
+      preview.hidden = !url;
+      if (url) preview.src = url;
+    };
+    extra.push(h("button", { type: "button", "aria-label": `${ui("upload")}: ${label || t(def.label)}`, onclick: () => chooseFile(kind, async file => {
+      const now = cleanPath(String(node.get() ?? ""));
+      const path = await addAsset(file, { instead: files.has(now) ? now : null, keep: true });
+      if (!path) return;
+      edit(node.path, () => node.set(path), true);
+      $(idOf(node.path))?.focus();
+    }) }, ui("upload")));
+  }
   update();
-  return h("div.line", null, input, extra);
+  return h("div.line", null, preview, input, extra);
 }
 
 function choice(def, node, { keep, label } = {}) {
@@ -1031,7 +1324,7 @@ function objectFields(def, node, ctx) {
 
 function refFields(node, ctx) {
   const keys = textureKeys(ctx);
-  const make = k => row(k, { type: "string" }, child(node, k, keys), ctx);
+  const make = k => row(k, { type: "string", asset: ".png" }, child(node, k, keys), ctx);
   // Bows and crossbows have many optional frames: they start folded.
   const frame = k => /_(pulling_\d|arrow|firework)$/.test(k);
   const value = node.get() || {};
@@ -1174,10 +1467,11 @@ function render() {
   $("docs").href = `${DOCS_URL}${lang === "es" ? "es" : "en"}/index.md`;
   rows.clear();
   const d = doc();
-  const pick = picking || !d;
-  document.querySelector("main").classList.toggle("picking", pick);
-  $("side").hidden = pick;
-  $("form").replaceChildren(...(pick ? picker() : form(d)));
+  if (!d && !(screen === "pack" && files.size)) screen = "new";
+  const wide = screen !== "doc";
+  document.querySelector("main").classList.toggle("picking", wide);
+  $("side").hidden = wide;
+  $("form").replaceChildren(...(screen === "new" ? picker() : screen === "pack" ? packScreen() : form(d)));
   refresh();
   window.scrollTo(0, scroll);
 }
@@ -1185,7 +1479,7 @@ function render() {
 function picker() {
   return [
     h("div.bar", null, h("h2", null, ui("pickTitle")),
-      docs.length ? h("button", { type: "button", onclick() { picking = false; render(); } }, ui("back")) : null),
+      docs.length ? h("button", { type: "button", onclick() { screen = "doc"; render(); } }, ui("back")) : null),
     ...Object.entries(S.families).map(([family, name]) => h("div.card", null, h("h3", null, t(name)),
       h("div.types", null, Object.entries(S.types).filter(([, x]) => x.family === family).map(([k, x]) =>
         h("button", { type: "button", onclick: () => addDoc(clone(x.starter)) }, h("b", null, t(x.label)), h("code", null, k)))))),
@@ -1226,8 +1520,8 @@ function form(d) {
 /** What follows every change: problems, JSON, tabs, saving. */
 function refresh() {
   const d = doc();
-  if (d && !picking) {
-    const issues = check(d.data);
+  if (d && screen === "doc") {
+    const issues = issuesOf(d);
     for (const path of drafts.keys()) {
       issues.unshift({ path, level: "error", text: T("Not valid JSON yet: the previous value is still in use.") });
     }
@@ -1250,15 +1544,62 @@ function rowFor(path) {
 }
 
 function tabs() {
-  $("list").replaceChildren(...docs.map(d => {
+  const pack = h(screen === "pack" ? "div.on" : "div", null,
+    h("button", { type: "button", "aria-current": screen === "pack" ? "page" : undefined, onclick: showPack },
+      h("b", null, ui("pack")), h("small", null, packFile())));
+  $("list").replaceChildren(...(docs.length || files.size ? [pack] : []), ...docs.map(d => {
     const type = typeOf(d.data);
-    const bad = check(d.data).some(x => x.level === "error");
+    const bad = issuesOf(d).some(x => x.level === "error");
     const name = typeof d.data.id === "string" && d.data.id ? d.data.id : fileName(d);
-    return h(d.uid === current && !picking ? "div.on" : "div", null,
-      h("button", { type: "button", "aria-current": d.uid === current && !picking ? "page" : undefined, onclick: () => show(d.uid) },
+    return h(d.uid === current && screen === "doc" ? "div.on" : "div", null,
+      h("button", { type: "button", "aria-current": d.uid === current && screen === "doc" ? "page" : undefined, onclick: () => show(d.uid) },
         h(bad ? "b.bad" : "b", null, name), h("small", null, type ? t(type.label) : "JSON")),
       h("button.x", { type: "button", "aria-label": `${ui("close")}: ${name}`, title: ui("close"), onclick: () => closeDoc(d) }, "×"));
   }));
+}
+
+const sizeOf = bytes => bytes.length < 1024 ? `${bytes.length} B` : `${(bytes.length / 1024).toFixed(bytes.length < 10240 ? 1 : 0)} kB`;
+
+function packScreen() {
+  const used = usedPaths();
+  const name = h("input", { id: "pack-name", type: "text", value: packName, placeholder: "my_pack", spellcheck: false, autocomplete: "off",
+    oninput() { packName = name.value; tabs(); save(); } });
+  const content = docs.map(d => {
+    const type = typeOf(d.data);
+    const found = issuesOf(d);
+    const count = level => found.filter(x => x.level === level).length;
+    return h("li", null, h("button.entry", { type: "button", onclick: () => show(d.uid) },
+      h("b", null, typeof d.data.id === "string" && d.data.id ? d.data.id : fileName(d)),
+      h("small", null, type ? t(type.label) : "JSON"), h("code", null, d.file || fileName(d)),
+      ["error", "warning"].map(level => count(level) ? h(`span.count.${level}`, null, `${level === "error" ? T("Error") : T("Warning")}: ${count(level)}`) : null)));
+  });
+  const assets = [...files].sort(([a], [b]) => a < b ? -1 : 1).map(([path, bytes]) => {
+    const url = previewUrl(path);
+    const checked = /\.(png|geo\.json|animation\.json)$/i.test(path);
+    return h("li.asset", null, h("div.thumb", null, url ? h("img", { src: url, alt: "" }) : null),
+      h("div.about", null, h("code", null, path), h("small", null, sizeOf(bytes), checked && !used.has(path) ? ` · ${ui("unused")}` : "")),
+      h("button.link", { type: "button", "aria-label": `${ui("replace")}: ${path}`, onclick: () => chooseFile(path.match(/\.[^./]*$/)?.[0] || "", async file => {
+        if (await addAsset(file, { instead: path })) render();
+      }) }, ui("replace")),
+      h("button.x", { type: "button", "aria-label": `${ui("remove")}: ${path}`, title: ui("remove"), onclick() {
+        setFile(path, null);
+        render();
+        toast(`${ui("removed")}: ${path}`, ui("undo"), () => { setFile(path, bytes); render(); });
+      } }, "×"));
+  });
+  return [
+    h("div.bar", null, h("h2", null, ui("pack")),
+      h("button.main", { type: "button", onclick: downloadPack }, ui("downloadPack")),
+      h("button", { type: "button", onclick: () => $("files").click() }, ui("addFiles")),
+      h("button", { type: "button", async onclick() {
+        if (await ask(ui("closeAllAsk"), [["yes", ui("closeAll")]])) { closeEverything(); render(); }
+      } }, ui("closeAll"))),
+    h("div.card", null, h("div.row", null,
+      h("div.name", null, h("label", { htmlFor: "pack-name" }, ui("packName")), h("p.help", null, ui("packHelp"))),
+      h("div.control", null, h("div.line", null, name, h("span.unit", null, ".zip"))))),
+    h("div.card", null, h("h3", null, `${ui("packContent")} (${docs.length})`), h("ul.entries", null, content)),
+    h("div.card", null, h("h3", null, `${ui("packFiles")} (${files.size})`), assets.length ? h("ul.entries", null, assets) : h("p.help", null, ui("noFiles")))
+  ];
 }
 
 function closeDoc(d) {
@@ -1295,7 +1636,8 @@ function side(d, issues) {
   pre.append(...highlight(text));
   $("side").replaceChildren(
     h("div.bar", null,
-      h("button.main", { type: "button", onclick: () => download(d) }, `${ui("download")} ${fileName(d)}`),
+      files.size ? h("button.main", { type: "button", onclick: downloadPack }, ui("downloadPack")) : null,
+      h(files.size ? "button" : "button.main", { type: "button", onclick: () => download(d) }, `${ui("download")} ${fileName(d)}`),
       h("button", { type: "button", onclick: () => copy(format(d.data)) }, ui("copy")),
       h("button", { type: "button", onclick() { asText = format(d.data); refresh(); $("text")?.focus(); } }, ui("editText"))),
     problems(d, issues), pre);
@@ -1332,10 +1674,14 @@ function highlight(text) {
   return out;
 }
 
-function download(d) {
-  const url = URL.createObjectURL(new Blob([format(d.data) + "\n"], { type: "application/json" }));
-  h("a", { href: url, download: fileName(d) }).click();
+function saveAs(blob, name) {
+  const url = URL.createObjectURL(blob);
+  h("a", { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+function download(d) {
+  saveAs(new Blob([textOf(d)], { type: "application/json" }), fileName(d));
   toast(`${ui("where")} .minecraft/customgear/`);
 }
 
@@ -1354,7 +1700,7 @@ function toast(text, action, onclick) {
 
 // ── Start ───────────────────────────────────────────────────────────────────
 
-$("new").onclick = () => { picking = true; render(); window.scrollTo(0, 0); };
+$("new").onclick = () => { screen = "new"; render(); window.scrollTo(0, 0); };
 $("open").onclick = () => $("files").click();
 $("files").onchange = e => { openFiles([...e.target.files]); e.target.value = ""; };
 $("lang").append(...Object.entries(LANGUAGES).map(([code, name]) => h("option", { value: code }, name)));
@@ -1377,5 +1723,6 @@ document.addEventListener("keydown", e => {
 wantedLanguage = browserLanguage();
 load();
 chooseLanguage(wantedLanguage);
-window.CG_EDITOR = { S, struct, check, format, parseJson, addDoc, openFiles, current: () => doc(), render };
+loadFiles();
+window.CG_EDITOR = { files, packEntries, addAsset, docs: () => docs, S, struct, check, format, parseJson, addDoc, openFiles, current: () => doc(), render };
 })();
