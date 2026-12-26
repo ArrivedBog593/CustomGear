@@ -33,6 +33,8 @@
 
 ¿Vienes llegando? [Primeros pasos](getting-started.md) te lleva por tu primer ítem.
 
+¿Prefieres no escribir JSON a mano? El [editor de JSON](https://arrivedbog593.github.io/CustomGear/) crea y edita los archivos con formularios, en tu navegador.
+
 ## Características
 
 ### Creación de Contenido

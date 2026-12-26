@@ -33,6 +33,8 @@
 
 New here? [Getting Started](getting-started.md) walks through your first item.
 
+Rather not write JSON by hand? The [JSON editor](https://arrivedbog593.github.io/CustomGear/) makes and edits the files with forms, in your browser.
+
 ## Features
 
 ### Content Creation
