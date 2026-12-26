@@ -16,6 +16,8 @@ Todos los archivos JSON van dentro de `.minecraft/customgear/`. Cada archivo def
 
 El contenido también puede empaquetarse como archivos `.zip` dentro de `packs/` — ver [Packs de contenido](content-packs.md).
 
+Puedes escribirlos a mano o con el [editor de JSON](https://arrivedbog593.github.io/CustomGear/), una página web con un formulario para cada tipo de abajo. También abre archivos que ya tengas y señala los errores.
+
 ### Tipos soportados
 
 | Tipo         | Descripción                                                      |

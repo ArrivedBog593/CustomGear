@@ -2,7 +2,7 @@
 
 **Custom Gear** is a data-driven mod for NeoForge and Fabric, Minecraft 1.21.1, that lets server owners, modpack creators, and players add fully custom armor sets, weapons, tools, food, items, blocks, fluids, and storage — all through simple JSON files. No coding required.
 
-[**Documentation**](docs/en/index.md) · [Example pack](testpack/storm/README.md) · [Español](README_ES.md)
+[**Documentation**](docs/en/index.md) · [**JSON editor**](https://arrivedbog593.github.io/CustomGear/) · [Example pack](testpack/storm/README.md) · [Español](README_ES.md)
 
 [<img src="https://i.ytimg.com/vi/vDzWUrRqjDY/maxresdefault.jpg" alt="Watch the Custom Gear video" width="480">](https://youtu.be/vDzWUrRqjDY)
 
@@ -15,6 +15,8 @@
 3. Launch once to generate the `customgear/` folder inside `.minecraft/`
 4. Add JSON files to `.minecraft/customgear/`, or drop a content `.zip` into `.minecraft/customgear/packs/`
 5. Restart
+
+The [JSON editor](https://arrivedbog593.github.io/CustomGear/) makes and edits these files with forms, in your browser.
 
 ## A complete item
 
