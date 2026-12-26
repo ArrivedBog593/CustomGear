@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Gear editor</title>
+<meta name="description" content="Make and edit the JSON files of the Custom Gear mod for Minecraft in the browser: armor, weapons, tools, food, items, blocks, fluids, containers and recipes.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <img src="icon.png" alt="" width="44" height="44">
+  <h1>Custom Gear <span id="t-editor"></span></h1>
+  <div class="tools">
+    <button id="new" type="button"></button>
+    <button id="open" type="button"></button>
+    <input id="files" type="file" accept=".json,application/json" multiple hidden>
+    <a id="docs" target="_blank" rel="noopener"></a>
+    <select id="lang" aria-label="Language"></select>
+    <a id="translate" target="_blank" rel="noopener"></a>
+  </div>
+</header>
+<nav id="list"></nav>
+<main>
+  <section id="form"></section>
+  <aside id="side"></aside>
+</main>
+<div id="toast" role="status" hidden></div>
+<div id="lists" hidden></div>
+<noscript>This editor needs JavaScript. / Este editor necesita JavaScript.</noscript>
+<script src="lang/languages.js"></script>
+<script src="schema.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

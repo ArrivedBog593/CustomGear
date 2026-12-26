@@ -1,0 +1,68 @@
+name: JSON editor
+
+on:
+  push:
+    branches:
+      - "NeoFabric/**"
+    paths:
+      - "editor/**"
+      - "tools/CheckEditorSchema.java"
+      - "common/src/main/java/**/customgear/data/**"
+      - "common/src/main/java/**/customgear/parser/UniversalParser.java"
+      - "common/src/main/java/**/customgear/util/BlockSoundResolver.java"
+      - "common/src/main/java/**/customgear/util/MapColorResolver.java"
+      - ".github/workflows/editor.yml"
+  pull_request:
+    paths:
+      - "editor/**"
+      - "tools/CheckEditorSchema.java"
+      - "common/src/main/java/**/customgear/data/**"
+      - "common/src/main/java/**/customgear/parser/UniversalParser.java"
+      - "common/src/main/java/**/customgear/util/BlockSoundResolver.java"
+      - "common/src/main/java/**/customgear/util/MapColorResolver.java"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: "21"
+          distribution: "temurin"
+
+      - name: Check that the editor matches the mod
+        run: java tools/CheckEditorSchema.java
+
+  # A repository has a single Pages site, so only the default branch publishes.
+  # Needs Settings > Pages > Source set to "GitHub Actions", once.
+  publish:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: editor
+
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
