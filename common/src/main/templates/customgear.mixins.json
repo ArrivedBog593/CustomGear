@@ -14,7 +14,10 @@
     "WalkNodeEvaluatorMixin",
     "WaterAvoidingRandomStrollGoalMixin"
   ],
-  "client": [],
+  "client": [
+    "client.ItemInHandRendererMixin",
+    "client.PlayerRendererMixin"
+  ],
   "server": [],
   "injectors": {
     "defaultRequire": 1

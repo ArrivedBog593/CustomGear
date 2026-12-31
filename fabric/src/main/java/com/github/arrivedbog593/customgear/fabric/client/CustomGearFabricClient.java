@@ -7,10 +7,10 @@ import com.github.arrivedbog593.customgear.client.ContainerTooltipRenderer;
 import com.github.arrivedbog593.customgear.client.CustomContainerScreen;
 import com.github.arrivedbog593.customgear.client.CustomGearKeys;
 import com.github.arrivedbog593.customgear.client.FluidBucketColors;
+import com.github.arrivedbog593.customgear.client.FluidModels;
 import com.github.arrivedbog593.customgear.client.HelmetOverlays;
 import com.github.arrivedbog593.customgear.client.ShieldTextures;
 import com.github.arrivedbog593.customgear.client.render.ContainerRenderer;
-import com.github.arrivedbog593.customgear.data.FluidData;
 import com.github.arrivedbog593.customgear.network.CustomGearNetworking;
 import com.github.arrivedbog593.customgear.network.HashCheckPayload;
 import com.github.arrivedbog593.customgear.registry.ContainerRegistry;
@@ -18,19 +18,16 @@ import com.github.arrivedbog593.customgear.registry.FluidRegistry;
 import com.github.arrivedbog593.customgear.registry.MenuRegistry;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
-import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
-import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.color.item.ItemTintSources;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.item.ItemModels;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
 import net.minecraft.client.renderer.special.SpecialModelRenderers;
@@ -63,19 +60,19 @@ public class CustomGearFabricClient implements ClientModInitializer {
         // here draws nothing at all.
         BlockEntityRenderers.register(ContainerRegistry.CONTAINER_BE.get(), ContainerRenderer::new);
 
-        TooltipComponentCallback.EVENT.register(data ->
+        ClientTooltipComponentCallback.EVENT.register(data ->
                 data instanceof ContainerTooltip tooltip ? new ContainerTooltipRenderer(tooltip) : null);
 
         KeyMapping.Category.register(CustomGearKeys.CATEGORY.id());
         for (KeyMapping key : CustomGearKeys.ALL) {
-            KeyBindingHelper.registerKeyBinding(key);
+            KeyMappingHelper.registerKeyMapping(key);
         }
 
         registerFluidRenderers();
 
         // A shield's texture may appear or go with each resource reload (F3+T).
-        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloader(Constants.id("texture_caches"),
-                (ResourceManagerReloadListener) manager -> {
+        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(Constants.id("texture_caches"),
+                (ResourceManagerReloadListener) _ -> {
                     ShieldTextures.clearCache();
                     FluidBucketColors.clearCache();
                     HelmetOverlays.clearCache();
@@ -86,7 +83,7 @@ public class CustomGearFabricClient implements ClientModInitializer {
         ItemModels.ID_MAPPER.put(FluidBucketModel.TYPE, FluidBucketModel.MAP_CODEC);
 
         ClientTickEvents.END_CLIENT_TICK.register(ClientSetup::onClientTick);
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+        ClientPlayConnectionEvents.JOIN.register((_, _, client) -> {
             if (client.player != null) ClientSetup.onClientJoin(client.player);
         });
 
@@ -102,14 +99,8 @@ public class CustomGearFabricClient implements ClientModInitializer {
 
     private static void registerFluidRenderers() {
         for (FluidRegistry.RegisteredFluid fluid : FluidRegistry.REGISTERED) {
-            FluidData data = fluid.data();
-            FluidRenderHandlerRegistry.INSTANCE.register(fluid.source().get(), fluid.flowing().get(),
-                    new SimpleFluidRenderHandler(
-                            FluidRegistry.resolveStillTexture(data),
-                            FluidRegistry.resolveFlowingTexture(data),
-                            FluidRegistry.tintColor(data)));
-            BlockRenderLayerMap.putFluids(ChunkSectionLayer.TRANSLUCENT,
-                    fluid.source().get(), fluid.flowing().get());
+            FluidRenderingRegistry.register(fluid.source().get(), fluid.flowing().get(),
+                    FluidModels.of(fluid.data()));
         }
     }
 }

@@ -4,6 +4,30 @@ Breaking changes only — things that make a JSON file that worked in one versio
 behave differently or stop loading in the next. Everything additive lives in the
 [CHANGELOG](../../CHANGELOG.md).
 
+## Minecraft 1.21.11 → 26.1.2
+
+Minecraft 26.1.2 runs on Java 25. Content files need no change, with one
+exception.
+
+### `recipe_patch`: vanilla recipes with a new ID
+
+Minecraft renamed some of its recipes. A `recipe_patch` that removes or replaces
+one by its old ID does nothing on 26.1.2, and the log says the recipe was not
+found. All are in the `minecraft` namespace; `<x>` is `slab`, `stairs` or `wall`:
+
+| 1.21.11 | 26.1.2 |
+|---------|--------|
+| `chiseled_stone_bricks_stone_from_stonecutting` | `chiseled_stone_bricks_from_stone_stonecutting` |
+| `quartz_slab_from_stonecutting` | `quartz_slab_from_quartz_block_stonecutting` |
+| `stone_brick_walls_from_stone_stonecutting` | `stone_brick_wall_from_stone_stonecutting` |
+| `end_stone_brick_<x>_from_end_stone_brick_stonecutting` | `end_stone_brick_<x>_from_end_stone_bricks_stonecutting` |
+| `mossy_stone_brick_<x>_from_mossy_stone_brick_stonecutting` | `mossy_stone_brick_<x>_from_mossy_stone_bricks_stonecutting` |
+| `prismarine_brick_<x>_from_prismarine_stonecutting` | `prismarine_brick_<x>_from_prismarine_bricks_stonecutting` |
+
+`armor_dye` and `banner_duplicate` are now one recipe per item:
+`leather_helmet_dyed`, `red_banner_duplicate`… `/customgear recipes` lists the
+IDs of any item. Removing by `remove_output` works the same on every version.
+
 ## Minecraft 1.21.1 → 1.21.11
 
 ### Accessory slots: Curios and Trinkets only

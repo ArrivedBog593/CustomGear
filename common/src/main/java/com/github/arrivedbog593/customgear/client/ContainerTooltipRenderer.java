@@ -2,7 +2,7 @@ package com.github.arrivedbog593.customgear.client;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
@@ -44,12 +44,12 @@ public record ContainerTooltipRenderer(ContainerTooltip data) implements ClientT
     }
 
     @Override
-    public void renderImage(@NotNull Font font, int x, int y, int width, int height,
-                            @NotNull GuiGraphics g) {
+    public void extractImage(@NotNull Font font, int x, int y, int width, int height,
+                            @NotNull GuiGraphicsExtractor g) {
         // Drawn here rather than as a tooltip line: vanilla inserts the image
         // immediately after the item's name, so any text line added from
         // appendHoverText lands BELOW it no matter what index it is given.
-        g.drawString(font, Component.translatable("tooltip.customgear.container.contents")
+        g.text(font, Component.translatable("tooltip.customgear.container.contents")
                 .withStyle(ChatFormatting.GOLD), x, y, -1, false);
 
         for (int i = 0; i < data.entries().size(); i++) {
@@ -58,12 +58,12 @@ public record ContainerTooltipRenderer(ContainerTooltip data) implements ClientT
             ContainerTooltip.Entry entry = data.entries().get(i);
             // The count is drawn separately because the stack is kept at one:
             // a real count above 99 would render as a truncated number.
-            g.renderItem(entry.stack(), cx, cy);
-            g.renderItemDecorations(font, entry.stack(), cx, cy, shortCount(entry.total()));
+            g.item(entry.stack(), cx, cy);
+            g.itemDecorations(font, entry.stack(), cx, cy, shortCount(entry.total()));
         }
 
         if (data.hidden() > 0) {
-            g.drawString(font,
+            g.text(font,
                     Component.translatable("tooltip.customgear.container.more", data.hidden()),
                     x, y + HEADER + rows() * CELL + 2, 0xFFAAAAAA, false);
         }

@@ -20,7 +20,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributeHandler;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
-import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -57,17 +57,17 @@ public class CustomGearFabric implements ModInitializer {
         // inventory. Fabric's fallback wraps the block entity it finds, and the
         // shell half's holds nothing, so pipes and Jade saw it as empty.
         for (RegistryEntry<Block> entry : ContainerRegistry.BLOCKS.getEntries()) {
-            ItemStorage.SIDED.registerForBlocks((level, pos, state, be, side) -> {
+            ItemStorage.SIDED.registerForBlocks((level, pos, state, _, side) -> {
                 BlockPos target = state.getBlock() instanceof CustomContainerBlock block
                         ? block.inventoryPos(state, pos)
                         : pos;
                 return level.getBlockEntity(target) instanceof CustomContainerBlockEntity c
-                        ? InventoryStorage.of(c, side)
+                        ? ContainerStorage.of(c, side)
                         : null;
             }, entry.get());
         }
 
-        CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) ->
+        CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, _) ->
                 CustomGearCommandHandler.register(dispatcher, buildContext));
 
         // NeoForge has a per-player tick event; here every player is visited
@@ -80,7 +80,7 @@ public class CustomGearFabric implements ModInitializer {
                 HeldEffectHandler.onPlayerTick(player);
             }
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, _) -> {
             CarriedEffectHandler.onPlayerLoggedOut(handler.getPlayer());
             SetBonusHandler.onPlayerLoggedOut(handler.getPlayer());
             HeldEffectHandler.onPlayerLoggedOut(handler.getPlayer());

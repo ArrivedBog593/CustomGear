@@ -40,7 +40,7 @@ dependencies {
     // compileOnly("maven.modrinth:some-mod:1.0.0-neoforge") { transitive = false }
 
     // GeckoLib has the same API on both loaders: 3D armor (GeckoArmorItem).
-    compileOnly("software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}") { transitive = false }
+    compileOnly("com.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}") { transitive = false }
 }
 
 // What the data generators write (./gradlew :neoforge:runData, see

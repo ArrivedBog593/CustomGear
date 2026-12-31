@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
  * ShulkerBoxRenderer's own model has them. That one is not public, and it is
  * only drawn from an atlas Material; this one takes any texture.
  * <p>
- * NoCull rather than plain cutout because the lid turns 270 degrees as it
+ * entityCutout (both faces drawn) and not entityCutoutCull, because the lid turns 270 degrees as it
  * rises and shows its own inner faces on the way.
  */
 public class ContainerShulkerModel extends Model<Float> {
@@ -24,7 +24,7 @@ public class ContainerShulkerModel extends Model<Float> {
     }
 
     private ContainerShulkerModel(ModelPart root) {
-        super(root, RenderTypes::entityCutoutNoCull);
+        super(root, RenderTypes::entityCutout);
         this.lid = root.getChild("lid");
     }
 

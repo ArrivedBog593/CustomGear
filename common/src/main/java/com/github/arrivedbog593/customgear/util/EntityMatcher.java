@@ -64,7 +64,7 @@ public final class EntityMatcher {
             // as nullable against its @NullMarked parameter: a false alarm.
             //noinspection NullableProblems
             return tagRl != null
-                    && entity.getType().is(TagKey.create(Registries.ENTITY_TYPE, tagRl));
+                    && entity.is(TagKey.create(Registries.ENTITY_TYPE, tagRl));
         }
 
         Identifier entityId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());

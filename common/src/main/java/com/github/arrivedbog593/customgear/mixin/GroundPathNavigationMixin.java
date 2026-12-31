@@ -7,7 +7,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -48,8 +47,8 @@ public abstract class GroundPathNavigationMixin extends PathNavigation {
     }
 
     @WrapOperation(method = "getSurfaceY", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z"))
-    private boolean customgear$swimFluidBlock(BlockState state, Block block, Operation<Boolean> original) {
+            target = "Lnet/minecraft/world/level/block/state/BlockState;is(Ljava/lang/Object;)Z"))
+    private boolean customgear$swimFluidBlock(BlockState state, Object block, Operation<Boolean> original) {
         return original.call(state, block) || FluidPhysics.isSwimmable(state.getFluidState());
     }
 }

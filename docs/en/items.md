@@ -73,7 +73,7 @@ The tooltip lists both groups when Shift is held.
 ## Accessory Slots
 
 `accessory_slots` lists the slots the item can be worn in: Curios on NeoForge,
-Trinkets on Fabric. It is the same list backpacks take, and
+Trinkets or Curios Fabric on Fabric. It is the same list backpacks take, and
 `/customgear reload` applies a change to it. The slot names, how they
 translate between the two mods and how to ask for more slots are in
 [Accessory Slots](accessory-slots.md).

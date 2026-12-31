@@ -8,11 +8,10 @@ import com.github.arrivedbog593.customgear.client.CustomContainerScreen;
 import com.github.arrivedbog593.customgear.client.CustomGearConfigScreen;
 import com.github.arrivedbog593.customgear.client.CustomGearKeys;
 import com.github.arrivedbog593.customgear.client.FluidBucketColors;
+import com.github.arrivedbog593.customgear.client.FluidModels;
 import com.github.arrivedbog593.customgear.client.HelmetOverlays;
 import com.github.arrivedbog593.customgear.client.ShieldTextures;
 import com.github.arrivedbog593.customgear.client.render.ContainerRenderer;
-import com.github.arrivedbog593.customgear.data.FluidData;
-import com.github.arrivedbog593.customgear.neoforge.platform.NeoForgeFluidHelper;
 import com.github.arrivedbog593.customgear.registry.ContainerRegistry;
 import com.github.arrivedbog593.customgear.registry.FluidRegistry;
 import com.github.arrivedbog593.customgear.registry.MenuRegistry;
@@ -29,17 +28,15 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
+import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * Client glue for NeoForge: what common/ needs registered on the client, the
@@ -54,7 +51,7 @@ public final class NeoForgeClient {
         // is here and not in the mod constructor: the screen is a client class.
         ModList.get().getModContainerById(Constants.MOD_ID).ifPresent(container ->
                 container.registerExtensionPoint(IConfigScreenFactory.class,
-                        (mod, parent) -> new CustomGearConfigScreen(parent)));
+                        (_, parent) -> new CustomGearConfigScreen(parent)));
 
         // What this mod's item definitions use beyond vanilla's (ClientSetup).
         modBus.addListener(RegisterConditionalItemModelPropertyEvent.class, event ->
@@ -81,7 +78,7 @@ public final class NeoForgeClient {
 
         // A shield's texture may appear or go with each resource reload (F3+T).
         modBus.addListener(AddClientReloadListenersEvent.class, event ->
-                event.addListener(Constants.id("texture_caches"), (ResourceManagerReloadListener) manager -> {
+                event.addListener(Constants.id("texture_caches"), (ResourceManagerReloadListener) _ -> {
                     ShieldTextures.clearCache();
                     FluidBucketColors.clearCache();
                     HelmetOverlays.clearCache();
@@ -93,12 +90,14 @@ public final class NeoForgeClient {
         modBus.addListener(RegisterGuiLayersEvent.class, event ->
                 event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS,
                         Identifier.fromNamespaceAndPath(Constants.MOD_ID, "helmet_overlay"),
-                        (graphics, deltaTracker) -> HelmetOverlays.render(graphics)));
+                        (graphics, _) -> HelmetOverlays.render(graphics)));
 
         modBus.addListener(RegisterKeyMappingsEvent.class, NeoForgeClient::registerKeys);
-        modBus.addListener(RegisterClientExtensionsEvent.class, NeoForgeClient::registerExtensions);
+        modBus.addListener(RegisterFluidModelsEvent.class, event ->
+                FluidRegistry.REGISTERED.forEach(fluid ->
+                        event.register(FluidModels.of(fluid.data()), fluid.source(), fluid.flowing())));
 
-        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event ->
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, _ ->
                 ClientSetup.onClientTick(Minecraft.getInstance()));
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class, event ->
                 ClientSetup.onClientJoin(event.getPlayer()));
@@ -111,28 +110,6 @@ public final class NeoForgeClient {
         event.registerCategory(CustomGearKeys.CATEGORY);
         for (KeyMapping key : CustomGearKeys.ALL) {
             event.register(key);
-        }
-    }
-
-    private static void registerExtensions(RegisterClientExtensionsEvent event) {
-        for (FluidRegistry.RegisteredFluid fluid : FluidRegistry.REGISTERED) {
-            FluidData data = fluid.data();
-            event.registerFluidType(new IClientFluidTypeExtensions() {
-                @Override
-                public @NotNull Identifier getStillTexture() {
-                    return FluidRegistry.resolveStillTexture(data);
-                }
-
-                @Override
-                public @NotNull Identifier getFlowingTexture() {
-                    return FluidRegistry.resolveFlowingTexture(data);
-                }
-
-                @Override
-                public int getTintColor() {
-                    return FluidRegistry.tintColor(data);
-                }
-            }, NeoForgeFluidHelper.typeOf(fluid.properties()));
         }
     }
 }

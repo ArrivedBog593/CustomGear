@@ -1,8 +1,8 @@
 package com.github.arrivedbog593.customgear.fabric.platform;
 
 import com.github.arrivedbog593.customgear.platform.services.IMenuHelper;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
@@ -20,15 +20,15 @@ public class FabricMenuHelper implements IMenuHelper {
     @Override
     public <M extends AbstractContainerMenu, D> MenuType<M> createMenuType(
             MenuFactory<M, D> factory, StreamCodec<? super RegistryFriendlyByteBuf, D> codec) {
-        return new ExtendedScreenHandlerType<>(factory::create, codec);
+        return new ExtendedMenuType<>(factory::create, codec);
     }
 
     @Override
     public <D> void openMenu(ServerPlayer player, MenuProvider provider, D data,
                              StreamCodec<? super RegistryFriendlyByteBuf, D> codec) {
-        player.openMenu(new ExtendedScreenHandlerFactory<D>() {
+        player.openMenu(new ExtendedMenuProvider<D>() {
             @Override
-            public D getScreenOpeningData(ServerPlayer opener) {
+            public @NotNull D getScreenOpeningData(@NotNull ServerPlayer opener) {
                 return data;
             }
 

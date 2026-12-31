@@ -110,13 +110,15 @@ public final class FluidPhysics {
     /**
      * "swim" (and "sink", after {@link #pullDown}): vanilla's movement in
      * water (LivingEntity.travel), for a loader that only moves entities this
-     * way in the water tag. NeoForge runs its own copy of it.
+     * way in the water tag. Both do: since 26.1 NeoForge only runs its own
+     * copy for a FluidType that is water in everything else too.
      *
      * @param gravity        the gravity travel worked out, slow falling included
      * @param waterSlowDown  the entity's LivingEntity.getWaterSlowDown()
+     * @param swimSpeed      multiplies the swimming speed (NeoForge's attribute; 1 without it)
      */
     public static void moveLikeWater(LivingEntity entity, Vec3 travelVector, double gravity,
-                                     float waterSlowDown) {
+                                     float waterSlowDown, float swimSpeed) {
         boolean falling = entity.getDeltaMovement().y <= 0.0;
         double startY = entity.getY();
         float slowDown = entity.isSprinting() ? 0.9F : waterSlowDown;
@@ -132,7 +134,7 @@ public final class FluidPhysics {
         if (entity.hasEffect(MobEffects.DOLPHINS_GRACE)) {
             slowDown = 0.96F;
         }
-        entity.moveRelative(speed, travelVector);
+        entity.moveRelative(speed * swimSpeed, travelVector);
         entity.move(MoverType.SELF, entity.getDeltaMovement());
         Vec3 motion = entity.getDeltaMovement();
         if (entity.horizontalCollision && entity.onClimbable()) {
@@ -189,7 +191,7 @@ public final class FluidPhysics {
                     if (!(state.getType() instanceof CustomFluid fluid)) continue;
                     double top = y + state.getHeight(level, pos);
                     if (top < box.minY) continue;
-                    Current current = touched.computeIfAbsent(fluid.source(), key -> new Current());
+                    Current current = touched.computeIfAbsent(fluid.source(), _ -> new Current());
                     current.height = Math.max(top - box.minY, current.height);
                     if (pushed) {
                         Vec3 flow = state.getFlow(level, pos);
@@ -247,7 +249,7 @@ public final class FluidPhysics {
      * where it asks isInWater or isInLava.
      */
     public static boolean isInModFluid(Entity entity) {
-        return isInModFluid(entity, state -> true);
+        return isInModFluid(entity, _ -> true);
     }
 
     /** isInModFluid, only for fluids entities swim in: mob AI treats those as water. */

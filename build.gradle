@@ -1,13 +1,11 @@
 // Plugin versions live here once; the modules apply them without one.
 plugins {
-    // The Loom for the obfuscated versions (up to 1.21.11): it maps
-    // Minecraft and remaps the jar to intermediary. The unobfuscated
-    // versions use net.fabricmc.fabric-loom. Since 1.19 Loom runs only on
-    // Java 25, so Gradle's daemon does too (gradle/gradle-daemon-jvm.properties),
-    // while the mod is still compiled for java_version. Kept current: Loom
-    // refuses dependencies built with a newer Loom than itself.
-    // Versions: https://maven.fabricmc.net/net/fabricmc/fabric-loom-remap/net.fabricmc.fabric-loom-remap.gradle.plugin/maven-metadata.xml
-    id 'net.fabricmc.fabric-loom-remap' version '1.20.2' apply false
+    // Since 26.1 Minecraft ships unobfuscated: net.fabricmc.fabric-loom is
+    // the Loom that neither maps nor remaps (fabric-loom stays for the
+    // obfuscated versions). Kept current: Loom refuses dependencies built
+    // with a newer Loom than itself.
+    // Versions: https://maven.fabricmc.net/net/fabricmc/fabric-loom/net.fabricmc.fabric-loom.gradle.plugin/maven-metadata.xml
+    id 'net.fabricmc.fabric-loom' version '1.20.2' apply false
     // Versions: https://projects.neoforged.net/neoforged/moddevgradle
     id 'net.neoforged.moddev' version '2.0.151' apply false
 }

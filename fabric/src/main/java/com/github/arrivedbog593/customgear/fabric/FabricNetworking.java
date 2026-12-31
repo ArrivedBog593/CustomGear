@@ -21,12 +21,12 @@ final class FabricNetworking {
     private FabricNetworking() {}
 
     static void init() {
-        PayloadTypeRegistry.configurationS2C().register(HashCheckPayload.TYPE, HashCheckPayload.STREAM_CODEC);
-        PayloadTypeRegistry.configurationC2S().register(HashCheckAckPayload.TYPE, HashCheckAckPayload.STREAM_CODEC);
-        PayloadTypeRegistry.playC2S().register(TransferItemsPayload.TYPE, TransferItemsPayload.STREAM_CODEC);
-        PayloadTypeRegistry.playC2S().register(SortContainerPayload.TYPE, SortContainerPayload.STREAM_CODEC);
-        PayloadTypeRegistry.playC2S().register(SortModePayload.TYPE, SortModePayload.STREAM_CODEC);
-        PayloadTypeRegistry.playC2S().register(OpenBackpackPayload.TYPE, OpenBackpackPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundConfiguration().register(HashCheckPayload.TYPE, HashCheckPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundConfiguration().register(HashCheckAckPayload.TYPE, HashCheckAckPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(TransferItemsPayload.TYPE, TransferItemsPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(SortContainerPayload.TYPE, SortContainerPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(SortModePayload.TYPE, SortModePayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(OpenBackpackPayload.TYPE, OpenBackpackPayload.STREAM_CODEC);
 
         // Fabric runs play handlers on the server thread already.
         ServerPlayNetworking.registerGlobalReceiver(TransferItemsPayload.TYPE, (payload, context) ->
@@ -35,12 +35,12 @@ final class FabricNetworking {
                 CustomGearNetworking.handleSort(payload, context.player()));
         ServerPlayNetworking.registerGlobalReceiver(SortModePayload.TYPE, (payload, context) ->
                 CustomGearNetworking.handleSortMode(payload, context.player()));
-        ServerPlayNetworking.registerGlobalReceiver(OpenBackpackPayload.TYPE, (payload, context) ->
+        ServerPlayNetworking.registerGlobalReceiver(OpenBackpackPayload.TYPE, (_, context) ->
                 CustomGearNetworking.handleOpenBackpack(context.player()));
 
         // The handshake. A client that cannot receive it does not have the mod
         // at all, and Fabric's registry sync refuses it for the missing items.
-        ServerConfigurationConnectionEvents.CONFIGURE.register((handler, server) -> {
+        ServerConfigurationConnectionEvents.CONFIGURE.register((handler, _) -> {
             if (!CustomGearNetworking.isHandshakeEnabled()) return;
             if (ServerConfigurationNetworking.canSend(handler, HashCheckPayload.TYPE)) {
                 handler.addTask(new HashCheckTask());
@@ -49,10 +49,10 @@ final class FabricNetworking {
         ServerConfigurationNetworking.registerGlobalReceiver(HashCheckAckPayload.TYPE, (payload, context) -> {
             Component reason = CustomGearNetworking.onHashAck(payload);
             if (reason != null) {
-                context.networkHandler().disconnect(reason);
+                context.packetListener().disconnect(reason);
                 return;
             }
-            context.networkHandler().completeTask(CustomGearNetworking.HASH_CHECK_TASK);
+            context.packetListener().completeTask(CustomGearNetworking.HASH_CHECK_TASK);
         });
     }
 
@@ -65,7 +65,7 @@ final class FabricNetworking {
 
         @Override
         public void start(@NotNull Consumer<Packet<?>> sender) {
-            sender.accept(ServerConfigurationNetworking.createS2CPacket(
+            sender.accept(ServerConfigurationNetworking.createClientboundPacket(
                     CustomGearNetworking.createHashCheck()));
         }
 

@@ -3,7 +3,10 @@ package com.github.arrivedbog593.customgear.fabric.mixin;
 import com.github.arrivedbog593.customgear.fabric.FluidImmersion;
 import com.github.arrivedbog593.customgear.items.fluids.CustomFluid;
 import com.github.arrivedbog593.customgear.items.fluids.FluidPhysics;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.level.material.FluidState;
 import org.jetbrains.annotations.Nullable;
@@ -36,6 +39,9 @@ public abstract class EntityFluidMixin implements FluidImmersion {
     @Unique
     private boolean customgear$wasSwimming;
 
+    @Unique
+    private int customgear$lastScan = -1;
+
     @Override
     public @Nullable FluidPhysics.Immersion customgear$immersion() {
         return customgear$immersion;
@@ -46,10 +52,20 @@ public abstract class EntityFluidMixin implements FluidImmersion {
         return customgear$fluidAtEyes;
     }
 
-    /** After vanilla's water and lava: depth, current, and the fall kept this tick. */
-    @Inject(method = "updateInWaterStateAndDoFluidPushing", at = @At("RETURN"))
+    /**
+     * After vanilla's water and lava: depth, eyes, current, and the fall kept
+     * this tick. Once a tick for a living entity: since 26.1 vanilla runs this
+     * again from checkFallDamage on every move outside water, which would push
+     * it twice.
+     */
+    @Inject(method = "updateFluidInteraction", at = @At("RETURN"))
     private void customgear$modFluids(CallbackInfoReturnable<Boolean> cir) {
         Entity self = (Entity) (Object) this;
+        if (self instanceof LivingEntity) {
+            if (customgear$lastScan == self.tickCount) return;
+            customgear$lastScan = self.tickCount;
+        }
+        customgear$fluidAtEyes = FluidPhysics.fluidAtEyes(self);
         customgear$immersion = FluidPhysics.scanAndPush(self);
         if (customgear$immersion != null && fallDistance > 0 && !(self.getVehicle() instanceof AbstractBoat)) {
             CustomFluid fluid = customgear$immersion.fluid();
@@ -58,9 +74,14 @@ public abstract class EntityFluidMixin implements FluidImmersion {
         }
     }
 
-    @Inject(method = "updateFluidOnEyes", at = @At("TAIL"))
-    private void customgear$eyes(CallbackInfo ci) {
-        customgear$fluidAtEyes = FluidPhysics.fluidAtEyes((Entity) (Object) this);
+    /**
+     * Swimming in a "swim" mod fluid is not crawling, which would slow the
+     * player down to sneaking speed.
+     */
+    @WrapOperation(method = "isVisuallyCrawling", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/Entity;isInWater()Z"))
+    private boolean customgear$notCrawling(Entity self, Operation<Boolean> original) {
+        return original.call(self) || FluidImmersion.swimmable(self) != null;
     }
 
     @Inject(method = "updateSwimming", at = @At("HEAD"))

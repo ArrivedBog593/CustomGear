@@ -4,6 +4,11 @@
       "type": "directory",
       "source": "gui/slots/curios",
       "prefix": "gui/slots/curios/"
+    },
+    {
+      "type": "directory",
+      "source": "gui/slots/trinkets",
+      "prefix": "gui/slots/trinkets/"
     }
   ]
 }

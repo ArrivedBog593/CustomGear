@@ -76,7 +76,7 @@ public enum SortCriterion {
      * everything the player was looking for down the grid.
      */
     private static String firstTag(ItemStack stack) {
-        List<TagKey<Item>> tags = stack.getTags().sorted(Comparator.comparing(t -> t.location().toString())).toList();
+        List<TagKey<Item>> tags = stack.tags().sorted(Comparator.comparing(t -> t.location().toString())).toList();
         return tags.isEmpty() ? "\uFFFF" : tags.getFirst().location().toString();
     }
 

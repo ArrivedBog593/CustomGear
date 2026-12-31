@@ -182,6 +182,8 @@ public final class BlockModelGenerator {
             model.addProperty("type", "neoforge:fluid_container");
             model.add("textures", textures);
             model.addProperty("fluid", fluid);
+            // Since 26.1 it draws the sprite opaque unless told otherwise.
+            model.addProperty("force_opaque_fluid", false);
             ItemDefinitions.write(pack, itemId, model);
             return;
         }

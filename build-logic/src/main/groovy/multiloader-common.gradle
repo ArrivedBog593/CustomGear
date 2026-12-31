@@ -146,7 +146,11 @@ repositories {
                 url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
             }
         }
-        filter { includeGroup('software.bernie.geckolib') }
+        filter {
+            includeGroup('software.bernie.geckolib')
+            // The same mod since Minecraft 26.1.
+            includeGroup('com.geckolib')
+        }
     }
     exclusiveContent {
         forRepository {
@@ -183,6 +187,16 @@ repositories {
             includeGroup('dev.emi')
             includeGroup('com.terraformersmc')
         }
+    }
+    // Trinkets Updated since 4.0 (Minecraft 26.1).
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Nucleoid'
+                url = 'https://maven.nucleoid.xyz/releases/'
+            }
+        }
+        filter { includeGroup('eu.pb4') }
     }
     // Cardinal Components, which Trinkets is built on.
     exclusiveContent {

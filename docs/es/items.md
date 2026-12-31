@@ -74,7 +74,7 @@ El tooltip muestra los dos grupos al mantener Shift.
 ## Espacios de accesorio
 
 `accessory_slots` lista los espacios donde se puede llevar puesto el ítem:
-Curios en NeoForge, Trinkets en Fabric. Es la misma lista que aceptan las
+Curios en NeoForge, Trinkets o Curios Fabric en Fabric. Es la misma lista que aceptan las
 mochilas, y `/customgear reload` aplica sus cambios. Los nombres de los
 espacios, cómo se traducen entre los dos mods y cómo pedir más espacios están
 en [Espacios de accesorio](accessory-slots.md).

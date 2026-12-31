@@ -1,6 +1,6 @@
 # Custom Gear
 
-**Custom Gear** es un mod basado en datos para NeoForge y Fabric, Minecraft 1.21.11, que permite a administradores de servidores, creadores de modpacks y jugadores agregar sets de armadura, armas, herramientas, comida, ítems, bloques y fluidos completamente personalizados — todo mediante simples archivos JSON. No se requiere programar.
+**Custom Gear** es un mod basado en datos para NeoForge y Fabric, Minecraft 26.1.2, que permite a administradores de servidores, creadores de modpacks y jugadores agregar sets de armadura, armas, herramientas, comida, ítems, bloques y fluidos completamente personalizados — todo mediante simples archivos JSON. No se requiere programar.
 
 ## Documentación
 
@@ -82,11 +82,11 @@
 
 ## Compatibilidad
 
-- Minecraft 1.21.11
-- NeoForge 21.11.x, o Fabric Loader 0.17.3+ (Fabric API viene dentro del jar del mod)
+- Minecraft 26.1.2
+- NeoForge 26.1.2.71+, o Fabric Loader 0.18.4+ (Fabric API viene dentro del jar del mod)
 - JEI (opcional, recomendado) — las recetas son completamente visibles
 - GeckoLib (opcional) — requerido solo para modelos de armadura en 3D
-- Curios (NeoForge) o Trinkets (Fabric) (opcional) — los amuletos, anillos y mochilas pueden llevarse en un espacio de accesorio
+- Curios (NeoForge), Trinkets o Curios Fabric (Fabric) (opcional) — los amuletos, anillos y mochilas pueden llevarse en un espacio de accesorio
 - Los encantamientos de otros mods funcionan automáticamente en ítems encantables
 - Las texturas y los modelos de cualquier mod instalado se pueden usar en `texture.refs`
 - Los ingredientes de cualquier mod instalado pueden usarse en recetas

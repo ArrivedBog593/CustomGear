@@ -43,7 +43,7 @@ public final class RecipesCommand {
         return Commands.literal("recipes")
                 .executes(ctx -> listHeld(ctx.getSource()))
                 .then(Commands.argument("item", ItemArgument.item(context))
-                        .executes(ctx -> list(ctx.getSource(), ItemArgument.getItem(ctx, "item").getItem())));
+                        .executes(ctx -> list(ctx.getSource(), ItemArgument.getItem(ctx, "item").item().value())));
     }
 
     /** No argument: the item in the main hand, else the off hand. */

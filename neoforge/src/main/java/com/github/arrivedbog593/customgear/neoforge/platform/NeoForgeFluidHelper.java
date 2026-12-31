@@ -5,6 +5,7 @@ import com.github.arrivedbog593.customgear.data.FluidBehavior;
 import com.github.arrivedbog593.customgear.data.FluidData;
 import com.github.arrivedbog593.customgear.items.fluids.CustomFluid;
 import com.github.arrivedbog593.customgear.items.fluids.FluidPhysics;
+import com.github.arrivedbog593.customgear.mixin.LivingEntityInvoker;
 import com.github.arrivedbog593.customgear.platform.services.IFluidHelper;
 import com.github.arrivedbog593.customgear.registry.FluidRegistry;
 import com.github.arrivedbog593.customgear.util.LiveNames;
@@ -13,11 +14,11 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.SoundAction;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -189,23 +190,25 @@ public class NeoForgeFluidHelper implements IFluidHelper {
             }
 
             /**
-             * True when this method moved the entity itself. "swim" leaves it
-             * to NeoForge's water-like movement, and so does "sink", after
-             * pulling the entity down.
+             * Moves the entity itself in every fluid: NeoForge's own movement
+             * is only for a "water-like" type, which would also count as water
+             * for falls, splashes, breathing and mobs. Where the entity is in
+             * water or lava too, theirs wins, as on Fabric.
              */
             @Override
-            public boolean move(@NotNull FluidState state, @NotNull LivingEntity entity,
-                                @NotNull Vec3 movementVector, double gravity) {
-                switch (live().movement()) {
-                    case LAVA -> {
-                        FluidPhysics.moveLikeLava(entity, movementVector, gravity,
-                                entity.getFluidTypeHeight(this));
-                        return true;
-                    }
-                    case SINK -> FluidPhysics.pullDown(entity);
-                    case SWIM -> { }
+            public boolean move(@NotNull LivingEntity entity, @NotNull Vec3 movementVector, double gravity) {
+                if (entity.isInWater() || entity.isInLava()) return false;
+                FluidBehavior.Movement movement = live().movement();
+                if (movement == FluidBehavior.Movement.LAVA) {
+                    FluidPhysics.moveLikeLava(entity, movementVector, gravity,
+                            entity.getFluidTypeHeight(this));
+                    return true;
                 }
-                return false;
+                if (movement == FluidBehavior.Movement.SINK) FluidPhysics.pullDown(entity);
+                FluidPhysics.moveLikeWater(entity, movementVector, gravity,
+                        ((LivingEntityInvoker) entity).customgear$getWaterSlowDown(),
+                        (float) entity.getAttributeValue(NeoForgeMod.SWIM_SPEED));
+                return true;
             }
         };
     }

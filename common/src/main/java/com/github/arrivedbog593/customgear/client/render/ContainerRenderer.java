@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
@@ -98,7 +98,7 @@ public class ContainerRenderer implements BlockEntityRenderer<CustomContainerBlo
                 pose.mulPose(Axis.YP.rotationDegrees(-state.yRot));
                 pose.translate(-0.5F, -0.5F, -0.5F);
                 collector.submitModel(chests.get(state.chestType), state.openness, pose,
-                        RenderTypes.entityCutout(state.texture), state.lightCoords, OverlayTexture.NO_OVERLAY,
+                        RenderTypes.entityCutoutCull(state.texture), state.lightCoords, OverlayTexture.NO_OVERLAY,
                         -1, null, 0, state.breakProgress);
                 pose.popPose();
             }
@@ -113,7 +113,7 @@ public class ContainerRenderer implements BlockEntityRenderer<CustomContainerBlo
                 pose.scale(1.0F, -1.0F, -1.0F);
                 pose.translate(0.0F, -1.0F, 0.0F);
                 collector.submitModel(shulker, state.openness, pose,
-                        RenderTypes.entityCutoutNoCull(state.texture), state.lightCoords, OverlayTexture.NO_OVERLAY,
+                        RenderTypes.entityCutout(state.texture), state.lightCoords, OverlayTexture.NO_OVERLAY,
                         -1, null, 0, state.breakProgress);
                 pose.popPose();
             }

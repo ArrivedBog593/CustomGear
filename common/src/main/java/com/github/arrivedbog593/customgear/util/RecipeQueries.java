@@ -18,6 +18,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
@@ -63,6 +64,16 @@ public final class RecipeQueries {
 
     private RecipeQueries() {}
 
+    /** What a recipe makes. Not an ItemStack: during a recipe load items have no components yet (since 26.1). */
+    public record Output(Item item, int count) {
+
+        public static final Output NONE = new Output(Items.AIR, 0);
+
+        public boolean isEmpty() {
+            return item == Items.AIR;
+        }
+    }
+
     /** Recipes that produce an item, split by whether it is their main output. */
     public record Matches(List<RecipeHolder<?>> main, List<RecipeHolder<?>> secondary) {}
 
@@ -72,22 +83,22 @@ public final class RecipeQueries {
      * to JSON only when it doesn't report a result.
      */
     public static Item mainOutput(RecipeHolder<?> holder, HolderLookup.Provider registries) {
-        return mainOutputStack(holder, registries).getItem();
+        return mainOutputWithCount(holder, registries).item();
     }
 
     /**
-     * The recipe's MAIN output with how many it makes, or EMPTY when it has
+     * The recipe's MAIN output with how many it makes, or NONE when it has
      * none. The count comes from the JSON too when the recipe reports nothing:
      * during a recipe load, before the item tags are bound, a recipe whose
      * ingredients read a tag's contents (NeoForge's difference ingredient in
      * its hopper recipe, the smithing trims) can't build its display.
      */
-    public static ItemStack mainOutputStack(RecipeHolder<?> holder, HolderLookup.Provider registries) {
-        ItemStack reported = reportedResult(holder, registries);
+    public static Output mainOutputWithCount(RecipeHolder<?> holder, HolderLookup.Provider registries) {
+        Output reported = reportedResult(holder, registries);
         if (!reported.isEmpty()) return reported;
         JsonOutputs outputs = jsonOutputs(holder, registries);
         Item item = outputs.mainItem();
-        return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item, outputs.counts().getOrDefault(item, 1));
+        return item == Items.AIR ? Output.NONE : new Output(item, outputs.counts().getOrDefault(item, 1));
     }
 
     /** Main and secondary matches together, for the command. Encodes recipes to JSON, so it is not cheap. */
@@ -95,7 +106,7 @@ public final class RecipeQueries {
         List<RecipeHolder<?>> main = new ArrayList<>();
         List<RecipeHolder<?>> secondary = new ArrayList<>();
         for (RecipeHolder<?> holder : recipes.getRecipes()) {
-            Item reported = reportedResult(holder, registries).getItem();
+            Item reported = reportedResult(holder, registries).item();
             if (reported == item) {
                 main.add(holder);
                 continue;
@@ -126,26 +137,36 @@ public final class RecipeQueries {
                     .thenComparing(h -> h.id().identifier().toString());
 
     /**
-     * What the recipe reports as its result, or an empty stack when it can't or
+     * What the recipe reports as its result, or NONE when it can't or
      * won't say: the first of its displays (what the recipe book shows) whose
      * result resolves to an item. A recipe with no display — special ones, and
      * other mods' that leave it out — says nothing, as one whose
-     * getResultItem gave nothing did before 1.21.2.
+     * getResultItem gave nothing did before 1.21.2. A plain result is read
+     * from the display itself; only the rest builds a stack, which fails
+     * during a recipe load (see Output) and leaves the answer to the JSON.
      */
-    public static ItemStack reportedResult(RecipeHolder<?> holder, HolderLookup.Provider registries) {
+    private static Output reportedResult(RecipeHolder<?> holder, HolderLookup.Provider registries) {
         try {
             ContextMap context = new ContextMap.Builder()
                     .withParameter(SlotDisplayContext.REGISTRIES, registries)
                     .create(SlotDisplayContext.CONTEXT);
             for (RecipeDisplay display : holder.value().display()) {
-                ItemStack result = display.result().resolveForFirstStack(context);
+                Output result = switch (display.result()) {
+                    case SlotDisplay.ItemStackSlotDisplay shown ->
+                            new Output(shown.stack().item().value(), shown.stack().count());
+                    case SlotDisplay.ItemSlotDisplay shown -> new Output(shown.item().value(), 1);
+                    case SlotDisplay other -> {
+                        ItemStack stack = other.resolveForFirstStack(context);
+                        yield stack.isEmpty() ? Output.NONE : new Output(stack.getItem(), stack.getCount());
+                    }
+                };
                 if (!result.isEmpty()) return result;
             }
-            return ItemStack.EMPTY;
+            return Output.NONE;
         } catch (Exception e) {
             // Some mods build the result from the crafting input and throw without one.
             LOGGER.debug("[CustomGear] Recipe {} did not report a result: {}", holder.id().identifier(), e.toString());
-            return ItemStack.EMPTY;
+            return Output.NONE;
         }
     }
 

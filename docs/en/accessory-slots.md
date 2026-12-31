@@ -1,8 +1,9 @@
 # Accessory Slots
 
 `accessory_slots` lists the accessory slots something can be worn in. Two
-accessory mods are supported, both optional: **Curios** (NeoForge) and
-**Trinkets** (Fabric). Two kinds of content take the list:
+accessory mods are supported, both optional: **Curios** (NeoForge, and
+Fabric through its port **Curios Fabric**) and **Trinkets** (Fabric). Two kinds
+of content take the list:
 
 - **Items and food**, such as amulets and rings, with their effects while worn.
   See [Items & Accessories](items.md#accessory-slots).
@@ -28,6 +29,11 @@ On an item the list sits at the top level; on a backpack, inside `container`:
   }
 }
 ```
+
+Everything this page says about Curios is also true of
+[Curios Fabric](https://www.curseforge.com/minecraft/mc-mods/curios-refabric):
+the slots have the same names. See
+[Curios Fabric with Trinkets](#curios-fabric-with-trinkets).
 
 ## Slot names
 
@@ -82,7 +88,18 @@ warning, and the rest of the file still loads.
 The slots you declare are also **given to the player**, so they exist
 without needing another mod to provide them. Only the declared ones — installing
 this mod to make a sword does not fill your accessory inventory with empty
-slots.
+slots. Curios Fabric already gives every player all the ones it ships except
+`curio`.
+
+### Curios Fabric with Trinkets
+
+Installed together, they are separate inventories, each with its own screen.
+Your items go in the slots of both, and a worn effect or a worn backpack works
+from either.
+
+**Curios Fabric Compat**, a mod of its own, joins them: the slots and items of
+Trinkets show in the Curios Fabric inventory. With it, Custom Gear only uses
+Curios Fabric's slots, so none of yours appears twice.
 
 ### Icons of the slots this mod creates
 

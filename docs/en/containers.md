@@ -148,7 +148,8 @@ another player, pulled by a hopper, lost on death — the screen closes by itsel
 ### Accessory slots
 
 `accessory_slots`, inside `container`, lists the accessory slots this backpack
-can be worn in (Curios on NeoForge, Trinkets on Fabric).
+can be worn in (Curios on NeoForge, Trinkets or Curios Fabric on
+Fabric).
 Worn, it still opens with the keybind.
 
 ```json

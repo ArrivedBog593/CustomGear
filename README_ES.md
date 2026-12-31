@@ -1,6 +1,6 @@
 # Custom Gear
 
-**Custom Gear** es un mod basado en datos para NeoForge y Fabric, Minecraft 1.21.11, que permite a administradores de servidores, creadores de modpacks y jugadores agregar sets de armadura, armas, herramientas, comida, ítems, bloques, fluidos y almacenamiento completamente personalizados — todo mediante simples archivos JSON. No se requiere programar.
+**Custom Gear** es un mod basado en datos para NeoForge y Fabric, Minecraft 26.1.2, que permite a administradores de servidores, creadores de modpacks y jugadores agregar sets de armadura, armas, herramientas, comida, ítems, bloques, fluidos y almacenamiento completamente personalizados — todo mediante simples archivos JSON. No se requiere programar.
 
 [**Documentación**](docs/es/index.md) · [**Editor de JSON**](https://arrivedbog593.github.io/CustomGear/) · [Pack de ejemplo](https://github.com/ArrivedBog593/CustomGear/blob/HEAD/testpack/storm/README_ES.md) · [English](README.md)
 
@@ -10,8 +10,8 @@
 
 ## Instalación
 
-1. Instala [NeoForge](https://neoforged.net/) o [Fabric](https://fabricmc.net/) para Minecraft 1.21.11 (Fabric API viene dentro del jar del mod)
-2. Coloca el jar de tu loader en tu carpeta `mods/`: `customgear-neoforge-1.x.x+mc1.21.11.jar` o `customgear-fabric-1.x.x+mc1.21.11.jar`
+1. Instala [NeoForge](https://neoforged.net/) o [Fabric](https://fabricmc.net/) para Minecraft 26.1.2 (Fabric API viene dentro del jar del mod)
+2. Coloca el jar de tu loader en tu carpeta `mods/`: `customgear-neoforge-1.x.x+mc26.1.2.jar` o `customgear-fabric-1.x.x+mc26.1.2.jar`
 3. Lanza el juego una vez para que se genere la carpeta `customgear/` dentro de `.minecraft/`
 4. Agrega tus archivos JSON en `.minecraft/customgear/`, o coloca un `.zip` de contenido en `.minecraft/customgear/packs/`
 5. Reinicia
@@ -68,10 +68,10 @@ Ese es el archivo entero. Los no muertos ya lo sueltan, es fabricable, y JEI lo 
 
 ## Compatibilidad
 
-- Minecraft 1.21.11 · NeoForge 21.11.x, o Fabric (Fabric API incluida)
+- Minecraft 26.1.2 · NeoForge 26.1.2.71+, o Fabric (Fabric API incluida)
 - **JEI** — opcional, recomendado. Las recetas son completamente visibles
 - **GeckoLib** — opcional, requerido solo para modelos de armadura en 3D
-- **Curios** (NeoForge) o **Trinkets** (Fabric) — opcional, para los espacios de accesorio: amuletos, anillos, mochilas puestas
+- **Curios** (NeoForge), **Trinkets** o **Curios Fabric** (Fabric) — opcional, para los espacios de accesorio: amuletos, anillos, mochilas puestas
 - Referencia modelos, usa ingredientes y etiqueta contenido de cualquier mod instalado
 - Los encantamientos de otros mods funcionan automáticamente en ítems encantables
 - El servidor y los clientes deben usar la misma versión del mod, el mismo loader y archivos coincidentes (verificado al conectar)

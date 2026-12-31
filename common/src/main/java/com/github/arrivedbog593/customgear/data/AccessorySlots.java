@@ -87,15 +87,15 @@ public final class AccessorySlots {
             "feet", new Created(190, "customgear:gui/slots/curios/feet"));
 
     /**
-     * Slots Trinkets does not ship, defined the same way. Trinkets reads the
-     * icon from textures/&lt;path&gt;.png as given, so any folder works; it
-     * ships a charm icon of its own. Order places wrist between the glove and
+     * Slots Trinkets does not ship, defined the same way. Trinkets draws
+     * icons as GUI sprites too since 26.1, so gui.json adds textures/gui/slots/trinkets/
+     * as well; it ships a charm icon of its own. Order places wrist between the glove and
      * the ring of each hand.
      */
     public static final Map<String, Created> TRINKETS_CREATED = Map.of(
             "hand/wrist", new Created(-768, "customgear:gui/slots/trinkets/wrist"),
             "offhand/wrist", new Created(-768, "customgear:gui/slots/trinkets/wrist_mirrored"),
-            "charm/charm", new Created(0, "trinkets:gui/slots/charm"),
+            "charm/charm", new Created(0, "trinkets:container/slots/charm"),
             GENERIC_TRINKETS, new Created(0, "customgear:gui/slots/trinkets/trinket"));
 
     /** Trinkets groups that do not exist until this mod creates a slot in them. */

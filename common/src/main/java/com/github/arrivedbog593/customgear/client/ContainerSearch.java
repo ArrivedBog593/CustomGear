@@ -101,7 +101,7 @@ public final class ContainerSearch {
      * miss "c:ingots" for everything whose namespace happens to contain the term.
      */
     private static boolean matchesTag(ItemStack stack, String term) {
-        return stack.getTags().anyMatch(tag -> {
+        return stack.tags().anyMatch(tag -> {
             Identifier id = tag.location();
             return term.contains(":")
                     ? id.toString().contains(term)

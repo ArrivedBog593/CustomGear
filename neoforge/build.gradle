@@ -101,8 +101,8 @@ dependencies {
     localRuntime "top.theillusivec4.curios:curios-neoforge:${curios_version}+${minecraft_version}"
 
     // GeckoLib: 3D armor (GeckoArmorItem, compiled here as part of common/).
-    compileOnly "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
-    localRuntime "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    compileOnly "com.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    localRuntime "com.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
 
     // JEI: shows the generated recipes. Never compiled against.
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"

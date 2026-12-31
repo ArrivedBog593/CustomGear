@@ -6,7 +6,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -30,8 +29,8 @@ public abstract class WalkNodeEvaluatorMixin {
     }
 
     @WrapOperation(method = "getStart", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z"))
-    private boolean customgear$startAtSurface(BlockState state, Block block, Operation<Boolean> original) {
+            target = "Lnet/minecraft/world/level/block/state/BlockState;is(Ljava/lang/Object;)Z"))
+    private boolean customgear$startAtSurface(BlockState state, Object block, Operation<Boolean> original) {
         return original.call(state, block) || FluidPhysics.isSwimmable(state.getFluidState());
     }
 

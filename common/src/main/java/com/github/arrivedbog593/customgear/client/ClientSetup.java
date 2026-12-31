@@ -47,14 +47,14 @@ public class ClientSetup {
      * chest- and shulker-shaped containers), registered the same way. They
      * took over from the item renderers (BEWLR) of before 1.21.4.
      */
-    public static final Map<Identifier, MapCodec<? extends SpecialModelRenderer.Unbaked>> SPECIAL_RENDERERS = Map.of(
+    public static final Map<Identifier, MapCodec<? extends SpecialModelRenderer.Unbaked<?>>> SPECIAL_RENDERERS = Map.of(
             Identifier.parse(ModelConstants.SHIELD_RENDERER), ShieldItemRenderer.Unbaked.MAP_CODEC,
             Identifier.parse(ModelConstants.CONTAINER_RENDERER), ContainerItemRenderer.Unbaked.MAP_CODEC);
 
     /** Called by each loader once the local player has joined a world. */
     public static void onClientJoin(LocalPlayer player) {
         Component warning = CustomGearNetworking.takeMismatchWarning();
-        if (warning != null) player.displayClientMessage(warning, false);
+        if (warning != null) player.sendSystemMessage(warning);
     }
 
     // ── Keys ──────────────────────────────────────────────────────────────────

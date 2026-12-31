@@ -44,7 +44,7 @@ public abstract class LivingEntityFluidMixin {
     @Inject(method = "travel", at = @At("HEAD"), cancellable = true)
     private void customgear$moveInModFluid(Vec3 travelVector, CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
-        if (!self.isLocalInstanceAuthoritative() || self.isInWater() || self.isInLava()
+        if (!self.canSimulateMovement() || self.isInWater() || self.isInLava()
                 || !isAffectedByFluids()) {
             return;
         }
@@ -59,10 +59,10 @@ public abstract class LivingEntityFluidMixin {
             gravity = Math.min(gravity, 0.01);
         }
         switch (FluidPhysics.behaviorOf(immersion.fluid()).movement()) {
-            case SWIM -> FluidPhysics.moveLikeWater(self, travelVector, gravity, getWaterSlowDown());
+            case SWIM -> FluidPhysics.moveLikeWater(self, travelVector, gravity, getWaterSlowDown(), 1.0F);
             case SINK -> {
                 FluidPhysics.pullDown(self);
-                FluidPhysics.moveLikeWater(self, travelVector, gravity, getWaterSlowDown());
+                FluidPhysics.moveLikeWater(self, travelVector, gravity, getWaterSlowDown(), 1.0F);
             }
             case LAVA -> FluidPhysics.moveLikeLava(self, travelVector, gravity, immersion.height());
         }
@@ -106,7 +106,7 @@ public abstract class LivingEntityFluidMixin {
     }
 
     /** A fall that reaches a mod fluid's floor within one tick (see FluidPhysics). */
-    @ModifyVariable(method = "causeFallDamage", at = @At("HEAD"), argsOnly = true)
+    @ModifyVariable(method = "causeFallDamage", at = @At("HEAD"), argsOnly = true, name = "fallDistance")
     private double customgear$landInModFluid(double fallDistance) {
         return FluidPhysics.fallDistanceOnLanding((LivingEntity) (Object) this, (float) fallDistance);
     }

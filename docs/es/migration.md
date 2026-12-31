@@ -4,6 +4,32 @@ Solo cambios incompatibles — cosas que hacen que un JSON que funcionaba en una
 versión se comporte distinto o deje de cargar en la siguiente. Todo lo aditivo
 está en el [CHANGELOG](../../CHANGELOG_ES.md).
 
+## Minecraft 1.21.11 → 26.1.2
+
+Minecraft 26.1.2 funciona con Java 25. Los archivos de contenido no cambian,
+con una excepción.
+
+### `recipe_patch`: recetas de vanilla con otro ID
+
+Minecraft cambió el nombre de algunas de sus recetas. Un `recipe_patch` que
+quite o reemplace una por su ID antiguo no hace nada en 26.1.2, y el log dice
+que no encontró la receta. Todas están en el namespace `minecraft`; `<x>` es
+`slab`, `stairs` o `wall`:
+
+| 1.21.11 | 26.1.2 |
+|---------|--------|
+| `chiseled_stone_bricks_stone_from_stonecutting` | `chiseled_stone_bricks_from_stone_stonecutting` |
+| `quartz_slab_from_stonecutting` | `quartz_slab_from_quartz_block_stonecutting` |
+| `stone_brick_walls_from_stone_stonecutting` | `stone_brick_wall_from_stone_stonecutting` |
+| `end_stone_brick_<x>_from_end_stone_brick_stonecutting` | `end_stone_brick_<x>_from_end_stone_bricks_stonecutting` |
+| `mossy_stone_brick_<x>_from_mossy_stone_brick_stonecutting` | `mossy_stone_brick_<x>_from_mossy_stone_bricks_stonecutting` |
+| `prismarine_brick_<x>_from_prismarine_stonecutting` | `prismarine_brick_<x>_from_prismarine_bricks_stonecutting` |
+
+`armor_dye` y `banner_duplicate` son ahora una receta por ítem:
+`leather_helmet_dyed`, `red_banner_duplicate`… `/customgear recipes` lista los
+ID de cualquier ítem. Quitar por `remove_output` funciona igual en todas las
+versiones.
+
 ## Minecraft 1.21.1 → 1.21.11
 
 ### Espacios de accesorio: solo Curios y Trinkets

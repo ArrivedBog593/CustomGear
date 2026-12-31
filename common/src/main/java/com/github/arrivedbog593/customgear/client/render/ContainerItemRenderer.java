@@ -14,7 +14,6 @@ import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -67,14 +66,14 @@ public class ContainerItemRenderer implements SpecialModelRenderer<Identifier> {
     }
 
     @Override
-    public void submit(@Nullable Identifier texture, @NotNull ItemDisplayContext context, @NotNull PoseStack pose,
+    public void submit(@Nullable Identifier texture, @NotNull PoseStack pose,
                        @NotNull SubmitNodeCollector collector, int light, int overlay, boolean hasFoil, int outline) {
         if (texture == null) return;
         pose.pushPose();
         place(pose);
         model.setupAnim(0.0F);
         collector.submitModelPart(model.root(), pose,
-                shape == Shape.SHULKER ? RenderTypes.entityCutoutNoCull(texture) : RenderTypes.entityCutout(texture),
+                shape == Shape.SHULKER ? RenderTypes.entityCutout(texture) : RenderTypes.entityCutoutCull(texture),
                 light, overlay, null, false, hasFoil, -1, null, outline);
         pose.popPose();
     }
@@ -100,13 +99,13 @@ public class ContainerItemRenderer implements SpecialModelRenderer<Identifier> {
     }
 
     /** The JSON side: {"type": "customgear:container", "shape": "chest" | "shulker"}. */
-    public record Unbaked(Shape shape) implements SpecialModelRenderer.Unbaked {
+    public record Unbaked(Shape shape) implements SpecialModelRenderer.Unbaked<Identifier> {
         public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Shape.CODEC.fieldOf("shape").forGetter(Unbaked::shape)
         ).apply(instance, Unbaked::new));
 
         @Override
-        public SpecialModelRenderer<?> bake(SpecialModelRenderer.@NotNull BakingContext context) {
+        public SpecialModelRenderer<Identifier> bake(SpecialModelRenderer.@NotNull BakingContext context) {
             Model<Float> model = shape == Shape.SHULKER
                     ? new ContainerShulkerModel(context.entityModelSet())
                     : new ChestModel(context.entityModelSet().bakeLayer(ModelLayers.CHEST));

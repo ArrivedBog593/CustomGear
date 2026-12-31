@@ -5,7 +5,7 @@ import com.github.arrivedbog593.customgear.items.gear.CustomArmorItem;
 import com.github.arrivedbog593.customgear.resources.ModelConstants;
 import com.github.arrivedbog593.customgear.resources.TextureRef;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -52,7 +52,7 @@ public final class HelmetOverlays {
         CACHE.clear();
     }
 
-    public static void render(GuiGraphics graphics) {
+    public static void render(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         // hideGui (F1) checked here: NeoForge flattens vanilla's layer groups,
@@ -70,7 +70,7 @@ public final class HelmetOverlays {
         String value = data.texture.refs.get(ModelConstants.HELMET_OVERLAY);
         if (value == null) return;
         Identifier texture = CACHE.computeIfAbsent(new Key(helmet, value),
-                key -> Optional.ofNullable(resolve(helmet, data.id, value))).orElse(null);
+                _ -> Optional.ofNullable(resolve(helmet, data.id, value))).orElse(null);
         if (texture == null) return;
 
         // Vanilla's renderTextureOverlay, which is private: since 1.21.6 the

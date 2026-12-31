@@ -48,7 +48,7 @@ public class ArrowDamageHandler {
         // the level, typically on chunk load. applyArrowDamage reads the current
         // base damage and writes a scaled value back, so a second pass would
         // compound the scaling every time the chunk cycles.
-        if (arrow.getTags().contains(DAMAGE_APPLIED)) return;
+        if (arrow.entityTags().contains(DAMAGE_APPLIED)) return;
 
         if (!(arrow.getOwner() instanceof LivingEntity living)) return;
 
