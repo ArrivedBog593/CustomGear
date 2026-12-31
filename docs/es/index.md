@@ -86,7 +86,7 @@
 - NeoForge 21.1.x, o Fabric Loader 0.16+ (Fabric API viene dentro del jar del mod)
 - JEI (opcional, recomendado) — las recetas son completamente visibles
 - GeckoLib (opcional) — requerido solo para modelos de armadura en 3D
-- Curios (NeoForge), Trinkets (Fabric) o Accessories (ambos) (opcional) — los amuletos, anillos y mochilas pueden llevarse en un espacio de accesorio
+- Curios (NeoForge), Trinkets o Curios Fabric (Fabric) o Accessories (ambos) (opcional) — los amuletos, anillos y mochilas pueden llevarse en un espacio de accesorio
 - Los encantamientos de otros mods funcionan automáticamente en ítems encantables
 - Las texturas y los modelos de cualquier mod instalado se pueden usar en `texture.refs`
 - Los ingredientes de cualquier mod instalado pueden usarse en recetas

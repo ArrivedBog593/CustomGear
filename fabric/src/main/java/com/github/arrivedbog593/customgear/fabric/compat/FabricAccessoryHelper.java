@@ -8,12 +8,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The accessory helper Fabric loads (META-INF/services): Trinkets, Accessories,
- * or both.
+ * The accessory helper Fabric loads (META-INF/services): Trinkets, Curios
+ * Fabric, Accessories, or several of them.
  * <p>
  * With Accessories' compatibility layer installed (Better MC, for one),
  * Trinkets' API is a view of Accessories, so only Accessories is asked.
- * Without it, the two are separate inventories and both are.
+ * Without it, the two are separate inventories and both are. Curios Fabric is
+ * one more, unless its own Compat mod is there: then it takes the place of the
+ * other two, whose APIs become views of it, and only it is asked.
  */
 public final class FabricAccessoryHelper extends CompositeAccessoryHelper {
 
@@ -23,6 +25,9 @@ public final class FabricAccessoryHelper extends CompositeAccessoryHelper {
 
     private static List<IAccessoryHelper> helpers() {
         FabricLoader loader = FabricLoader.getInstance();
+        if (loader.isModLoaded("curiosfabric") && loader.isModLoaded("curiosfabric-compat")) {
+            return List.of(new CuriosFabricAccessoryHelper());
+        }
         boolean accessories = loader.isModLoaded("accessories");
         boolean compatLayer = loader.isModLoaded("accessories_compat_layer") || loader.isModLoaded("tclayer");
 
@@ -31,6 +36,7 @@ public final class FabricAccessoryHelper extends CompositeAccessoryHelper {
             helpers.add(new AccessoriesAccessoryHelper());
             AccessoriesAnySlot.register(); // the generic slot's validator
         }
+        if (loader.isModLoaded("curiosfabric")) helpers.add(new CuriosFabricAccessoryHelper());
         // Answers as if absent when Trinkets is not installed (see the class).
         if (!accessories || !compatLayer) helpers.add(new TrinketsAccessoryHelper());
         // What the generic slot this mod creates on Trinkets validates with.

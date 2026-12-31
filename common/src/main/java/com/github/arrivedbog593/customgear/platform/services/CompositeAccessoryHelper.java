@@ -10,7 +10,8 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 /**
- * Several accessory mods at once: Accessories next to Curios or Trinkets.
+ * Several accessory mods at once: Accessories next to Curios or Trinkets, or
+ * Curios Fabric next to Trinkets.
  * <p>
  * Each loader builds one of these with the helpers that apply (see the loader's
  * own subclass). With Accessories' compatibility layer installed, Curios and

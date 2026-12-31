@@ -42,6 +42,11 @@ dependencies {
     modCompileOnly "dev.emi:trinkets:${trinkets_version}"
     modLocalRuntime "dev.emi:trinkets:${trinkets_version}"
 
+    // Curios Fabric: the same slots on the port of Curios
+    // (CuriosFabricAccessoryHelper). Compiled against only: what it needs to
+    // run (GeminiLib) is not on any Maven.
+    modCompileOnly("io.github.fromthearakiel:curiosfabric:${curiosfabric_version}") { transitive = false }
+
     // Accessories: compiled against only. Its API is all this mod touches, so
     // owo-lib (its own dependency) is left out.
     modCompileOnly("io.wispforest:accessories-fabric:${accessories_version}") { transitive = false }

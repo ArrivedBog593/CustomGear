@@ -29,10 +29,10 @@ import java.util.TreeSet;
 
 /**
  * Wires backpacks and worn items into the accessory mods: Curios (NeoForge),
- * Trinkets (Fabric) and Accessories (both). For each, which slots the player
- * gets and which items fit in them.
+ * Trinkets and Curios Fabric (Fabric) and Accessories (both). For each, which
+ * slots the player gets and which items fit in them.
  * <p>
- * DATAPACK, NOT CODE. All three accept either an item implementing their API
+ * DATAPACK, NOT CODE. All of them accept either an item implementing their API
  * or datapack files, and the datapack route keeps every reference to an API
  * out of the item — which matters because all are optional. It also means a
  * pack author declares this in JSON like everything else.
@@ -50,6 +50,10 @@ import java.util.TreeSet;
  * lacks it: {@code data/customgear/curios/slots/<slot>.json} and
  * {@code data/trinkets/slots/<group>/<slot>.json} (see {@link AccessorySlots}).
  * <p>
+ * CURIOS FABRIC is Curios under another name, so it gets every Curios file
+ * again with "curiosfabric" for "curios" ({@link #CURIOS_MODS}). It already
+ * gives players its nine slots; asking for them again changes nothing.
+ * <p>
  * ACCESSORIES only takes the tag, {@code data/accessories/tags/item/<slot>.json}:
  * its twelve slots are given to every player already. Its sizes cannot be
  * asked for in data without lowering or overshooting another mod's, so they
@@ -58,7 +62,9 @@ import java.util.TreeSet;
  * <p>
  * Every mod's files are emitted on both loaders, installed or not. Files
  * nobody reads cost nothing, and generating them conditionally would make the
- * pack differ between installs for no gain.
+ * pack differ between installs for no gain. The one exception is Curios Fabric
+ * Compat, which reads the other mods' files too and would make a second slot of
+ * each (see {@link #loadAll}).
  */
 public final class AccessorySlotLoader {
 
@@ -69,11 +75,16 @@ public final class AccessorySlotLoader {
     // triggers: the files are data, so the command sees them change and runs
     // it. Curios also needs CuriosCompat's nudge on NeoForge (see there).
 
+    private static final String CURIOS_FABRIC = "curiosfabric";
+
     /**
      * Accessories slot → the fewest the player should have, from the last
      * load. Read by the accessory helper whenever it tops a player up.
      */
     private static volatile Map<String, Integer> accessoriesMinimums = Map.of();
+
+    /** Curios and its Fabric port: the same files, each under its own id. */
+    private static final List<String> CURIOS_MODS = List.of("curios", CURIOS_FABRIC);
 
     private AccessorySlotLoader() {}
 
@@ -101,10 +112,16 @@ public final class AccessorySlotLoader {
                 || Services.PLATFORM.isModLoaded("tclayer")
                 || Services.PLATFORM.isModLoaded("cclayer");
         boolean layerPocket = compatLayer && Services.PLATFORM.isModLoaded("curios");
+        // Curios Fabric Compat turns the slots of Curios, Trinkets and Accessories
+        // into Curios Fabric's, by pairs of its own (Trinkets' face is a head
+        // there), and adds the ones it does not know as new slots. With it, an
+        // item is only wired to Curios Fabric (see addSlots).
+        boolean curiosFabricOnly = Services.PLATFORM.isModLoaded(CURIOS_FABRIC)
+                && Services.PLATFORM.isModLoaded("curiosfabric-compat");
         Slots out = new Slots(new TreeSet<>(), new TreeSet<>(), new TreeSet<>(),
                 new TreeMap<>(), new TreeMap<>(), new TreeMap<>(), new TreeMap<>(), new TreeSet<>(),
                 new TreeMap<>(), new TreeMap<>(),
-                compatLayer, layerPocket);
+                compatLayer, layerPocket, curiosFabricOnly);
 
         for (ContainerContentData data : containers) {
             if (data.container == null) continue;
@@ -116,8 +133,10 @@ public final class AccessorySlotLoader {
 
         // Under OUR namespace for Curios, which scans every namespace for these;
         // under trinkets' for Trinkets, where its loader looks.
-        writeEntitySlots(pack, out.curios(), "minecraft:player",
-                ResourceLocation.fromNamespaceAndPath("customgear", "curios/entities/entities.json"));
+        for (String mod : out.curiosMods()) {
+            writeEntitySlots(pack, out.curios(), "minecraft:player",
+                    ResourceLocation.fromNamespaceAndPath("customgear", mod + "/entities/entities.json"));
+        }
         writeEntitySlots(pack, out.trinkets(), "player",
                 ResourceLocation.fromNamespaceAndPath("trinkets", "entities/customgear.json"));
 
@@ -154,7 +173,12 @@ public final class AccessorySlotLoader {
                          Map<String, Integer> accessoriesSizes,
                          Map<ResourceLocation, Map<String, String>> names, Set<String> namedTrinkets,
                          Map<String, String> curiosIcons, Map<String, String> trinketsIcons,
-                         boolean compatLayer, boolean layerPocket) {}
+                         boolean compatLayer, boolean layerPocket, boolean curiosFabricOnly) {
+
+        List<String> curiosMods() {
+            return curiosFabricOnly ? List.of(CURIOS_FABRIC) : CURIOS_MODS;
+        }
+    }
 
     /**
      * Puts one item in each mod's tag for every slot it declares, and records
@@ -171,9 +195,16 @@ public final class AccessorySlotLoader {
      * main hand only, 2 is one per hand, 3 is two and one. The item still goes
      * in the tags of both hands, so it fits a slot another mod gives the off
      * hand. Accessories, like Curios, has one slot for both hands.
+     * <p>
+     * WITH CURIOS FABRIC COMPAT an item with a Curios slot goes in no other mod's
+     * files. One with none (another mod's "group/slot" or "aether:ring") keeps
+     * them: Compat shows that slot in Curios Fabric.
      */
     private static void addSlots(PackSink pack, TagFileBuilder tags, String id, List<AccessorySlotEntry> entries,
                                  Slots out) {
+        boolean curiosOnly = out.curiosFabricOnly() && entries.stream().anyMatch(entry -> entry != null
+                && entry.slot() != null && !entry.slot().isBlank() && !AccessorySlots.isMalformed(entry.slot())
+                && AccessorySlots.toCurios(entry.slot()) != null);
         for (AccessorySlotEntry entry : entries) {
             if (entry == null) continue;
             String slot = entry.slot();
@@ -185,7 +216,7 @@ public final class AccessorySlotLoader {
             // a slot's own tag or curio's), and Trinkets and Accessories have
             // a tag that does the same. The generic slot's own tag is still
             // written below, so the slot itself exists and takes the item.
-            if (AccessorySlots.GENERIC_ACCESSORIES.equals(AccessorySlots.toAccessories(slot))) {
+            if (!curiosOnly && AccessorySlots.GENERIC_ACCESSORIES.equals(AccessorySlots.toAccessories(slot))) {
                 tags.add("item", ResourceLocation.parse(AccessorySlots.WILDCARD_TRINKETS),
                         "customgear:" + id, true);
                 tags.add("item", ResourceLocation.parse(AccessorySlots.WILDCARD_ACCESSORIES),
@@ -195,12 +226,14 @@ public final class AccessorySlotLoader {
             String curios = AccessorySlots.toCurios(slot);
             if (curios != null) {
                 out.curios().add(curios);
-                tags.add("item", ResourceLocation.fromNamespaceAndPath("curios", curios),
-                        "customgear:" + id, true);
+                for (String mod : out.curiosMods()) {
+                    tags.add("item", ResourceLocation.fromNamespaceAndPath(mod, curios),
+                            "customgear:" + id, true);
+                }
                 if (size != null) out.curiosSizes().merge(curios, size, Math::max);
             }
 
-            String accessories = AccessorySlots.toAccessories(slot);
+            String accessories = curiosOnly ? null : AccessorySlots.toAccessories(slot);
             if (accessories != null) {
                 out.accessories().add(accessories);
                 // An Accessories slot from another mod can carry a namespace
@@ -213,7 +246,7 @@ public final class AccessorySlotLoader {
             }
 
             // In Curios' order of hands: main hand first (see the method doc).
-            List<String> trinketsSlots = AccessorySlots.toTrinkets(slot);
+            List<String> trinketsSlots = curiosOnly ? List.of() : AccessorySlots.toTrinkets(slot);
             if (out.compatLayer() && trinketsSlots.contains(AccessorySlots.GENERIC_TRINKETS)) {
                 trinketsSlots = List.of(); // the layer's pocket stands for it (see loadAll)
             }
@@ -250,7 +283,8 @@ public final class AccessorySlotLoader {
 
     /**
      * The name of a slot the pack invents, under the language key each mod
-     * draws it with: Curios {@code curios.identifier.<slot>} (without one it
+     * draws it with: Curios {@code curios.identifier.<slot>} (Curios Fabric
+     * {@code curiosfabric.identifier.<slot>}; without one it
      * shows the id, capitalized), Trinkets {@code trinkets.slot.<group>.<slot>}
      * and Accessories {@code accessories.slot.<slot>}, with ':' as '.'.
      * <p>
@@ -262,7 +296,9 @@ public final class AccessorySlotLoader {
     private static void addNames(String id, String slot, Map<String, String> names, @Nullable String curios,
                                  List<String> trinketsSlots, @Nullable String accessories, Slots out) {
         List<String[]> keys = new ArrayList<>(); // {namespace, key}
-        if (curios != null) keys.add(new String[]{"curios", "curios.identifier." + curios});
+        if (curios != null) {
+            for (String mod : out.curiosMods()) keys.add(new String[]{mod, mod + ".identifier." + curios});
+        }
         for (String trinkets : trinketsSlots) {
             keys.add(new String[]{"trinkets", "trinkets.slot." + trinkets.replace('/', '.')});
             // Accessories' compatibility layer turns a Trinkets slot it does not
@@ -343,9 +379,14 @@ public final class AccessorySlotLoader {
      * One file per slot this mod has a say in. A slot Curios ships gets
      * nothing but its size, so the icon, order and rules stay Curios' own; a
      * slot this mod creates gets the whole definition. Curios reads
-     * curios/slots/&lt;slot&gt;.json in any namespace.
+     * curios/slots/&lt;slot&gt;.json in any namespace, and Curios Fabric
+     * curiosfabric/slots/ the same way.
      */
     private static void writeCuriosSlots(PackSink pack, Slots out, Set<String> created) {
+        for (String mod : out.curiosMods()) writeCuriosSlots(pack, out, created, mod);
+    }
+
+    private static void writeCuriosSlots(PackSink pack, Slots out, Set<String> created, String mod) {
         for (String slot : out.curios()) {
             AccessorySlots.Created own = AccessorySlots.CURIOS_CREATED.get(slot);
             Integer size = out.curiosSizes().get(slot);
@@ -356,7 +397,7 @@ public final class AccessorySlotLoader {
                 root.addProperty("order", own.order());
                 root.addProperty("icon", own.icon());
                 JsonArray validators = new JsonArray();
-                validators.add("curios:tag");
+                validators.add(mod + ":tag");
                 root.add("validators", validators);
                 created.add("Curios " + slot);
             }
@@ -365,7 +406,7 @@ public final class AccessorySlotLoader {
                 root.addProperty("icon", out.curiosIcons().get(slot));
             }
             if (size != null) root.addProperty("size", size);
-            write(pack, ResourceLocation.fromNamespaceAndPath("customgear", "curios/slots/" + slot + ".json"), root);
+            write(pack, ResourceLocation.fromNamespaceAndPath("customgear", mod + "/slots/" + slot + ".json"), root);
         }
     }
 

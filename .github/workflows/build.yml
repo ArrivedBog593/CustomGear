@@ -510,7 +510,8 @@ jobs:
           # optionalDependency, embeddedLibrary, tool, incompatible.
           FABRIC_API='{"slug": "fabric-api", "projectID": 306612, "type": "embeddedLibrary"}'
           # Optional integrations: 3D armor, recipe viewer, accessory slots
-          # (Curios on NeoForge, Trinkets on Fabric, Accessories on both, up to 1.21.1).
+          # (Curios on NeoForge, Trinkets and, on 1.21.1, Curios Fabric on Fabric,
+          # Accessories on both, up to 1.21.1).
           GECKOLIB='{"slug": "geckolib", "projectID": 388172, "type": "optionalDependency"}'
           JEI='{"slug": "jei", "projectID": 238222, "type": "optionalDependency"}'
           CURIOS='{"slug": "curios", "projectID": 309927, "type": "optionalDependency"}'
@@ -518,6 +519,10 @@ jobs:
           # The original Trinkets stops at 1.21.1: Trinkets Updated continues it.
           if [ "$MC" != 1.21.1 ]; then
             TRINKETS='{"slug": "trinkets-updated", "projectID": 1509777, "type": "optionalDependency"}'
+          fi
+          # Curios Fabric, next to Trinkets, only on a branch that supports it.
+          if grep -q '^curiosfabric_version=' gradle.properties; then
+            TRINKETS="$TRINKETS, "'{"slug": "curios-refabric", "projectID": 1744393, "type": "optionalDependency"}'
           fi
           # Accessories, only on a branch that supports it. With its comma, so
           # that without it the lists below stay valid JSON.

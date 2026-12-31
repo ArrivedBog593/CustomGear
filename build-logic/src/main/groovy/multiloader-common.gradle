@@ -54,7 +54,7 @@ def versionKeys = ['minecraft_version', 'minecraft_version_range', 'java_version
                    'neo_version', 'neo_version_range', 'loader_version_range',
                    'fabric_loader_requirement', 'fabric_api_version',
                    'geckolib_version', 'curios_version', 'trinkets_version', 'jei_version',
-                   'accessories_version']
+                   'accessories_version', 'curiosfabric_version']
 def metadataProps = new TreeMap<String, String>(providers.gradlePropertiesPrefixedBy('mod_').get())
 versionKeys.each { key ->
     def value = providers.gradleProperty(key).orNull

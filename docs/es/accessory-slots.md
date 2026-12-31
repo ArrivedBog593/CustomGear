@@ -2,8 +2,8 @@
 
 `accessory_slots` lista los espacios de accesorio donde se puede llevar algo
 puesto. Funciona con tres mods de accesorios, todos opcionales: **Curios**
-(NeoForge), **Trinkets** (Fabric) y **Accessories** (los dos). Lo aceptan dos
-tipos de contenido:
+(NeoForge, y Fabric con su port **Curios Fabric**), **Trinkets** (Fabric) y
+**Accessories** (los dos). Lo aceptan dos tipos de contenido:
 
 - **Ítems y comida**, como amuletos y anillos, con sus efectos al llevarlos
   puestos. Ver [Ítems y accesorios](items.md#espacios-de-accesorio).
@@ -30,6 +30,11 @@ En un ítem la lista va en el nivel superior; en una mochila, dentro de
   }
 }
 ```
+
+Todo lo que esta página dice de Curios vale también para
+[Curios Fabric](https://www.curseforge.com/minecraft/mc-mods/curios-refabric):
+los espacios se llaman igual. Ver
+[Curios Fabric junto con Trinkets o Accessories](#curios-fabric-junto-con-trinkets-o-accessories).
 
 ## Nombres de los espacios
 
@@ -97,7 +102,8 @@ Accessories de otro mod se puede escribir con su namespace (`aether:ring`).
 Los espacios que declaras también se **dan al jugador**, así que existen sin
 que otro mod tenga que aportarlos. Solo los declarados — instalar este mod para
 hacer una espada no te llena el inventario de accesorios de espacios vacíos.
-Accessories ya da a todos los jugadores sus doce espacios.
+Accessories ya da a todos los jugadores sus doce espacios, y Curios Fabric todos
+los que trae menos `curio`.
 
 ### Accessories junto con Curios o Trinkets
 
@@ -107,6 +113,19 @@ tres mods, así que sus ítems entran en el espacio correcto de Accessories con
 esa capa o sin ella. Con la capa instalada, Curios y Trinkets son vistas de
 Accessories, y los espacios donde se busca una mochila o un amuleto puestos son
 los de Accessories.
+
+### Curios Fabric junto con Trinkets o Accessories
+
+Instalados a la vez son inventarios separados, cada uno con su pantalla. Tus
+ítems entran en los espacios de todos, y un efecto o una mochila puestos
+funcionan desde cualquiera.
+
+**Curios Fabric Compat**, un mod aparte, los une: los espacios y los ítems de
+Trinkets y de Accessories salen en el inventario de Curios Fabric. Con él,
+Custom Gear solo usa los espacios de Curios Fabric, así que ninguno de los tuyos
+sale dos veces. Los que Compat trae de los otros mods se quedan: con Accessories
+hay un segundo espacio de tobillera y otro de calzado, los de Accessories, si
+uno de tus ítems declara esos.
 
 ### Iconos de los espacios que crea este mod
 

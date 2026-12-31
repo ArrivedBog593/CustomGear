@@ -9,8 +9,8 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 /**
- * Accessory slots added by another mod (Curios on NeoForge, Trinkets on
- * Fabric, Accessories on both), where a player can wear a backpack or an
+ * Accessory slots added by another mod (Curios on NeoForge, Trinkets and Curios
+ * Fabric on Fabric, Accessories on both), where a player can wear a backpack or an
  * amulet. Every method answers as if no such mod were installed when it is
  * not, so callers never check for it themselves.
  */

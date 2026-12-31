@@ -151,8 +151,9 @@ pantalla se cierra sola.
 ### Espacios de accesorio
 
 `accessory_slots`, dentro de `container`, lista los espacios de accesorio donde
-se puede llevar esta mochila (Curios en NeoForge, Trinkets en Fabric,
-Accessories en los dos). Puesta, se sigue abriendo con la tecla.
+se puede llevar esta mochila (Curios en NeoForge, Trinkets o Curios
+Fabric en Fabric, Accessories en los dos). Puesta, se sigue abriendo con
+la tecla.
 
 ```json
 {

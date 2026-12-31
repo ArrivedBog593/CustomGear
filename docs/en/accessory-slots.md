@@ -1,9 +1,9 @@
 # Accessory Slots
 
 `accessory_slots` lists the accessory slots something can be worn in. Three
-accessory mods are supported, all optional: **Curios** (NeoForge),
-**Trinkets** (Fabric) and **Accessories** (both). Two kinds of content take
-the list:
+accessory mods are supported, all optional: **Curios** (NeoForge, and Fabric
+through its port **Curios Fabric**), **Trinkets** (Fabric) and **Accessories**
+(both). Two kinds of content take the list:
 
 - **Items and food**, such as amulets and rings, with their effects while worn.
   See [Items & Accessories](items.md#accessory-slots).
@@ -29,6 +29,11 @@ On an item the list sits at the top level; on a backpack, inside `container`:
   }
 }
 ```
+
+Everything this page says about Curios is also true of
+[Curios Fabric](https://www.curseforge.com/minecraft/mc-mods/curios-refabric):
+the slots have the same names. See
+[Curios Fabric with Trinkets or Accessories](#curios-fabric-with-trinkets-or-accessories).
 
 ## Slot names
 
@@ -93,7 +98,8 @@ Accessories slot can be written with its namespace (`aether:ring`).
 The slots you declare are also **given to the player**, so they exist
 without needing another mod to provide them. Only the declared ones — installing
 this mod to make a sword does not fill your accessory inventory with empty
-slots. Accessories already gives every player all twelve of its slots.
+slots. Accessories already gives every player all twelve of its slots, and
+Curios Fabric all the ones it ships except `curio`.
 
 ### With Accessories and Curios or Trinkets together
 
@@ -102,6 +108,19 @@ work in its slots. Custom Gear writes the files of all three mods, so its items
 go in the right Accessories slot with or without that layer. With the layer
 installed, Curios and Trinkets are views of Accessories, and the slots a worn
 backpack or amulet is looked for in are Accessories' own.
+
+### Curios Fabric with Trinkets or Accessories
+
+Installed together, they are separate inventories, each with its own screen.
+Your items go in the slots of all of them, and a worn effect or a worn backpack
+works from any.
+
+**Curios Fabric Compat**, a mod of its own, joins them: the slots and items of
+Trinkets and Accessories show in the Curios Fabric inventory. With it, Custom
+Gear only uses Curios Fabric's slots, so none of yours appears twice. The ones
+Compat brings from the other mods stay: with Accessories there is a second
+anklet and a second shoe slot, Accessories' own, if one of your items declares
+those.
 
 ### Icons of the slots this mod creates
 

@@ -86,7 +86,7 @@ Rather not write JSON by hand? The [JSON editor](https://arrivedbog593.github.io
 - NeoForge 21.1.x, or Fabric Loader 0.16+ (Fabric API comes inside the mod's jar)
 - JEI (optional, recommended) — recipes are fully visible
 - GeckoLib (optional) — required only for 3D armor models
-- Curios (NeoForge), Trinkets (Fabric) or Accessories (both) (optional) — amulets, rings and backpacks can be worn in an accessory slot
+- Curios (NeoForge), Trinkets or Curios Fabric (Fabric) or Accessories (both) (optional) — amulets, rings and backpacks can be worn in an accessory slot
 - Modded enchantments work automatically on enchantable items
 - Textures and models from any installed mod can be used in `texture.refs`
 - Ingredients from any installed mod can be used in recipes
