@@ -8,6 +8,7 @@
     "BuiltInPackSourceAccessor",
     "EntityFluidMixin",
     "FloatGoalMixin",
+    "ItemEntityFluidMixin",
     "LivingEntityFluidMixin",
     "LivingEntityMixin",
     "PackRepositoryMixin",
@@ -17,6 +18,7 @@
   "client": [
     "client.GuiMixin",
     "client.ItemInHandRendererMixin",
+    "client.LivingEntityRendererMixin",
     "client.LocalPlayerFluidMixin",
     "client.PlayerRendererMixin"
   ],

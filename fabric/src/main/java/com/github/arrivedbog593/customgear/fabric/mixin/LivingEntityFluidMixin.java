@@ -44,7 +44,7 @@ public abstract class LivingEntityFluidMixin {
     @Inject(method = "travel", at = @At("HEAD"), cancellable = true)
     private void customgear$moveInModFluid(Vec3 travelVector, CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
-        if (!self.isLocalInstanceAuthoritative() || self.isInWater() || self.isInLava()
+        if (!self.canSimulateMovement() || self.isInWater() || self.isInLava()
                 || !isAffectedByFluids()) {
             return;
         }
