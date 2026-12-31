@@ -3,6 +3,8 @@ package com.github.arrivedbog593.customgear.fabric.mixin;
 import com.github.arrivedbog593.customgear.fabric.FluidImmersion;
 import com.github.arrivedbog593.customgear.items.fluids.CustomFluid;
 import com.github.arrivedbog593.customgear.items.fluids.FluidPhysics;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.material.FluidState;
@@ -61,6 +63,16 @@ public abstract class EntityFluidMixin implements FluidImmersion {
     @Inject(method = "updateFluidOnEyes", at = @At("TAIL"))
     private void customgear$eyes(CallbackInfo ci) {
         customgear$fluidAtEyes = FluidPhysics.fluidAtEyes((Entity) (Object) this);
+    }
+
+    /**
+     * Swimming in a "swim" mod fluid is not crawling, which would slow the
+     * player down to sneaking speed.
+     */
+    @WrapOperation(method = "isVisuallyCrawling", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/Entity;isInWater()Z"))
+    private boolean customgear$notCrawling(Entity self, Operation<Boolean> original) {
+        return original.call(self) || FluidImmersion.swimmable(self) != null;
     }
 
     @Inject(method = "updateSwimming", at = @At("HEAD"))

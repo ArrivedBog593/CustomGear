@@ -8,6 +8,7 @@
     "BuiltInPackSourceAccessor",
     "EntityFluidMixin",
     "FloatGoalMixin",
+    "ItemEntityFluidMixin",
     "LivingEntityFluidMixin",
     "LivingEntityMixin",
     "PackRepositoryMixin",

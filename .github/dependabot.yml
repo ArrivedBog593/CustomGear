@@ -60,6 +60,17 @@ updates:
       actions:
         patterns: ["*"]
 
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "NeoFabric/26.1.2"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore"
+    groups:
+      actions:
+        patterns: ["*"]
+
   - package-ecosystem: "gradle"
     directory: "/"
     registries:
@@ -93,6 +104,34 @@ updates:
     registries:
       - fabric-maven
     target-branch: "NeoFabric/1.21.11"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore"
+    allow:
+      - dependency-name: "gradle-wrapper"
+      # A plugin shows up as its id or as its marker
+      # (<id>:<id>.gradle.plugin); the wildcard takes both.
+      - dependency-name: "net.neoforged.moddev*"
+      - dependency-name: "net.fabricmc.fabric-loom*"
+    ignore:
+      - dependency-name: "net.neoforged.moddev*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "net.fabricmc.fabric-loom*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # Both plugins in one pull request, to test them together; the
+      # wrapper keeps its own.
+      loader-plugins:
+        patterns:
+          - "net.neoforged.moddev*"
+          - "net.fabricmc.fabric-loom*"
+
+  - package-ecosystem: "gradle"
+    directory: "/"
+    registries:
+      - fabric-maven
+    target-branch: "NeoFabric/26.1.2"
     schedule:
       interval: "weekly"
     commit-message:
