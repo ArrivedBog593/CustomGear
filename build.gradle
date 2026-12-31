@@ -7,7 +7,7 @@ plugins {
     // Versions: https://maven.fabricmc.net/net/fabricmc/fabric-loom/net.fabricmc.fabric-loom.gradle.plugin/maven-metadata.xml
     id 'net.fabricmc.fabric-loom' version '1.20.2' apply false
     // Versions: https://projects.neoforged.net/neoforged/moddevgradle
-    id 'net.neoforged.moddev' version '2.0.151' apply false
+    id 'net.neoforged.moddev' version '2.0.152' apply false
 }
 
 // ./gradlew installTestPack: replaces the content folder of every dev run,
