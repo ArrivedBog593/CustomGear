@@ -1,0 +1,17 @@
+# IntelliJ IDEA
+.idea/
+out/
+*.iml
+
+# Eclipse / VS Code
+.classpath
+.project
+.settings/
+bin/
+.vscode/
+
+# macOS
+.DS_Store
+
+# Private notes, never committed
+.lib/

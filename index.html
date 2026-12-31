@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="page.title">Custom Gear editor</title>
+<meta name="description" content="Make and edit the JSON files of the Custom Gear mod for Minecraft in the browser: armor, weapons, tools, food, items, blocks, fluids, containers and recipes.">
+<link rel="icon" href="app/icon.png">
+<link rel="stylesheet" href="app/styles.css">
+<script type="module" src="app/main.js"></script>
+</head>
+<body>
+<header>
+  <img src="app/icon.png" alt="" width="44" height="44">
+  <h1>Custom Gear <span data-i18n="page.editor">editor</span></h1>
+  <div class="tools">
+    <button id="new" type="button" data-i18n="page.new">New</button>
+    <button id="open" type="button" data-i18n="page.open">Open</button>
+    <input id="files" type="file" accept=".json,.zip,.png,.mcmeta" multiple hidden>
+    <a id="docs" href="https://github.com/ArrivedBog593/CustomGear/blob/HEAD/docs/en/index.md" target="_blank" rel="noopener" data-i18n="page.docs">Documentation</a>
+    <!-- Filled by app/main.js, one per language in app/i18n.js. -->
+    <select id="lang" data-i18n-aria-label="page.language" aria-label="Language"></select>
+    <a href="https://github.com/ArrivedBog593/CustomGear/blob/editor/README.md#translating-the-editor" target="_blank" rel="noopener" data-i18n="page.translate">Translate</a>
+  </div>
+</header>
+<nav id="list"></nav>
+<main>
+  <section id="form"></section>
+  <aside id="side"></aside>
+</main>
+<div id="toast" role="status" hidden></div>
+<div id="lists" hidden></div>
+<noscript>This editor needs JavaScript. / Este editor necesita JavaScript.</noscript>
+<script>
+  // For when app/main.js never runs: modules do not load from file://, or the
+  // browser is too old. A plain script with its own texts, since the modules
+  // with the languages may not load either.
+  (function () {
+    var spanish = /^es/i.test(navigator.language || "");
+    function fail(en, es) {
+      if (document.documentElement.hasAttribute("data-app")) return;
+      document.getElementById("form").textContent = spanish ? es : en;
+    }
+    if (location.protocol === "file:") {
+      fail("The editor does not work opened as a local file. Use https://arrivedbog593.github.io/CustomGear/, or a local web server.",
+        "El editor no funciona abierto como archivo local. Usa https://arrivedbog593.github.io/CustomGear/, o un servidor web local.");
+    } else {
+      setTimeout(function () {
+        fail("The editor could not load. Reload the page, or try an up-to-date browser.",
+          "No se pudo cargar el editor. Recarga la página o prueba con un navegador actualizado.");
+      }, 10000);
+    }
+  })();
+</script>
+</body>
+</html>
